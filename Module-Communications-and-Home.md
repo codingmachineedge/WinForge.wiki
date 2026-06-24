@@ -234,3 +234,58 @@ The HVAC mode dropdown (`HomeAssistantService.HvacModes`) offers: `off`, `heat`,
 
 ---
 _Part of [[Home]] · WinForge wiki._
+
+---
+
+## Guided tours · 逐步導覽
+
+Each control on the live page is numbered on the screenshot below and explained in the legend — what every **button, toggle, tab, box and label** does, in English and 粵語. Captured from the running app via UI Automation. 下面每個控件都有編號，逐個解釋佢哋嘅功能同標籤意思。
+
+### Communications · 通訊
+
+![Communications — annotated tour](shots/comms-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | App-wide **Back** button — returns to the previous page / module you came from. Part of the shell, not this module. | "Back" — go back. 返回上一頁。 |
+| 2 | Button | App-wide **Toggle Navigation** button — collapses or expands the left navigation pane. Part of the shell. | "Toggle Navigation" — 開／關側邊導覽欄。 |
+| 3 | Search box | App-wide **Search everything** box — filters/jumps across all WinForge tweaks and modules. Part of the shell, not specific to mail. | "Search everything · 搜尋全部" — search across the whole app. 搜尋全部。 |
+| 4 | Edit box | **To** recipient field for the mail draft. Its contents are passed to both the *mailto:* draft (button 9) and the classic-Outlook draft (button 10). Accepts several addresses separated by commas. | "To (comma-separated)" — 收件人，用逗號分隔多個地址。 |
+| 5 | Edit box | **Cc** field — carbon-copy recipients, included when you build either draft. | "Cc" — carbon copy. 副本收件人。 |
+| 6 | Edit box | **Bcc** field — blind-carbon-copy recipients, included in the draft (mailto: only). | "Bcc" — blind carbon copy. 密件副本收件人。 |
+| 7 | Edit box | **Subject** line of the mail draft. | "Subject" — 主旨（信件標題）。 |
+| 8 | Edit box | **Body** of the mail draft — the message text that pre-fills the draft. | "Body" — 內文（信件正文）。 |
+| 9 | Button | **Open mailto: draft** — builds a `mailto:` link from the To/Cc/Bcc/Subject/Body fields and opens it in your *default* mail app (works with new Outlook, Thunderbird, etc.). Opens a draft only; never auto-sends. | "Open mailto: draft (default app)" — 用預設 App 開 mailto: 草稿。 |
+| 10 | Button | **New Outlook draft (classic)** — opens the same To/Cc/Bcc/Subject/Body content as a compose window in *classic* OUTLOOK.EXE. Needs classic Outlook installed (see the detection banner on the page). | "New Outlook draft (classic)" — 開傳統 Outlook 草稿。 |
+| 11 | Edit box | **Attachment path** field — shows the file you picked to attach. Read-only placeholder until you browse; populated by button 12. | "No file picked" placeholder — 未揀檔案。 |
+| 12 | Button | **Browse…** — opens a file picker; the chosen file's path is written into field 11. | "Browse…" — 瀏覽…（揀檔案）。 |
+| 13 | Button | **New mail with attachment** — opens a classic-Outlook draft using the picked file (field 11) plus the To/Subject/Body fields, with the file attached. Classic Outlook only. | "New mail with attachment" — 開附件郵件。 |
+| 14 | Dropdown | **Outlook folder** picker — choose which classic-Outlook folder (Inbox, Sent, etc., listed bilingually) to jump to on launch. Each entry is shown as "English · 粵語". | (empty name) Outlook folder selector. 揀 Outlook 資料夾。 |
+| 15 | Button | **Open folder** — launches classic Outlook focused on the folder selected in dropdown 14. Classic Outlook only. | "Open folder" — 開資料夾。 |
+
+**How to use it · 點用** — This module never sends anything: every button just opens a draft, compose window, dialer, or app — you review and send yourself. For mail, type your recipients into **To / Cc / Bcc (4–6)**, fill **Subject (7)** and **Body (8)**, then click **Open mailto: draft (9)** to use your default mail app or **New Outlook draft (10)** for classic Outlook. To send an attachment, click **Browse… (12)** to pick a file (its path appears in field 11), then **New mail with attachment (13)**. To open Outlook at a specific folder, choose it in the dropdown **(14)** and click **Open folder (15)**; both attachment and folder actions require classic OUTLOOK.EXE, which the page detects and reports in a banner.
+
+### Home Assistant · 家居助理
+
+![Home Assistant — annotated tour](shots/homeassistant-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | App-shell back button — returns to the previous page you came from. Part of the window frame, not this module. | "Back" — go back / 返回上一頁。 |
+| 2 | Button | App-shell hamburger — collapses or expands the left navigation pane. Part of the window frame, not this module. | "Toggle Navigation" — show/hide the side menu / 開合左邊導覽。 |
+| 3 | Search box | Global WinForge search — type to jump to any module or setting across the whole app. Belongs to the shell, not just this page. | "Search everything · 搜尋全部" — search across the entire app. 搜尋全部 = search everything. |
+| 4 | Edit (URL box) | The base URL of your Home Assistant instance. Saved with **Save**, then every REST call (templates, states, scenes, lights, etc.) is sent to this address. | Placeholder shows the default `http://homeassistant.local:8123` — your HA server address. |
+| 5 | Edit (password box) | Your Home Assistant **long-lived access token** — the bearer credential that authorises every request. Created in HA under your profile. Stored masked and persisted via SettingsStore. | "Long-lived access token · 長期存取權杖" — 長期存取權杖 = long-lived access token (a non-expiring API key). |
+| 6 | Button | Saves the URL + token to disk so the connection persists between launches. Does not contact the server. | "Save · 儲存" — 儲存 = save. |
+| 7 | Button | Saves the config then pings the server (`GET /api/`) to confirm the URL and token actually connect; shows "Connected · 連得到" or an HTTP error. | "Test · 測試" — 測試 = test the connection. |
+| 8 | Tab | Opens the **Template** workspace (the tab shown here): render a Jinja2 template against live HA state. | "Template · 範本" — 範本 = template. |
+| 9 | Tab | Opens **Config**: validate the configuration, restart HA (with a confirm dialog), and reload a domain or a single integration entry without a full restart. | "Config · 設定" — 設定 = configuration / settings. |
+| 10 | Tab | Opens **States**: load all entities, plot a 24-hour history sparkline for one entity, and write a custom in-memory state. | "States · 狀態" — 狀態 = entity states. |
+| 11 | Tab | Opens **Automation**: run scenes and scripts, fire a custom event, and trigger an intent. | "Automation · 自動化" — 自動化 = automation. |
+| 12 | Tab | Opens **Lights & Climate**: pick a light and set brightness / colour temperature or turn it off, and set a thermostat's target temperature or HVAC mode. (Further tabs — Notify, Camera, Calendar, Error log — sit off-screen to the right.) | "Lights & Climate · 燈與冷氣" — 燈 = lights, 冷氣 = air-con / climate. |
+| 13 | Edit (multi-line) | The Jinja template editor. Type a template here (defaults to `{{ states('sun.sun') }}`); pressing **Render** evaluates it against live state. | No label (icon-less input field) — the template input box. |
+| 14 | Button | Sends the template text to HA's `/api/template` endpoint and shows the rendered result below. Prompts you to connect first if URL/token are missing. | "Render · 渲染" — 渲染 = render / evaluate the template. |
+| 15 | Edit (read-only output) | Displays the rendered template result returned by HA (or an HTTP error). Shows "Rendering…· 渲染緊…" while the request runs. | No label — the render-output area. |
+
+**How to use it · 點用** — First fill in your server address (4) and a long-lived token (5) from your Home Assistant profile, press **Save** (6), then **Test** (7) to confirm WinForge can reach the server. Once connected, the credentials are remembered, so on later visits you can go straight to the work tabs (8–12). On the default **Template** tab, type a Jinja expression in the editor (13) and press **Render** (14) to see live state evaluated in the output box (15) — a quick way to probe entities before moving on to States, Automation, or Lights & Climate.
+

@@ -256,3 +256,82 @@ Every doctor result shows a green/red **InfoBar**, and raw command output is ava
 
 ---
 _Part of [[Home]] · WinForge wiki._
+
+---
+
+## Guided tours · 逐步導覽
+
+Each control on the live page is numbered on the screenshot below and explained in the legend — what every **button, toggle, tab, box and label** does, in English and 粵語. Captured from the running app via UI Automation. 下面每個控件都有編號，逐個解釋佢哋嘅功能同標籤意思。
+
+### Registry Editor · 登錄編輯器
+
+![Registry Editor — annotated tour](shots/regedit-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | App-shell back button — returns to the previously viewed WinForge module. It is part of the navigation frame, not the Registry Editor itself. | "Back" = go back / 返回上一頁。 |
+| 2 | Button | Toggles the left navigation pane (the WinForge sidebar) open or collapsed, giving the registry tree more room. Also a shell control, not page-specific. | "Toggle Navigation" = show/hide the navigation pane / 展開或收起導覽列。 |
+| 3 | Search box | The global WinForge search field at the top of the app. Type here to find modules and settings across the whole app; it is not a registry-key search. | "Search everything · 搜尋全部" = search across everything in WinForge. 搜尋全部 means "search all". |
+| 4 | Button | Opens the "New value" dialog for the currently selected key. You enter a value name, pick a type (REG_SZ, REG_EXPAND_SZ, REG_DWORD, REG_QWORD, REG_MULTI_SZ, REG_BINARY) and the data, then click Create to write it via the registry helper. Requires a key to be selected first. | "New value" → label shown as 新增值 ("add a new value"). |
+| 5 | Button | Opens the "Edit value" dialog for the row selected in the values list, pre-filled with the current data; saving writes the new data back to the registry. Disabled (greyed) until you select a value row. | "Edit" → label shown as 編輯 ("edit"). |
+| 6 | Button | Deletes the selected value after a confirmation dialog that warns the action cannot be undone. Disabled until a value row is selected. | "Delete" → label shown as 刪除 ("delete"). |
+| 7 | Button | Re-reads and reloads the values of the current key, refreshing the list to reflect any external changes. | "Refresh" → label shown as 重新整理 ("reload / refresh"). |
+
+**How to use it · 點用** — This is an in-app registry editor (it does not launch the Windows `regedit.exe`). On the left, expand the four root hives (HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, HKEY_CLASSES_ROOT, HKEY_USERS), which load their sub-keys lazily as you open them, then click a key to list its values on the right (the page preloads a populated Explorer key so values are visible at once). Select a value row to enable Edit (5) and Delete (6), or use New value (4) to add one; click Refresh (7) after any change to re-read the key. If editing a protected key fails with "access denied", relaunch WinForge as administrator. Note that controls 1–3 belong to the WinForge shell (back, sidebar toggle, global search), not to the registry editor itself.
+
+### Devices · 裝置
+
+![Devices — annotated tour](shots/devices-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | App-wide **Back** button in the title bar — returns to the previous page / home you came from. Not specific to Devices. | "Back" = go back / 返回。圖示按鈕，無雙語名。 |
+| 2 | Button | **Toggle Navigation** — collapses or expands the left-hand navigation pane so the device list gets more room. App-wide chrome, not Devices logic. | "Toggle Navigation" = 開／關側邊導覽欄。 |
+| 3 | Search box | Global **Search everything** box at the top of the window — the app-wide search across all of WinForge. It is *not* the device filter; for narrowing this list use #4. | "Search everything · 搜尋全部" = 搜尋成個 WinForge（全部模組），唔淨係呢一頁。 |
+| 4 | Search box | The **device filter** for this page. Typing here live-filters the list as you type (`Filter_TextChanged` → `ApplyFilter`), matching against each device's display name *and* its class (e.g. type "Bluetooth" or "Audio"). Empty box shows everything. The count "X / Y devices" updates accordingly. | Placeholder "Filter devices (e.g. Bluetooth, Audio)…" / 「篩選裝置（例如 Bluetooth、Audio）…」= 即時篩選裝置清單，可按名或類別。 |
+| 5 | Button | **Refresh** — re-runs the device enumeration (`Reload` → `DeviceManager.ListAsync`, backed by `Get-PnpDevice`) and re-applies your current filter. Use after enabling/disabling a device or plugging in hardware. | "Refresh" / 「重新整理」= 重新讀取裝置清單。 |
+| 6 | Button | **Close** — closes this module / window. App-wide chrome. | "Close" = 關閉 / 收埋呢一頁。圖示按鈕。 |
+
+Not numbered but central to the page: each device **row** carries an actions button that opens a small menu with **Enable · 啟用** and **Disable · 停用**. Enable runs `DeviceManager.Enable` immediately; Disable first pops a confirmation dialog ("Disable device? · 停用裝置？") warning that disabling the wrong device — display, disk, keyboard — can make the PC unusable until re-enabled. Both actions need WinForge to be running **as administrator**; if it is not, an info bar tells you to relaunch elevated.
+
+**How to use it · 點用** — Wait for the list to load (the counter shows "X / Y devices"), then type a keyword like `Bluetooth` or `Audio` into the filter box (#4) to narrow it down. Open a device's row menu and pick **Enable** or **Disable**; confirm the warning dialog for a disable. Hit **Refresh** (#5) afterwards to confirm the new state, and remember that enable/disable only work when WinForge is launched as administrator.
+
+### ViVeTool · 功能旗標
+
+![ViVeTool — annotated tour](shots/vivetool-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | Navigates back to the previous page in the app. Standard WinUI back button. | "Back" — return to the previous screen. 返回上一頁。 |
+| 2 | Button | Collapses or expands the app's left navigation pane to give the feature list more room. | "Toggle Navigation" — show/hide the side menu. 收起／展開左側導覽。 |
+| 3 | Search box | App-wide search box in the title bar. Type to jump to any module across WinForge (not the in-page feature filter — use #10 for that). | "Search everything · 搜尋全部" — search every module. "全部" = everything. |
+| 4 | Button | Installs ViVeTool itself by running `winget` for the `thebookisclosed.ViVeTool` package, then re-detects and reloads. Only shown when ViVeTool.exe is not found. | "Install via winget · 用 winget 安裝" — fetch ViVeTool through Windows' winget package manager. |
+| 5–6 | Buttons (named toggles) | Per-named-toggle action buttons in the "Named toggles · 有名嘅切換" panel. Each is one curated feature group (e.g. a named experiment) carrying a list of candidate feature IDs. Clicking opens a dialog that resolves which of those IDs actually exist on your build, then lets you **Enable** the group or **Reset to default**; shell-only groups can apply via Explorer restart, others need a reboot. (Disabled here because ViVeTool isn't installed yet.) | Each button's label is the toggle's name shown bilingually as "English · 粵語" with a small grey description note underneath. Icon/text empty in capture because the panel is disabled. |
+| 7–9 | Buttons (feature-list row) | Repeated controls on a feature-list row. The live store (`/query`) is listed one feature per row; the row's action button (the "…" / actions control) opens a flyout menu with **Enable · 啟用**, **Disable · 停用**, and **Reset to default · 重設為預設** for that single feature ID, each shown in a confirm dialog before applying. Disabled in this capture (no ViVeTool present). | Row-level controls; names are empty because they render per-item from the loaded feature data and the list is currently empty. Inferred: per-feature enable/disable/reset. |
+| 10 | Filter box | In-page filter for the loaded Feature Store. Type a feature id, English or 粵語 friendly name, state, or type to narrow the visible rows live as you type. | "Filter by name or id… · 用名或 ID 篩選…" — filter the list by feature name or numeric ID. |
+| 11 | Button | Re-detects whether ViVeTool is installed and reloads the live Feature Store (`/query`), refreshing the whole list. | "Refresh · 重新整理" — reload the feature list. |
+| 12 | Button (More menu) | The "More · 更多" split/menu button. Opens a menu of global verbs: **Scan available-but-disabled experiments · 掃描可試但未開嘅實驗**, **Last Known Good status · Last Known Good 狀態**, **Export profile… · 匯出設定檔…**, **Import profile… · 匯入設定檔…**, **Restart Explorer · 重啟檔案總管**, **Reboot now · 立即重新開機**, and the guarded **Full reset (wipe all flags) · 完全重設（清除全部旗標）**. Disabled until ViVeTool is detected. | "More · 更多" — opens the overflow menu of store-wide actions. 更多 = more. |
+
+**How to use it · 點用** — If you see the "ViVeTool not found" bar, click **Install via winget** (#4) and wait for it to finish, then **Refresh** (#11) to load the live Feature Store. Use the **filter** (#10) to find a feature by id or name, then click that row's actions button (#7–9) and pick **Enable / Disable / Reset** — every change is confirmed in a dialog and needs admin plus a reboot (or an Explorer restart for shell-only features). For curated experiments, click a **named toggle** (#5–6) to enable a whole group of related IDs at once, and reach for the **More** menu (#12) to scan for hidden experiments, export/import a profile, or do a full reset.
+
+### System Doctors · 系統醫生
+
+![System Doctors — annotated tour](shots/doctors-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | Goes back to the previous page in the WinForge shell, leaving this module. | "Back" — the navigation back arrow. |
+| 2 | Button | Collapses or expands the left navigation pane so the doctor list fills more of the window. | "Toggle Navigation" — show/hide the side menu. |
+| 3 | Search box | The global app search box at the top of the shell. Type to find modules, tweaks and settings across all of WinForge. | "Search everything · 搜尋全部" — English then 粵語 for "search everything". |
+| 4 | Button | Relaunches WinForge with administrator rights. It appears in the warning bar because the spooler, wake/sleep, fast startup and take-ownership doctors need elevation; clicking it restarts the app elevated and closes the current instance. | "Relaunch as admin" (粵語 in-app: 以管理員身分重新啟動) — restart with admin privileges. |
+| 5 | Card (Expander) | **Print Spooler & queue rescue.** Expands to: *Diagnose queue* (lists stuck print jobs, each row offering Cancel), *Rescue spooler (purge queue)* (stops the spooler, clears the queue, restarts it — destructive), and *Restart spooler only*. | "Print Spooler & queue rescue · 列印多工與佇列救援" — fix the print spooler service (多工 = the print spooler / spool service) and its queue (佇列). |
+| 6 | Card (Expander) | **Network / DNS doctor.** Expands to diagnostics (*List adapters*, each row with Bounce) and fixes: *Flush DNS*, *Reset Winsock*, *Reset TCP/IP*, *Release + renew*, and *Repair connection* which runs all of the above at once (destructive). | "Network / DNS doctor · 網絡 / DNS 醫生" — repair networking and DNS (網絡 = network). |
+| 7 | Card (Expander) | **Sleep / Wake doctor.** Diagnostics: *What blocks sleep*, *Last wake source*, *Wake timers*, *Wake-armed devices* (each row offers Disarm), *Fast startup state*. Fixes: *Disable all wake timers*, *Turn off / Turn on fast startup*, *Unlock Ultimate Performance* power plan. | "Sleep / Wake doctor · 睡眠 / 喚醒醫生" — diagnose what stops the PC sleeping or wakes it (睡眠 = sleep, 喚醒 = wake). |
+| 8 | Card (Expander) | **Fix taskbar & Start.** One *Repair taskbar & Start* button (destructive) that clears the Start/IrisService cache, re-registers shell packages and restarts Explorer; the screen flashes but open apps stay running. | "Fix taskbar & Start · 修復工作列與開始功能表" — repair the taskbar (工作列) and Start menu (開始功能表). |
+| 9 | Card (Expander) | **Search index governor.** *Check search state*, then *Pause search* / *Resume search*, *Rebuild index* (destructive), and *Disable / Enable web results* to remove Bing web answers from Start search. | "Search index governor · 搜尋索引管理" — manage the Windows Search index (搜尋索引 = search index, 管理 = manage). |
+| 10 | Card (Expander) | **Explorer perf tuner.** *Check Explorer state*, then *Separate process: ON/OFF* (run folder windows in their own process) and *Kill ghost Explorers* to clear stuck/leftover Explorer processes. | "Explorer perf tuner · 檔案總管效能調校" — tune File Explorer performance (檔案總管 = File Explorer, 效能調校 = performance tuning). |
+| 11 | Card (Expander) | **Icon & thumbnail cache rebuilder.** Two buttons: *Rebuild icon cache* and *Rebuild thumbnail cache*, to fix blank, wrong or corrupt icons and thumbnails. | "Icon & thumbnail cache rebuilder · 圖示與縮圖快取重建" — rebuild the icon (圖示) and thumbnail (縮圖) caches (快取 = cache). |
+| 12 | Card (Expander) | **Take ownership / reset permissions.** Inside: a path box with *Browse folder…* / *Browse file…*, an "Apply to all contents (recursive)" checkbox (on by default), then *Take ownership + full control* (destructive) and *Undo — reset permissions* to revert. | "Take ownership / reset permissions · 取得擁有權 / 重設權限" — take ownership of a locked file/folder (取得擁有權 = take ownership) and reset its permissions (重設權限). |
+
+**How to use it · 點用** — Each doctor is a collapsed card; click one (5–12) to expand it. For repairs, run the diagnostic button first (e.g. "Diagnose queue", "List adapters", "What blocks sleep") to see a parsed bilingual list and per-row actions like Cancel, Bounce or Disarm, then pick a fix. Buttons tinted with a caution colour (Rescue spooler, Repair connection, Rebuild index, Fix taskbar & Start, Take ownership) are the heavier, more disruptive actions — use them once the lighter steps don't help. Every result, including any command output you can copy, shows in the InfoBar at the bottom of the card; if a fix reports needing admin rights, click "Relaunch as admin" (4) and try again.
+

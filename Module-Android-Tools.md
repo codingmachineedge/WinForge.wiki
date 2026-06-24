@@ -200,3 +200,75 @@ Control Android Virtual Devices (AVDs) straight from the SDK — list, create, l
 ---
 
 _Part of [[Home]] · WinForge wiki._
+
+---
+
+## Guided tours · 逐步導覽
+
+Each control on the live page is numbered on the screenshot below and explained in the legend — what every **button, toggle, tab, box and label** does, in English and 粵語. Captured from the running app via UI Automation. 下面每個控件都有編號，逐個解釋佢哋嘅功能同標籤意思。
+
+### Android (ADB) · Android（ADB）
+
+![Android (ADB) — annotated tour](shots/adb-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | Goes back to the previous page in the app's navigation stack. | "Back" — return to where you came from. |
+| 2 | Button | Collapses or expands the app's left navigation pane. | "Toggle Navigation" — show/hide the side menu. |
+| 3 | Search box | App-wide search box for jumping to any module or setting by name. | "Search everything · 搜尋全部" — 搜尋全部 = search all. |
+| 4 | Button | Appears only when adb is missing; installs Google Platform Tools automatically via winget, then re-checks and lists devices. No restart needed. | "Install adb automatically · 自動安裝 adb" — 自動安裝 = install automatically. |
+| 5 | Dropdown | The device picker (`DeviceBox`). Lists every attached/connected Android device by serial; the one you pick here is the target for all actions below. Populated on load and after Connect/Refresh. | Empty label — it is the active-device selector (裝置). |
+| 6 | Text box | Type a phone's IP and port for a wireless adb connection. | Placeholder "192.168.x.x:5555" — example IP:port to enter. |
+| 7 | Button | Runs `adb connect <ip>` to pair over Wi-Fi, then refreshes the device list. | "Connect · 連接" — 連接 = connect. |
+| 8 | Button | Refresh: re-checks that adb/scrcpy exist and re-scans for attached devices. | Icon-only refresh control — 重新整理裝置 (rescan devices). |
+| 9 | Tab | Opens the Console tab — quick actions plus an `adb shell` command line and output. | "Console · 主控台" — 主控台 = console. |
+| 10 | Tab | Opens the Files tab — a push/pull file browser of the device's storage. | "Files · 檔案" — 檔案 = files. |
+| 11 | Tab | Opens the APK backup tab — list installed apps and save an app's APK to your PC. | "APK backup · APK 備份" — 備份 = backup. |
+| 12 | Tab | Opens the Live logcat tab — a continuously streaming, filterable log view. | "Live logcat · 即時 logcat" — 即時 = live/real-time. |
+| 13 | Tab | Opens the Screen mirror tab — mirror/record the phone screen via scrcpy. | "Screen mirror · 螢幕鏡像" — 螢幕鏡像 = screen mirroring. |
+| 14 | Button | Opens a file picker for an `.apk`, then runs `adb install` to the selected device. | "Install APK · 安裝 APK" — 安裝 = install. |
+| 15 | Button | Captures the phone screen and saves a PNG to your Pictures folder, then previews it. | "Screenshot · 截圖" — 截圖 = screenshot. |
+| 16 | Button | Dumps the last ~400 lines of logcat into the console output below. | "Logcat" — Android system log (label same in both languages). |
+| 17 | Button | Lists the installed package names on the device into the console output. | "Packages · 已裝套件" — 已裝套件 = installed packages. |
+| 18 | Button | A split/menu button to reboot the device — to system, to bootloader, or to recovery (`adb reboot [mode]`). | "Reboot · 重啟" — 重啟 = restart; menu items 重啟入系統／bootloader／recovery. |
+| 19 | Text box | The `adb shell` command line. Type a shell command and press Enter (or Run) to execute it on the device. | Placeholder "adb shell … (e.g. getprop ro.product.model)" — example shell command. |
+| 20 | Button | Runs the typed shell command and shows the result in the console output. | "Run · 執行" — 執行 = run/execute. |
+| 21 | Text box (read-only) | The console output area where logcat, package lists, and shell results are printed. | Empty label — it is the read-only output console. |
+
+**How to use it · 點用** — First make sure adb is installed (button 4 appears if it is missing) and enable USB debugging on the phone; plug it in (or enter its IP at 6 and press Connect at 7 for wireless), then pick it in the device dropdown (5). Use the tab strip (9–13) to choose a task: on the Console tab, the toolbar buttons (14–18) cover the common one-shot actions, while the shell line (19–20) runs any `adb shell` command with the result shown in the output box (21). If you add or unplug a device, press Refresh (8) to rescan.
+
+### Fastboot / Flasher · Fastboot／刷機
+
+![Fastboot / Flasher — annotated tour](shots/fastboot-tour.png)
+
+> Note · 註：this annotated capture shows the WinForge home **Dashboard** with the global search and module launcher — the surface you pass through to *reach* the Fastboot / Flasher module. The numbered controls below are the app shell and the dashboard's feature browser; the Fastboot module itself opens from tile **#19** (the "Fastboot / Flasher" card). The module's own toolbar (device picker, Dry-run, Bootloader status, Unlock/Lock, Flash boot.img, Boot once, Flash factory zip, Sideload OTA, Reboot) is described in the workflow note at the end.
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---|---|---|
+| 1 | Button | App-shell **Back** button — returns to the previously viewed page in WinForge's navigation history. | "Back" — go back / 返回上一頁. |
+| 2 | Button | **Toggle Navigation** — collapses or expands the left navigation pane (the hamburger). Use it to widen the content area or bring the module list back. | "Toggle Navigation" — open/close the side menu / 開關側邊導覽. |
+| 3 | Search box | App-shell **global search** ("Search everything"). Type any feature, tweak, or module name in English or 粵語 to jump straight to it. | "Search everything · 搜尋全部" — search across the whole app; 搜尋全部 = search everything. |
+| 4 | Button | **Relaunch as admin** — appears in the dashboard's warning bar when WinForge is running as a standard (non-elevated) user. Clicking it restarts the app elevated so system-level actions (including real fastboot operations) have the rights they need. | "Relaunch as admin · 以管理員身分重新啟動" — restart with administrator privileges; 以管理員身分重新啟動 = relaunch as administrator. |
+| 5 | Search box | Dashboard **"Search all features"** box — a bilingual global filter over WinForge's full catalogue of tweaks and modules. Typing here (e.g. "fastboot", "刷機", "OTA") surfaces matching tiles/features to launch. | "Search all features · 搜尋全部功能 (EN / 粵語)…" — search every feature, in English or Cantonese; 搜尋全部功能 = search all features. |
+| 6–20 | Tiles (buttons) | The dashboard's **module / feature launcher grid**. Each unlabeled card is a navigable tile that opens a suite module (Git & GitHub, Archives, Media, Registry Editor, System Doctors, Services, Scheduled Tasks, Devices, Startup Apps, Batch Rename, Bulk File Ops, Duplicate Finder, Disk Analyser, Drives, App Uninstaller, … Fastboot / Flasher). Clicking a tile calls `Navigator.GoToModule` for that module. **Tile #19 is the "Fastboot / Flasher" card** (glyph 0xE7BA → `module.fastboot`) — clicking it opens *this* module. The remaining tiles open their respective modules. | Cards are icon-led with a bilingual title + one-line subtitle (e.g. "Fastboot / Flasher · Fastboot／刷機"); the empty accessible name means the label lives in the card's inner text. 點各卡入相應模組，#19 就係入呢個 Fastboot／刷機模組。 |
+
+**How to use it · 點用** — From this dashboard, either type into the **Search all features** box (#5) or scroll the tile grid and click the **Fastboot / Flasher** card (#19) to open the module. If the admin bar shows you're a standard user, hit **Relaunch as admin** (#4) first, since real flashing needs elevation. Inside the module, the safe sequence is: put the phone in bootloader mode (ADB page → Reboot to bootloader), pick the device from the dropdown, leave **Dry-run (preview only)** checked, run **Bootloader status** to confirm the connection, then choose an action (Unlock / Lock / Flash boot.img / Boot image once / Flash factory zip / Sideload OTA). Every mutating action first shows the exact fastboot command and, once you uncheck Dry-run, additionally requires you to type a confirmation keyword (UNLOCK / LOCK / FLASH / SIDELOAD) before WinForge runs the real binary — so nothing dangerous happens by accident.
+
+### Android Emulator · Android 模擬器
+
+![Android Emulator · Android 模擬器 — annotated tour](shots/emulator-tour.png)
+
+> Note · 註: the numbered controls in this capture are WinForge's **app shell** (title bar + navigation + global search) and the **feature‑tile grid** that fronts the module, not the Emulator page's own buttons. Once you open the page from a tile, the in‑page controls are: a **Refresh** button, an accent **Create AVD…** button, a **Cold boot (no snapshot)** checkbox, the **AVD list**, and the **Launch / Stop / Wipe data / Delete** row — these are described in *How to use it* below.
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | Title‑bar **Back** arrow. Returns to the previous page in the navigation history; shown only when there is somewhere to go back to (`NavFrame.CanGoBack`). | "Back" = 返回上一頁。 |
+| 2 | Button | **Toggle Navigation** (pane / hamburger button). Collapses or expands the left navigation pane that lists all WinForge modules. | "Toggle Navigation" = 開／關左邊嘅導覽窗格（模組清單）。 |
+| 3 | Search box | The shell's global **"Search everything"** box (`SearchBox`, an AutoSuggestBox with a Find icon). Type here to search across every module/feature; submitting a query jumps to the match. | "Search everything · 搜尋全部" — English "Search everything"; 粵語「搜尋全部」= search across everything. |
+| 4 | Button | **Relaunch as admin**. Restarts WinForge with elevated (administrator) privileges so actions that need elevation can run. | "Relaunch as admin · 以管理員身分重新啟動" — "Relaunch as admin"; 粵語「以管理員身分重新啟動」= restart as administrator. |
+| 5 | Search box | The content surface's **"Search all features"** filter box. Type an English or 粵語 term to live‑filter the feature tiles below to matching features. | "Search all features · 搜尋全部功能 (EN / 粵語)…" — "Search all features"; 粵語「搜尋全部功能」= search all features; "(EN / 粵語)" notes you may type in either language. |
+| 6–17 | Tile buttons | **Feature tiles** in a 3‑column grid (rows of three). Each is a clickable card that opens a WinForge module/feature page — the Android Emulator tile among them opens this module. Names are blank to UI Automation because the label lives inside the tile's template. | Icon/card tiles with no exposed text label — each tile's purpose is "open the named feature". |
+| 18–20 | Tile buttons | The shorter **bottom row of feature tiles** (same 3‑column grid, partial last row). Same behaviour as 6–17: click to open that feature's page. | Same as above — unnamed feature‑launch tiles. |
+
+**How to use it · 點用** — Reach the page via the global search (3) or the navigation pane (toggle with 2), or by clicking the Android Emulator **feature tile** in the grid (6–20); the "Search all features" box (5) helps you find that tile fast. Once on the Emulator page, WinForge auto‑locates your Android SDK and shows a health banner — if it warns that the SDK, `emulator`, or `cmdline-tools` is missing, install those first (and use **Relaunch as admin** (4) only if an action reports it needs elevation). Then **Create AVD…** to make a virtual device, **select** it in the list, tick **Cold boot** if you want a fresh boot with no snapshot, and hit **Launch**; use **Stop** to shut a running emulator down, **Wipe data** to reset an AVD to factory state, and **Delete** to remove it permanently (both Wipe and Delete ask for confirmation first).
+

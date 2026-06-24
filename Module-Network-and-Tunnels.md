@@ -222,3 +222,104 @@ A native editor for `C:\Windows\System32\drivers\etc\hosts` (`HostsService`) tha
 ---
 
 _Part of [[Home]] · WinForge wiki._
+
+---
+
+## Guided tours · 逐步導覽
+
+Each control on the live page is numbered on the screenshot below and explained in the legend — what every **button, toggle, tab, box and label** does, in English and 粵語. Captured from the running app via UI Automation. 下面每個控件都有編號，逐個解釋佢哋嘅功能同標籤意思。
+
+### Cloudflare & Tunnel · Cloudflare 與 Tunnel
+
+![Cloudflare & Tunnel — annotated tour](shots/cloudflare-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | App-wide **Back** button in the title bar — returns to the previously viewed module/page. | "Back" = go back to the previous page. |
+| 2 | Button | App-wide **Toggle Navigation** button — collapses or expands the left-hand navigation pane so the content area gets more room. | "Toggle Navigation" = show/hide the side navigation menu. |
+| 3 | Search box | Global **Search everything** box in the title bar (not specific to this module) — type to search across all of WinForge's modules and operations. | "Search everything · 搜尋全部" — English plus 粵語 "搜尋全部" = search across everything. |
+| 4 | Button | One-click installer inside the warning bar that appears when **cloudflared is not found**. Clicking it installs cloudflared via winget automatically (no restart), then re-checks; the bar disappears once cloudflared is present. Only shown when the engine is missing. | "Install cloudflared automatically" = auto-install the cloudflared CLI. |
+| 5 | Button | Quick action: runs `cloudflared --version` and prints the installed cloudflared version into the output panel at the bottom. | "Version · 版本" — English plus 粵語 "版本" = the installed version. |
+| 6 | Button | Quick action: runs `cloudflared tunnel list` and shows your named tunnels in the output panel. | "List tunnels · 列出 tunnel" — 粵語 "列出 tunnel" = list your tunnels. |
+| 7 | Button | Quick action: launches `cloudflared tunnel login` **in a terminal**, opening a browser so you can authorise this machine with your Cloudflare account (creates a cert.pem). | "Login · 登入" — 粵語 "登入" = sign in / authorise this machine. |
+| 8 | Button | Quick action: runs `warp-cli status` and shows the current Cloudflare WARP connection status in the output panel. | "WARP status · WARP 狀態" — 粵語 "WARP 狀態" = the WARP connection status. |
+| 9 | Button | Quick action: runs `cloudflared update` to update cloudflared to the latest release, with results in the output panel. | "Update · 更新" — 粵語 "更新" = update cloudflared. |
+| 10 | Search box | **Filter operations** box for the Operations list below. Type to live-filter the operation cards (by title, description and keywords) so only matching ones show. | "Filter operations… · 篩選操作…" — 粵語 "篩選操作" = filter the operations. |
+| 11 | Button | Per-operation **action button** on an operation card (the captured one is the *cloudflared version* card). Clicking runs that card's command — here `cloudflared --version` — and shows the result. Many cards have such a button; the label reflects the action (Check, Show, Update, Set, Bind, Register, Status…). | "Check · 查睇" — 粵語 "查睇" = check / look at. The action label for a read-only "show me" command. |
+| 12 | Button | Another per-operation **action button** further down the Operations list (the captured one is the *cloudflared help* card). Clicking runs that card's command — here `cloudflared help` — and displays the output. | "Show · 顯示" — 粵語 "顯示" = show / display. The action label for a command that prints information. |
+
+**How to use it · 點用**: If the warning bar appears, click **Install cloudflared automatically** (4) first so the CLI is present. Use the **quick action** buttons (5–9) along the top for the common jobs — check the version, list tunnels, log in, see WARP status, or update — and read results in the output panel at the bottom of the page. For everything else, scroll the **Operations** list and run individual cards with their action button (11, 12); use **Filter operations** (10) to narrow the list. Note that many operations contain placeholders (MYTUNNEL, app.example.com, http://localhost:8080) you should edit to your own values, and long-running ones (tunnel run, quick tunnels, DoH proxy) open in a separate terminal window.
+
+### VPN & Mesh · VPN 與網狀網
+
+![VPN & Mesh — annotated tour](shots/vpn-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | Goes back to the previous page in the app's navigation history. | "Back" — 返回上一頁。 |
+| 2 | Button | Collapses or expands the left navigation pane. | "Toggle Navigation" — 開關左邊導覽列。 |
+| 3 | Search box | App-wide search box in the title bar; type to find modules and settings. | "Search everything · 搜尋全部" — both halves mean search across the whole app. |
+| 4 | Button | Appears in the "NordVPN not found" warning bar. Clicking it auto-installs NordVPN via winget (`NordVPN.NordVPN`); you then sign in once. | "Install NordVPN automatically" — 自動安裝 NordVPN。Only shown when NordVPN isn't detected. |
+| 5 | Dropdown | NordVPN country picker. The first entry is Quick connect (no country); pick a country to target it. Feeds the Connect button (#6). | Empty accessible name; it lists countries as "English · 粵語" plus a quick-connect default. |
+| 6 | Button | Connects NordVPN — runs `nordvpn connect` to the chosen country (#5), or quick-connect if none is selected. | "Connect" (UI shows 連接) — 連接。 |
+| 7 | Button | Disconnects the active NordVPN session (`nordvpn disconnect`). | "Disconnect" (UI shows 斷開) — 斷開連接。 |
+| 8 | Dropdown | NordVPN specialty-group picker (e.g. P2P, Double VPN, Onion Over VPN); underscores in group names are shown as spaces. Feeds Connect group (#9). | Empty accessible name; lists NordVPN server groups. |
+| 9 | Button | Connects to the selected NordVPN group (`nordvpn connect <group>`). | "Connect group" (UI shows 連接群組) — 連接到所選群組。 |
+| 10 | Toggle / 開關 | Meshnet on/off switch. Turning it on/off runs `nordvpn meshnet on`/`off` to link your own devices over NordVPN's mesh. (Icon-only here — no accessible text.) | No name in the legend; this is the Meshnet enable toggle under "Meshnet (link your own devices) · Meshnet（連接自己嘅裝置）". |
+| 11 | Button | Lists your Meshnet peer devices (`nordvpn meshnet peer list`) and shows them in the result bar. | "List Meshnet peers" (UI shows 列出 Meshnet 裝置) — 列出 Meshnet 上嘅裝置。 |
+| 12 | Button | Appears in the "Tailscale not found" warning bar. Auto-installs Tailscale via winget (`tailscale.tailscale`); you then sign in once. | "Install Tailscale automatically" — 自動安裝 Tailscale。Only shown when Tailscale isn't detected. |
+| 13 | Button | Brings Tailscale up / connects this machine to your tailnet (`tailscale up`), then refreshes status. | "Up (connect)" (UI shows Up（連接）) — 連接（Up）。 |
+| 14 | Button | Takes Tailscale down / disconnects (`tailscale down`), then refreshes status. | "Down" (UI keeps Down) — 斷開（Down）。 |
+| 15 | Button | Refreshes and shows Tailscale status and the mesh-devices list in the console. | "Status" (UI shows 狀態) — 狀態。 |
+| 16 | Button | Shows this machine's Tailscale IP address (`tailscale ip`). | "My IP" (UI shows 我嘅 IP) — 我嘅 IP 地址。 |
+| 17 | Dropdown | Exit-node picker; lists available exit nodes as "name · ip". Selecting one feeds Use exit node (#18). Shows "(no exit nodes found)" when empty. | Empty accessible name; the Tailscale exit-node chooser. |
+| 18 | Button | Routes all traffic through the chosen exit node (`tailscale set --exit-node <ip>`). | "Use exit node" (UI shows 用出口節點) — 用所選嘅出口節點。 |
+| 19 | Button | Clears the exit node so traffic stops routing through it (`tailscale set --exit-node=`). | "Clear" (UI shows 清除) — 清除出口節點。 |
+| 20 | Checkbox | Advertises this PC as an exit node so other tailnet devices can route through it (`tailscale set --advertise-exit-node`); must still be approved in the Tailscale admin console. | "Offer this PC as an exit node (approve in admin console)" (UI: 將呢部機提供做出口節點（喺管理主控台批准）) — 自薦做出口節點，要喺管理主控台批准。 |
+| 21 | Search box | Local-port input for sharing. The numeric port you type here is used by Serve (#22) and Funnel (#23). | Empty accessible name; the port number to share via Serve/Funnel. |
+| 22 | Button | Serves the given local port inside your tailnet over HTTPS (`tailscale serve`), then shows serve status. | "Serve" — 喺 tailnet 內分享（Serve）。 |
+| 23 | Button | Funnels the given local port to the public internet (`tailscale funnel`), then shows status. | "Funnel" — 公開到全互聯網（Funnel）。 |
+| 24 | Button | Shows current Serve/Funnel sharing status (`tailscale serve status`). | "Share status" (UI shows 分享狀態) — 分享狀態。 |
+| 25 | Button | Stops Serve sharing and resets it (`tailscale serve reset`). | "Stop Serve" (UI shows 停止 Serve) — 停止 Serve。 |
+| 26 | Button | Stops Funnel sharing and resets it (`tailscale funnel reset`). | "Stop Funnel" (UI shows 停止 Funnel) — 停止 Funnel。 |
+| 27 | Dropdown | Tunnel-type picker for the built-in Windows VPN section — choose IKEv2 / L2TP / SSTP / PPTP for a new profile, used by the "Add" action with the profile name and server address. | Empty accessible name; lists Windows VPN tunnel types as "English · 粵語". |
+
+**How to use it · 點用** — Each engine has its own block, and a yellow notice with an auto-install button (#4, #12) appears when the tool isn't found yet. For NordVPN, pick a country (#5) and Connect (#6), or choose a specialty group (#8) and Connect group (#9); Disconnect (#7) ends the session, and the Meshnet toggle (#10) plus List peers (#11) manage your own linked devices. For Tailscale, Up/Down (#13/#14) connect or disconnect, Status (#15) and My IP (#16) report state, the exit-node picker (#17) with Use/Clear (#18/#19) routes through another node while the checkbox (#20) offers this PC as one, and the port box (#21) with Serve/Funnel (#22/#23) shares a local port either inside your tailnet or to the public internet. To add a built-in Windows VPN profile, choose a tunnel type (#27) and supply a name and server address before adding it; WireGuard tunnels are imported from a `.conf` file (importing or removing one needs administrator).
+
+### Connections · 連線
+
+![Connections — annotated tour](shots/connections-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | Returns to the previous page in WinForge's navigation history. Part of the app shell, not the module itself. | "Back" = go back · 返回上一頁。 |
+| 2 | Button | Collapses or expands the left navigation pane so the connections table gets more width. Part of the app shell. | "Toggle Navigation" = show/hide the side menu · 開關側邊導覽欄。 |
+| 3 | Search box | The global app-wide search at the top of the shell — type to jump to any WinForge module or setting. Not specific to this page. | "Search everything · 搜尋全部" — search across the whole app; 搜尋全部 = search everything. |
+| 4 | Dropdown | The protocol filter (`ProtoBox`). Choose **All / 全部**, **TCP**, or **UDP** to show only that kind of socket; changing it immediately re-runs the snapshot. | Icon-only here, but its choices read All·全部 / TCP / UDP — pick which transport protocol to list. |
+| 5 | Filter box | Free-text filter (`FilterBox`). As you type, the list keeps only rows whose process name, local or remote address, state, or PID contains your text (case-insensitive). | "Filter by process, address or port…" / 用程序、位址或連接埠篩選… — type a process name, IP/host, or port number to narrow the list. |
+| 6 | Toggle / 開關 | The auto-refresh switch (`AutoSwitch`). When On, a timer re-snapshots every 2 seconds so the table stays live; turn it Off to freeze the current view. Defaults to On. | "Auto" / 自動 — automatic periodic refresh; 自動 = automatic. |
+| 7 | Button | The manual refresh button (`RefreshBtn`, arrow-circle glyph). Click to re-read all live TCP/UDP sockets right now, regardless of the Auto setting. | Icon-only (no label) — a circular-arrow "refresh / 重新整理" icon. |
+| 8–28 | Buttons (per-row actions) | Rows 8–28 are the per-connection action buttons that sit at the right end of each table row. Each row can show up to two: a **Drop connection** button (trash/disconnect glyph, only shown when the socket can be killed) which calls `KillTcp` to tear down that single connection, and an **End process** button (×/close glyph) which calls `SystemMonitor.Kill` to terminate the owning process (System/Idle, PID ≤ 4, are protected). Both actions need admin rights and report the outcome in the result bar. | Icon-only buttons with tooltips: "Drop this connection · 切斷呢條連線" (cut just this socket) and "End process · 結束程序" (kill the whole owning app). |
+
+**How to use it · 點用** — Leave **Auto · 自動** (6) on to watch sockets appear and disappear in real time, or turn it off and use **Refresh** (7) to take a manual snapshot. Narrow the list with the protocol dropdown (4) and the free-text filter (5) — for example type a port like `443` or an app name to find who's talking to where. When you spot an unwanted connection, hover its row and use the row's **Drop connection** button to cut just that socket, or **End process** to close the owning app entirely; both need WinForge running as administrator, and the green/amber bar above the table tells you whether it worked.
+
+### Hosts Editor · hosts 編輯器
+
+![Hosts Editor — annotated tour](shots/hosts-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | App-shell back button — returns you to the previous page in WinForge's navigation history. Not part of the module itself. | "Back" — go back / 返回上一頁. |
+| 2 | Button | App-shell button that collapses or expands the left navigation pane (hamburger). Not part of the module. | "Toggle Navigation" — show/hide the side menu / 開關側邊導覽。 |
+| 3 | Search box | App-shell global search box for finding modules and settings across WinForge. Not specific to this page. | "Search everything · 搜尋全部" — search across the whole app; 搜尋全部 = search everything. |
+| 4 | Text box | Type a single domain you want to block here, then press **Block** (8). WinForge prepends a `0.0.0.0 <domain>` line to the editor so the domain resolves nowhere. Field clears after blocking. | Placeholder "domain to block (e.g. ads.example.com)" / 要封鎖嘅域名（例如 ads.example.com）— the domain you want blackholed, with an example. |
+| 5 | Button | Re-reads the hosts file from disk into the editor, discarding unsaved edits, and reports the file path plus how many active entries it contains. | "Reload" / 重新載入 — load the file again from disk. |
+| 6 | Button | Writes the editor contents back to the hosts file. Needs administrator rights; if WinForge isn't elevated it shows an error asking you to relaunch as admin. After saving you should Flush DNS (9) to apply. | "Save" / 儲存 — save changes to the hosts file. |
+| 7 | Button | Makes a timestamped backup copy of the current hosts file (before you make risky edits) and shows the backup's destination path. | "Backup" / 備份 — back up the current hosts file. |
+| 8 | Button | Takes the domain typed in box 4 and inserts a `0.0.0.0 <domain>` blocking line into the editor. If the box is empty it warns you. The line is only in the editor until you press Save (6). | "Block" / 封鎖 — add a block entry for the typed domain. |
+| 9 | Button | Runs `ipconfig /flushdns` to clear Windows' DNS resolver cache so your hosts changes take effect immediately. | "Flush DNS" / 清 DNS — clear the DNS cache. |
+| 10 | Multi-line text editor | The main editing surface showing the full hosts-file text. Edit lines directly here (comments start with `#`); changes apply only after Save. | No label (icon-less editor) — this is the live contents of the hosts file. |
+| 11 | Button | Closes the status/notification bar (the InfoBar that reports Loaded / Saved / Backed up / errors). | "Close" / 關閉 — dismiss the result message banner. |
+
+**How to use it · 點用** — When the page opens it auto-loads the hosts file into the editor (10) and shows the path plus active-entry count. To blackhole an unwanted domain, type it into box 4 and press **Block** (8) — or edit lines by hand in the editor — then press **Backup** (7) if you want a safety copy. Press **Save** (6) to write the file (run WinForge as administrator, or saving fails), and finally **Flush DNS** (9) so the change takes effect. Use **Reload** (5) any time to discard edits and pull the on-disk version back. Note: browsers using DNS-over-HTTPS bypass the hosts file entirely.
+

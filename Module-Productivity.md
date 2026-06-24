@@ -344,3 +344,187 @@ The current map is read back and shown on load, with a count (**N mapping(s) · 
 ---
 
 _Part of [[Home]] · WinForge wiki._
+
+---
+
+## Guided tours · 逐步導覽
+
+Each control on the live page is numbered on the screenshot below and explained in the legend — what every **button, toggle, tab, box and label** does, in English and 粵語. Captured from the running app via UI Automation. 下面每個控件都有編號，逐個解釋佢哋嘅功能同標籤意思。
+
+### Hotkey & Macro Runner · 熱鍵與巨集
+
+![Hotkey & Macro Runner — annotated tour](shots/hotkeys-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | Goes back to the previous page in the app's navigation stack. | "Back" — return to the page you came from（返回上一頁）. |
+| 2 | Button | Collapses or expands the left navigation pane (the hamburger menu). | "Toggle Navigation" — show/hide the side menu（開關側邊導覽欄）. |
+| 3 | Search box | The app-wide search field in the title bar; type to find any module or setting across WinForge. | "Search everything · 搜尋全部" — search the whole app; both halves mean the same thing. |
+| 4 | Dropdown | The **Action** picker. Choose what the hotkey does: "Launch an app / file / URL", "Run a PowerShell snippet", or "Type text (SendInput)". Your choice swaps which input fields below are shown (the program fields, a PowerShell box, or a text box). | Empty accessible name; it is the "Action · 動作" selector for the new hotkey. |
+| 5 | Checkbox | Adds **Ctrl** as a modifier to the chord. At least one modifier (Ctrl/Alt/Shift/Win) must be ticked or Add hotkey is rejected. | "Ctrl" — the Control key（控制鍵），part of the key combination. |
+| 6 | Checkbox | Adds **Alt** as a modifier to the chord. | "Alt" — the Alt key（替代鍵），part of the combination. |
+| 7 | Checkbox | Adds **Shift** as a modifier to the chord. | "Shift" — the Shift key（上檔鍵），part of the combination. |
+| 8 | Checkbox | Adds **Win** (the Windows key) as a modifier to the chord. | "Win" — the Windows logo key（Windows 鍵），part of the combination. |
+| 9 | Dropdown | The **Key** picker. Selects the main key of the chord (from WinForge's list of pickable keys) that combines with the ticked modifiers. | Empty accessible name; it is the "Chord · 組合鍵" key selector. |
+| 10 | Text box | Optional friendly name for this hotkey, shown in the bindings list. | "Name (optional)" — a label you choose（名稱，可選）. |
+| 11 | Text box | The program, file or URL to open — used when the action is "Launch an app / file / URL". | "Program / file / URL" — what to launch（程式／檔案／網址）. |
+| 12 | Text box | Optional command-line arguments passed to the launched program. | "Arguments (optional)" — extra parameters（參數，可選）. |
+| 13 | Button | Opens a Windows file picker and drops the chosen file's path into the Program field (#11). | "Browse…" — pick a file from disk（瀏覽…）. |
+| 14 | Button | Validates the form and registers the new global hotkey: it checks a modifier and key are set, the action's field is filled, and the chord isn't already taken, then adds it to the list and clears the inputs. | "Add hotkey" — save this binding（加入熱鍵）. |
+| 15 | Button | Per-row delete in the global-hotkeys list: removes that hotkey binding and unregisters its chord. (Each row also has an on/off toggle to temporarily disable a binding.) | Icon-only (empty name) — the per-row "Remove / 移除" button for that hotkey. |
+| 16 | Text box | The replacement text that the expander types in place of the trigger. | "Replacement text" — what the snippet expands to（展開後嘅文字）. |
+| 17 | Text box | The trigger string you type to fire the expansion (e.g. `;addr`). | "e.g. ;addr" — placeholder showing an example trigger（例如 ;addr，即縮寫）. |
+| 18 | Button | Validates and saves a new text-expander snippet (trigger + replacement), refusing empty fields or a duplicate trigger, then clears the inputs. | "Add snippet" — save this expansion（加入片語）. |
+
+**How to use it · 點用** To make a hotkey, tick one or more modifiers (#5–#8), pick a key (#9), then choose an action in the Action dropdown (#4) — the matching fields appear: a Program/Arguments pair (#11–#13, with Browse), a PowerShell box, or a text box. Give it an optional name (#10) and click **Add hotkey** (#14); it registers globally and keeps firing even when WinForge is in the tray, with each list row offering an enable toggle and a remove button (#15). For text expansion, type a short trigger (#17) and its replacement (#16), click **Add snippet** (#18), and turn on the expander toggle so typing the trigger anywhere in Windows swaps it for the snippet.
+
+### Clipboard · 剪貼簿
+
+![Clipboard — annotated tour](shots/clipboard-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | App-shell back button: returns to the previously viewed module in the navigation history. Not part of the Clipboard module itself. | "Back" — go back to the previous page; 返回上一頁。 |
+| 2 | Button | App-shell hamburger button: collapses or expands the left navigation pane so the content area gets more width. | "Toggle Navigation" — show/hide the side navigation menu; 開關側邊導覽列。 |
+| 3 | Search box | Global search box in the title bar (app shell, not Clipboard-specific): type to jump to any module or setting across WinForge. | "Search everything · 搜尋全部" — English "Search everything" and 粵語 "搜尋全部" both mean search across the whole app. |
+| 4 | Button (icon-only) | Title-bar window control with no accessible name, positioned at the far right edge — most likely the window caption/menu or theme button in the app's custom title bar. Its exact action isn't defined in the Clipboard source. | No label; inferred to be a title-bar window/caption control. |
+| 5 | Toggle / 開關 | "Run on startup" switch inside the "Running in the background" info bar. Turning it on registers WinForge to launch (minimized to the system tray) at login via `StartupManager.SetSelfStartup`; turning it off removes that registration. It reflects the current state on load via `StartupManager.IsSelfStartupEnabled()`. | "Run on startup" / "開機自動執行" — English "Run on startup" and 粵語 "開機自動執行" both mean auto-launch the app when Windows starts. |
+
+**How to use it · 點用** — This page shows your clipboard history (text, images and copied files) captured automatically by the background monitor; copy something while WinForge is running and a card appears for it. Each history card carries its own row of actions — Copy back (複製返), Paste as plain text (貼為純文字), Make QR code (整 QR 碼), Save/Convert with a format dropdown for images and media, and Delete (刪除) — plus a "Clear all · 清除全部" button to wipe the list. Because capturing only works while the monitor is alive, flip the "Run on startup · 開機自動執行" toggle (5) so WinForge relaunches to the tray at every login; the monitor keeps running even when the window is closed to the tray, and you quit it by right-clicking the tray icon.
+
+### Awake · 保持喚醒
+
+![Awake — annotated tour](shots/awake-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | Goes back to the previous page in the app's navigation history. Standard WinForge shell button, not part of the Awake module itself. | "Back" — return to the previous screen (返回上一頁). |
+| 2 | Button | Collapses or expands the left navigation pane, giving the content area more width. Part of the app shell. | "Toggle Navigation" — show/hide the side menu (開關導覽列). |
+| 3 | Search box | App-wide search that filters/jumps to any module or setting across WinForge. Part of the shell, present on every page. | "Search everything · 搜尋全部" — search across the whole app; 搜尋全部 = "search everything". |
+| 4 | Toggle / 開關 | The main on/off switch (`AwakeSwitch`). Turning it on calls `AwakeService.KeepAwake(...)`, which keeps the PC awake via `SetThreadExecutionState` and respects the "screen on" checkbox; if a minutes value is set it starts the countdown timer. Turning it off calls `AwakeService.AllowSleep()` and stops the timer. The toggle has no text accessible name, so it shows blank in the legend, but it sits under the "Keep the PC awake · 保持電腦清醒" title. | Icon/state-only switch with no label text; its heading reads "Keep the PC awake · 保持電腦清醒" = keep the computer awake. |
+| 5 | Checkbox | Optional setting (`DisplayChk`). When checked, WinForge also prevents the screen from turning off, not just sleep. Changing it while the switch is on re-applies `AwakeService.KeepAwake` with the new display setting. | "Keep the screen on too · 連螢幕都唔好熄" — also keep the display lit; 連螢幕都唔好熄 = "don't let the screen turn off either". |
+| 6 | Edit (number box) | The minutes value (`MinutesBox`). Type how many minutes to stay awake before auto-off; 0 means never auto-off (stays awake until you turn it off). The value is read when you flip the switch on, and drives the on-screen countdown ("Awake — MM:SS left"). | Unlabeled entry field; its caption reads "Auto-off after (minutes, 0 = never) · 幾耐後自動關（分鐘，0 = 唔關）" = turn off after N minutes, 0 = never. |
+| 7 | Button | The number box's up-spinner — clicking it increases the minutes value by one step. | "Increase" — step the minutes up (加大數值). |
+| 8 | Button | The number box's down-spinner — decreases the minutes value by one step. Shown disabled here because the value is already at its minimum (0). | "Decrease" — step the minutes down (調細數值). |
+
+**How to use it · 點用** — Optionally tick "Keep the screen on too" (5) if you want the display to stay lit, then set a duration in the minutes box (6) using the up/down spinners (7, 8) — leave it at 0 to stay awake indefinitely. Flip the main toggle (4) on, and WinForge holds the PC awake while it runs; the status line updates to show either a live countdown or "Awake — until turned off". When you no longer need it, flip the toggle off (or let the timer expire) and sleep and screen-timeout return to your normal power plan.
+
+### Context Menu · 右鍵選單
+
+![Context Menu — annotated tour](shots/contextmenu-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | Goes back to the previous page in the app's navigation history. Standard app-shell back arrow, not part of this module. | "Back" = 返回上一頁。 |
+| 2 | Button | Collapses or expands the left navigation pane (hamburger). App-shell control, not specific to this module. | "Toggle Navigation" = 開關／收合左邊嘅導覽列。 |
+| 3 | Search box | Global app search box that filters/finds settings across all of WinForge. Belongs to the shell, not to this editor specifically. | "Search everything · 搜尋全部" — English "search everything" and 粵語「搜尋全部」both mean: type to search every module. |
+| 4 | Dropdown | Picks the **scope** where your new menu item appears: where Windows will show this right-click command. Four choices — All files (`HKCU\…\*\shell`, uses `%1`), Folders (`Directory\shell`, `%1`), Folder background (`Directory\Background\shell`, `%V`), Drives (`Drive\shell`, `%1`). The choice also drives which placeholder Browse… inserts. Defaults to "Folder background". | Icon-only here, but it lists the four scopes: All files · 所有檔案 / Folders · 資料夾 / Folder background · 資料夾空白處 / Drives · 磁碟機. "Scope · 範圍" = where the command shows up. |
+| 5 | Text box | The **label** text shown in the right-click menu — what the user reads (e.g. "Open with Notepad"). Required; leaving it blank blocks Add. | Placeholder "Menu label, e.g. Open with Notepad" → 粵語「選單文字，例如 用記事本開」= the wording that appears in the menu. |
+| 6 | Text box | The **command** that runs when the item is clicked. Use `%1` for the selected file/folder and `%V` for folder-background. Required; blank blocks Add. Browse… fills this in for you. | Placeholder "Command, e.g. notepad.exe \"%1\"" → 粵語「指令，例如 notepad.exe \"%1\"」= the program/command to execute. |
+| 7 | Button | Opens a file picker (filtered to `.exe`). After you choose a program it writes `"path" "%1"`/`"%V"` (matching the chosen scope) into the Command box, and copies the path into the Icon box if that's empty. | "Browse…" → 粵語「瀏覽…」= pick an .exe from disk. |
+| 8 | Text box | Optional **icon path** for the menu item (e.g. `notepad.exe`). Leave empty for no icon. | Placeholder "Icon path (optional), e.g. notepad.exe" → 粵語「圖示路徑（可選），例如 notepad.exe」= where to get the icon, optional. |
+| 9 | Toggle / Checkbox | When ticked, the item is an **extended** verb — Windows only shows it when you hold **Shift** while right-clicking, keeping the normal menu uncluttered. | "Shift only" → 粵語「淨係 Shift」= visible only with Shift held. |
+| 10 | Button | **Adds** the new verb using the current Scope/Label/Command/Icon/Shift settings. Writes a per-user key under `HKCU\Software\Classes` (never system defaults), shows a success bar, clears the form, and refreshes the list below. Warns if Label or Command is empty. | "Add" → 粵語「新增」= create the menu item. |
+| 11 | Button | One-click preset: adds an "Open PowerShell here" item to the **Folder background** scope, command `powershell.exe -NoExit -Command "Set-Location -LiteralPath '%V'"`, icon `powershell.exe`. Instantly appears in the list. | "PowerShell here" → 粵語「喺呢度開 PowerShell」= open a PowerShell prompt in the current folder. |
+| 12 | Button | One-click preset: adds an "Open Command Prompt here" item to the **Folder background** scope, command `cmd.exe /s /k pushd "%V"`, icon `cmd.exe`. | "Command Prompt here" → 粵語「喺呢度開命令提示字元」= open a CMD prompt in the current folder. |
+
+**How to use it · 點用** — Pick a **Scope** (4) for where the command should appear, type the menu wording in **Label** (5), and enter a **Command** (6) — either by hand using `%1` (the selected item) / `%V` (the folder background), or via **Browse…** (7) to point at an `.exe`. Optionally set an **Icon** (8) and tick **Shift only** (9) to hide it behind a Shift-right-click, then press **Add** (10); it takes effect immediately under your own user account and shows up in the list below, where each row has a Remove button to delete items you created. For the two most common needs, just hit **PowerShell here** (11) or **Command Prompt here** (12) to add an "open a terminal in this folder" command with one click.
+
+### Window Manager · 視窗管理
+
+![Window Manager — annotated tour](shots/windows-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|---------------------------|--------------------------|
+| 1 | Button | App shell back button — returns to the previous WinForge page / the module list. Not part of this module's logic. | "Back" = go back / 返回上一頁。 |
+| 2 | Button | App shell hamburger — collapses or expands the left navigation pane. Global chrome, not module-specific. | "Toggle Navigation" = open/close the navigation sidebar / 開關側邊導覽列。 |
+| 3 | Search box | App-wide search box in the title bar; type to find modules and settings across WinForge. It does not filter the window list below. | "Search everything · 搜尋全部" = search everything / 搜尋全部內容。 |
+| 4 | Button | Re-scans all top-level windows and rebuilds the left-hand list (`Reload()` → `WindowManager.List()`), updating the "N windows" count. Press it after opening or closing apps. | "Refresh · 重新整理" = refresh / 重新整理個列表。 |
+| 5 | Button | Snaps the selected window to the **left half** of the screen (`Zone.LeftHalf`). | "◧ Left · 左" = left half / 左半邊；the ◧ glyph shows the left side filled. |
+| 6 | Button | Snaps the selected window to the **right half** (`Zone.RightHalf`). | "◨ Right · 右" = right half / 右半邊；◨ shows the right side filled. |
+| 7 | Button | Snaps the selected window to the **top half** (`Zone.TopHalf`). | "⬒ Top · 上" = top half / 上半邊。 |
+| 8 | Button | Snaps the selected window to the **bottom half** (`Zone.BottomHalf`). | "⬓ Bottom · 下" = bottom half / 下半邊。 |
+| 9 | Button | Snaps the selected window to the **top-left quarter** (`Zone.TopLeft`). | "◰ Top-L · 左上" = top-left quarter / 左上角四分一。 |
+| 10 | Button | Snaps the selected window to the **top-right quarter** (`Zone.TopRight`). | "◳ Top-R · 右上" = top-right quarter / 右上角四分一。 |
+| 11 | Button | Snaps the selected window to the **bottom-left quarter** (`Zone.BottomLeft`). | "◱ Bot-L · 左下" = bottom-left quarter / 左下角四分一。 |
+| 12 | Button | Snaps the selected window to the **bottom-right quarter** (`Zone.BottomRight`). | "◲ Bot-R · 右下" = bottom-right quarter / 右下角四分一。 |
+| 13 | Button | Snaps the selected window to the **left third** of the screen (`Zone.LeftThird`). | "Left ⅓ · 左 ⅓" = left one-third column / 左邊三分一。 |
+| 14 | Button | Snaps the selected window to the **centre third** (`Zone.CenterThird`). | "Centre ⅓ · 中 ⅓" = centre one-third column / 中間三分一。 |
+| 15 | Button | Snaps the selected window to the **right third** (`Zone.RightThird`). | "Right ⅓ · 右 ⅓" = right one-third column / 右邊三分一。 |
+| 16 | Button | **Maximises** the selected window (`Zone.Maximize`). | "Maximise · 最大化" = maximise / 最大化。 |
+| 17 | Button | Centres the selected window on screen at its current size (`Zone.Center`). | "Centre · 置中" = centre the window / 置中。 |
+| 18 | Button | Resizes the window to fill the full work area — the whole screen minus the taskbar (`Zone.FullArea`). | "Full area · 全工作區" = full work area / 全工作區（扣除工作列）。 |
+| 19 | Toggle / 開關 | Always-on-top switch — when On it pins the selected window above all others (`WindowManager.SetTopMost(h, true)`); Off restores normal stacking. The label flips between its two states. | "Normal · 正常" (Off) ↔ "On top · 置頂" (On) = normal stacking vs. pinned on top / 正常層級 對 永遠置頂。 |
+| 20 | Button | Brings the selected window to the foreground and gives it keyboard focus (`WindowManager.Focus(h)`), without resizing it. | "Focus · 聚焦" = focus / 聚焦（拉到最前並取得焦點）。 |
+
+**How to use it · 點用** — First click **Refresh** (4) if your window isn't listed, then pick the target window from the list on the left (a snap action with nothing selected just shows a "Select a window first / 請先揀一個視窗" warning). With it selected, click any snap tile — halves (5–8), quarters (9–12), thirds (13–15), or whole-screen (16–18) — and the window jumps to that zone via pure Win32 with a green "Snapped · 已貼齊" confirmation. Use **Focus** (20) to surface a buried window and the **On top / Normal** toggle (19) to keep a reference window pinned above everything else.
+
+### Environment Variables · 環境變數
+
+![Environment Variables — annotated tour](shots/envvars-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | Returns to the previous page in WinForge's navigation history. | "Back" — go back / 返回上一頁. |
+| 2 | Button | Collapses or expands the left navigation pane to give the variable list more room. | "Toggle Navigation" — show/hide the side menu / 收起或展開側邊導覽。 |
+| 3 | Search box | App-wide search box in the title bar for jumping to any WinForge module; not the variable filter. | "Search everything · 搜尋全部" — search the whole app / 搜尋整個應用程式。 |
+| 4 | Dropdown | Chooses which scope you are working in: **User variables** (no admin needed) or **System variables (admin)**. Switching it reloads the list for that scope. | Empty name; it's the scope picker — "User variables / 使用者變數" vs "System variables (admin) / 系統變數（管理員）"。 |
+| 5 | Button | Refreshes the list, re-reading the current scope's variables from Windows. | Icon-only refresh button — reload the list / 重新整理清單。 |
+| 6 | Edit | Type the variable's name here. Picking a row's edit pencil for a simple variable also fills this box with that name. | "Variable name" (placeholder) — 變數名稱。 |
+| 7 | Edit | Type the variable's value here. Wide field because values like PATH can be long. | "Value" (placeholder) — 值。 |
+| 8 | Button | Saves the name/value pair to the selected scope (creates it if new, overwrites if it exists), then clears the boxes and refreshes. System scope fails without admin rights. | "Set / 設定" — apply/save the variable / 設定（儲存）變數。 |
+| 9–24 | Buttons (rows) | Per-row actions in the variable list — two buttons per row across 8 visible rows. The left button of each pair **edits** that variable (simple values load back into boxes 6–7; semicolon lists like PATH open a per-entry dialog to add, remove, reorder, or Browse… for a folder), and the right button **deletes** that variable from the current scope. | Icon-only row buttons — pencil = edit / 編輯, bin = delete / 刪除。 |
+
+**How to use it · 點用** First pick the scope in the dropdown (4) — User variables work immediately, while System variables (admin) only save if WinForge is running as administrator. To add or change a variable, type its name in box 6 and value in box 7, then click **Set** (8). To modify an existing one, use its row's edit pencil: a PATH-style multi-entry variable opens a friendly editor where each entry is one row you can reorder, remove, or add (including via Browse… to pick a folder). Use the bin button to delete a variable, and the refresh button (5) to reload the list if it falls out of sync.
+
+### Mouse & Pointer · 滑鼠與指標
+
+![Mouse & Pointer — annotated tour](shots/mouse-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | App-shell back button — returns to the previous page in WinForge's navigation history. Not part of this module's settings. | "Back" — go back. |
+| 2 | Button | App-shell button that collapses or expands the left navigation pane. Not part of this module's settings. | "Toggle Navigation" — show/hide the side menu. |
+| 3 | Search box | Global search box in the app shell. Type to filter and jump to any module, setting, or app across WinForge. Not specific to this page. | "Search everything · 搜尋全部" — search across the whole app; 搜尋全部 = "search all". |
+| 4 | Toggle / 開關 | **Swap primary & secondary buttons.** Turning it On makes the right button the primary click (handy for left-handers); Off keeps the left button primary. Applies live via Windows settings and persists. The "Off · 熄" label shown is the switch's current state. | "Off · 熄" = the toggle's off state; 熄 means "off". The card title is "Swap primary & secondary buttons · 交換左右鍵" (swap left/right mouse buttons). |
+| 5 | Slider | **Pointer speed.** Drags from 1 to 20 (default 10) to set how fast the cursor moves; the value box on the right shows "n / 20". Applies instantly. | The card title is "Pointer speed · 指標速度" — 指標速度 means "pointer/cursor speed". |
+| 6 | Toggle / 開關 | **Enhance pointer precision (acceleration).** On enables Windows pointer acceleration; Off gives 1:1 movement (gamers usually want it Off). Applies live and persists. The "On · 開" label shown is the switch's current state. | "On · 開" = the toggle's on state; 開 means "on". The card title is "Enhance pointer precision (acceleration) · 增強指標精確度（加速）" — improve cursor precision / acceleration. |
+| 7 | Slider | **Double-click speed.** Drags from 100 to 900 ms to set the longest gap between two clicks that still counts as a double-click; the value box shows "n ms". Lower = you must click faster. | The card title is "Double-click speed · 雙擊速度" — 雙擊速度 means "double-click speed". |
+| 8 | Slider | **Wheel scroll lines.** Drags from 1 to 15 to set how many lines the page scrolls per wheel notch; the value box shows the number. Applies instantly. | The card title is "Wheel scroll lines · 滾輪捲動行數" — 滾輪捲動行數 means "wheel scroll line count". |
+
+**How to use it · 點用** — Scroll through the stacked cards and adjust whatever feels off: flip a toggle (swap buttons, pointer precision) or drag a slider (pointer speed, double-click speed, scroll lines) and the change applies to Windows immediately — no Settings app, no Apply button, and it persists across reboots. The toggle pills (4, 6) read "On · 開" / "Off · 熄" to show the current state, and each slider's right-hand box echoes the live value so you can dial in an exact number. Two further toggles further down the page — "Hide pointer while typing · 打字時隱藏指標" and "Snap to the default button in dialogs · 對話框自動跳去預設按鈕" — work the same way once you scroll to them.
+
+### Keyboard Remapper · 鍵盤重新對應
+
+![Keyboard Remapper — annotated tour](shots/keyboard-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button (back) | Navigates back to the previous page in WinForge, leaving the Keyboard Remapper. | "Back" — go back / 返回上一頁. |
+| 2 | Button (menu) | Collapses or expands the left navigation pane (hamburger toggle), giving the remapper more width. | "Toggle Navigation" — show/hide the side menu / 開關側邊導覽列. |
+| 3 | Search box | The app-wide search field in the title bar; type here to jump to any module or setting in WinForge. It is not specific to this page. | "Search everything · 搜尋全部" — search across the whole app. 搜尋全部 = search everything. |
+| 4 | Dropdown (From) | The **source** key picker (`FromBox`). Pick the physical key you want to change — e.g. Caps Lock, Left Ctrl, Left Win. The list holds the common remappable keys (Caps Lock, Left/Right Ctrl/Alt/Shift/Win, Menu, Esc, Tab, Insert, Scroll/Num Lock, Print Screen, Enter, Backspace). | Unlabelled in UIA, but the caption to its left reads "Map · 對應". 對應 = map/correspond — this is the key being mapped *from*. The small arrow after it points to the target box. |
+| 5 | Dropdown (To) | The **target** key picker (`ToBox`). Choose what the source key should become — any key from the same list, or the special last item **"✕ Disable key · ✕ 停用此鍵"** to turn the key off entirely. It defaults to "Disable". | Unlabelled in UIA; it is the destination of the "Map · 對應" arrow. 停用此鍵 = disable this key. |
+| 6 | Button | "Add" — commits the current From → To pair to the mapping list below. Only one mapping is kept per source key (adding the same source again replaces it); picking the same key for both shows a "Source and target are the same" warning. Nothing is written to the system yet. | "Add · 加入" — add this mapping to the list. 加入 = add. |
+| — | List rows | Each row in the card lists one pending mapping as *SourceName → TargetName*, with a small **✕ (delete)** button on the right that removes just that row from the list (not yet applied to the system). | Per-row trash/✕ button = remove this one mapping / 移除呢個對應. |
+| 7 | Button | "Apply (reboot)" — writes all listed mappings into the system **Scancode Map** registry value (HKLM). Needs administrator rights; if denied it tells you to relaunch WinForge as admin. Changes take effect only **after a reboot**. | "Apply (reboot) · 套用（重啟）" — apply now, but you must restart. 套用 = apply, 重啟 = reboot. |
+| 8 | Button | "Clear all" — deletes the entire Scancode Map from the registry and empties the list, restoring all keys to their defaults after a reboot. | "Clear all · 全部清除" — remove every remap. 全部清除 = clear everything. |
+
+**How to use it · 點用** — Pick the key you want to change in the left **Map · 對應** dropdown (4), pick what it should become — or **Disable key** — in the right dropdown (5), then press **Add** (6); repeat to stack up several mappings, each shown as a row you can delete with its ✕. When the list looks right, press **Apply (reboot)** (7) to write the Scancode Map (this prompts for admin and needs a restart to take effect), or **Clear all** (8) to wipe every remap. Remember nothing is live until you reboot, so finish your edits first, then apply once.
+
+### Volume Mixer · 音量混合器
+
+![Volume Mixer — annotated tour](shots/mixer-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|-------------------------|
+| 1 | Button | Returns to the previous page in WinForge, leaving the Volume Mixer. | "Back" — go back / 返回上一頁. |
+| 2 | Button | Shows or hides the app's left navigation pane so you can jump to other modules or widen the content area. | "Toggle Navigation" — toggle the side navigation menu / 開關側邊導覽列. |
+| 3 | Search box | Global WinForge search; type here to find any module, setting, or tool across the whole app (not just the mixer). | "Search everything · 搜尋全部" — search across the entire app; 搜尋全部 = "search all". |
+| 4 | Button (Rescan) | Re-reads the audio devices and re-enumerates every app currently playing sound, rebuilding the list of volume cards. Use it after you start or close an app. In code this is the `Rescan` / `Refresh_Click` button that calls `Build()`. | Icon-with-text refresh button labelled "Rescan · 重新掃描" — 重新掃描 = "scan again / re-scan". |
+| 5 | Button | Closes the Volume Mixer page (or its containing pane). | "Close" — close / 關閉. |
+
+The audio content itself is built dynamically below these controls, so it does not carry its own annotation numbers, but it is the heart of the module. The first card is the **Master volume · 主音量** (accent-coloured); beneath it appears one card per app that is currently producing sound, each showing the app name and its `PID`. Every card has a **mute button** on the left (toggles between the speaker and muted-speaker icon, tooltip "Mute / unmute · 靜音／取消"), a **volume slider** (0–100) in the middle, and a live **percentage** on the right.
+
+**How to use it · 點用:** Drag the master slider to set the overall system level, then drag any app's slider to balance individual apps against each other — changes apply instantly via Core Audio/WASAPI. Click an app's speaker icon to mute or unmute just that app (dragging its slider auto-unmutes it, exactly like the Windows mixer). If an app you expect is missing, make sure it is actually playing audio, then press **Rescan (4)** to refresh the list.
+

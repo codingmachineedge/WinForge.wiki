@@ -235,3 +235,28 @@ The practical upshot: if one engine is half-installed or returns garbage, you st
 
 ---
 _Part of [[Home]] · WinForge wiki._
+
+---
+
+## Guided tour · 逐步導覽
+
+Each control on the live page is numbered on the screenshot below and explained in the legend — what every **button, toggle, tab, box and label** does, in English and 粵語. Captured from the running app via UI Automation. 下面每個控件都有編號，逐個解釋佢哋嘅功能同標籤意思。
+
+![Package Manager — annotated tour](shots/packages-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | App-shell back button — returns to the previous page / the module grid you came from. Part of the window chrome, not the module itself. | "Back" = go back / 返回上一頁。 |
+| 2 | Button | App-shell hamburger that collapses or expands the left navigation pane. Also window chrome. | "Toggle Navigation" = show/hide the side menu / 開關側邊導覽。 |
+| 3 | Search box | The global app-wide search in the title bar (searches all WinForge modules/settings), separate from the package search below at #10. | "Search everything · 搜尋全部" — "Search everything" and 搜尋全部 both mean: search across the whole app. |
+| 4 | Checkbox (manager filter) | Toggles whether **winget** is included in Discover/Updates/Installed/Sources operations. Checked managers are the ones searched and acted on. | "Windows Package Manager · Windows 套件管理員" — winget, Microsoft's built-in package manager; 套件管理員 = package manager. |
+| 5 | Checkbox (manager filter) | Toggles whether **Scoop** is included in the current operation. | "Scoop · Scoop" — the Scoop command-line installer; name is the same in both languages. |
+| 6 | Checkbox (manager filter) | Toggles whether **Chocolatey** is included. | "Chocolatey · Chocolatey" — the Chocolatey package manager; same name both sides. |
+| 7 | Checkbox (manager filter) | Toggles whether **pip** (Python packages) is included. | "pip (Python) · pip（Python）" — pip, Python's package installer; 括號標明係 Python。 |
+| 8 | Checkbox (manager filter, disabled) | The **npm** filter, shown greyed-out because Node/npm is not detected on this machine; it stays disabled until npm is installed (you can bootstrap it from the Setup view). | "npm (Node global) · npm（Node 全域）  (not found)" — npm global packages; (not found) / （搵唔到）means the engine isn't installed. |
+| 9 | Dropdown | The **view selector**. Switches the page between seven modes: Discover (search & install), Updates, Installed, Bundles (export/import package lists), Sources (buckets/feeds per manager), Ignored (hidden updates) and Setup (install/bootstrap engines & common deps). Changing it reloads the list and re-labels button #11. | Icon-only / empty name; it is the "Discover · 搜尋安裝 / Updates · 可更新 / Installed · 已安裝 / Bundles · 套件清單 / Sources · 來源 / Ignored · 已忽略 / Setup · 設定引擎" picker. |
+| 10 | Search box | The **package search box** (active in the Discover view). Type a query and press Enter to search the selected managers; it's disabled in the other views. Needs at least 2 characters. | Placeholder "Search packages (e.g. vscode, vlc, obs)… · 搜尋套件（例如 vscode、vlc、obs）…" — search for packages, with example names. |
+| 11 | Button | The **primary action button**, whose label and job change with the view at #9: Discover → *Search* (run the query); Updates → *Refresh*; Installed → *Refresh*; Bundles → *Export…*; Sources/Ignored → *Refresh*; Setup → *Install all deps*. | Shown here as "Search · 搜尋" in Discover mode; the text rewrites itself per view (重新整理 / 匯出… / 安裝全部相依 etc.). |
+
+**How to use it · 點用** — First tick the package managers you want to use in the filter row (#4–#8); engines that aren't installed appear greyed-out like npm here. Pick a mode from the view dropdown (#9) — start with **Discover**, type a package name into the search box (#10) and press Enter or click **Search** (#11) to see matching packages from every selected manager, each row offering Details, Options… and Install. Switch the dropdown to **Updates** to refresh and batch "Update all", **Installed** to uninstall, **Bundles** to export/import a JSON list of your apps, or **Setup** to bootstrap a missing engine in one click.
+

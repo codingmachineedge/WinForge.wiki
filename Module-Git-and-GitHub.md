@@ -224,3 +224,45 @@ Destructive `gh` operations — `repo delete`, `repo archive`, `repo edit --visi
 ---
 
 _Part of [[Home]] · WinForge wiki._
+
+---
+
+## Guided tour · 逐步導覽
+
+Each control on the live page is numbered on the screenshot below and explained in the legend — what every **button, toggle, tab, box and label** does, in English and 粵語. Captured from the running app via UI Automation. 下面每個控件都有編號，逐個解釋佢哋嘅功能同標籤意思。
+
+![Git & GitHub — annotated tour](shots/git-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | Goes back to the previous page in the app's navigation. | "Back" — return to the page you came from. |
+| 2 | Button | Collapses or expands the app's left navigation pane. | "Toggle Navigation" — show/hide the side menu. |
+| 3 | Search box | App-wide search; type to find any module, tweak or setting across WinForge (not scoped to this page). | "Search everything · 搜尋全部" — 搜尋全部 = search everything. |
+| 4 | Edit (read-only path) | Shows the file-system path of the currently active repository. It is filled in by Refresh from `AppState.CurrentRepoPath`; you don't normally type here. | No label (icon-only field) — the active repo's folder path. |
+| 5 | Button | Opens Windows Terminal (`wt.exe`) in the active repo's folder; falls back to `cmd.exe` if Terminal isn't available. | "Terminal · 終端機" — 終端機 = terminal / command line. |
+| 6 | Button | Runs `gh repo view --web` to open the repository's page on GitHub.com in your browser. | "Open on GitHub · 開 GitHub" — 開 GitHub = open it on GitHub. |
+| 7 | Button | Opens a folder picker; the chosen folder is added to your saved repository list and selected as active. | "Add folder… · 加資料夾…" — 加資料夾 = add a folder. |
+| 8 | Button | Opens a folder picker, then recursively scans it (up to 3 levels deep) and adds every git repository it finds to your list. | "Scan… · 掃描…" — 掃描 = scan for repos. |
+| 9 | Button | Re-reads the active repo's state (current branch, pending changes, size) and refreshes the branch list. Runs no git command itself. | "Refresh · 重新整理" — 重新整理 = refresh / reload. |
+| 10 | Button | Runs `git init` to turn the selected folder into a new git repository. | "git init" — initialise a git repo here. |
+| 11 | Button | Runs `git add -A` to stage all current changes. | "Stage all · 暫存全部" — 暫存全部 = stage everything. |
+| 12 | Button | Runs `git pull` to fetch and merge changes from the remote. | "Pull · 拉取" — 拉取 = pull down remote changes. |
+| 13 | Button | Runs `git fetch --all --prune` to fetch every remote and clear deleted branches. | "Fetch · 抓取" — 抓取 = fetch (without merging). |
+| 14 | Button | Runs `git push` to upload your commits to the remote. | "Push · 推送" — 推送 = push commits up. |
+| 15 | Button | Convenience action that runs `git pull` then `git push` back to back. | "Sync · 同步" — 同步 = sync (pull + push). |
+| 16 | Edit | Type or paste a repository URL to clone. Clone (#17) then asks where to put it. | "Clone URL… · 複製網址…" — 複製網址 = the URL to clone. |
+| 17 | Button | Asks for a destination folder, runs `git clone <url>` there, then adds and selects the new repo. | "Clone · 複製" — 複製 = clone the repo. |
+| 18 | Edit | Type the commit message here. Commit (#19) stages all changes first, then commits with this text. | "Commit message… · 提交訊息…" — 提交訊息 = the commit message. |
+| 19 | Button | Runs `git add -A` then `git commit -m "<your message>"`, committing all staged work in one click. | "Commit · 提交" — 提交 = commit. |
+| 20 | Dropdown | Lists the repo's local branches; pick one and use Switch (#22) to check it out. Populated by `git branch`. | No label (icon-only) — the branch picker. |
+| 21 | Edit | Type a name for a new branch; Create (#23) then makes and switches to it. | "New branch name… · 新分支名…" — 新分支名 = name for the new branch. |
+| 22 | Button | Runs `git switch "<selected branch>"` to check out the branch chosen in the dropdown (#20). | "Switch · 切換" — 切換 = switch/checkout branch. |
+| 23 | Button | Runs `git switch -c "<name>"` to create the branch named in #21 and switch to it. | "Create · 建立" — 建立 = create branch. |
+| 24 | Edit (number box) | Sets the chunk size in MB — the maximum size of each commit the chunked uploader makes. Adjust with #27/#28. | No label (icon-only) — chunk size in MB. |
+| 25 | Edit | Optional prefix added to each auto-generated commit message during chunked upload; defaults to "WinForge chunked upload" if left blank. | "Commit message prefix… · 提交訊息前綴…" — 提交訊息前綴 = commit-message prefix. |
+| 26 | Button | Runs the chunked uploader: splits everything needing upload into commits no larger than the chunk size (#24) and pushes them one commit at a time, logging progress to the console. | "Chunk & push · 分批推送" — 分批推送 = upload in batches and push. |
+| 27 | Button | Increases the chunk-size value in box #24 by one step. | "Increase · 增加" (inferred) — step the MB value up. |
+| 28 | Button | Decreases the chunk-size value in box #24 by one step. | "Decrease · 減少" (inferred) — step the MB value down. |
+
+**How to use it · 點用** — First get a repository onto the page: click **Add folder…** (7) or **Scan…** (8) to register folders already on disk, or paste a URL into **Clone URL…** (16) and click **Clone** (17). Pick a repo on the left to make it active, then use the quick-action row — **Refresh / git init / Stage all / Pull / Fetch / Push / Sync** (9–15) — for everyday git work; for a commit, type a message in #18 and hit **Commit** (19), which stages everything for you. Manage branches with the dropdown + **Switch** (20, 22) or by naming and **Create**-ing a new one (21, 23). When you have a large backlog to upload, set a per-commit size in MB (24, adjusting with 27/28), optionally add a message prefix (25), and click **Chunk & push** (26) to push it safely in size-bounded batches; **Terminal** (5) and **Open on GitHub** (6) drop you into the shell or the repo's web page when you need to go beyond these buttons.
+

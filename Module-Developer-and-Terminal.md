@@ -298,3 +298,36 @@ General networking, IE/WinINET, and Edge-specific helpers:
 ---
 
 _Part of [[Home]] · WinForge wiki._
+
+---
+
+## Guided tour · 逐步導覽
+
+Each control on the live page is numbered on the screenshot below and explained in the legend — what every **button, toggle, tab, box and label** does, in English and 粵語. Captured from the running app via UI Automation. 下面每個控件都有編號，逐個解釋佢哋嘅功能同標籤意思。
+
+![WSL & VM Launcher — annotated tour](shots/wsl-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|---------------------------|--------------------------|
+| 1 | Button | App shell **Back** button — returns to the previously viewed module. Not part of this page's own logic. | "Back" = 返回上一頁。 |
+| 2 | Button | App shell **Toggle Navigation** button — collapses or expands the left navigation pane. | "Toggle Navigation" = 開關側邊導覽列。 |
+| 3 | Search box | Global **Search everything** box in the app shell — type to filter/jump across all modules; not specific to this page. | "Search everything · 搜尋全部" — English "search everything", 粵語「搜尋全部」(search all). |
+| 4 | Button | **Refresh** (icon + label). Re-checks the WSL/Sandbox engines, re-lists installed distros, and reloads the online-distro dropdown. Runs `WslVmService.ListDistros` / `ListOnline`. | Icon-only accessible name is empty; the visible label reads "Refresh · 重新整理" (refresh / reload). |
+| 5 | Button | **Shut down WSL (free RAM)** — runs `wsl --shutdown` to stop every running distro and release the WSL VM's memory. | "Shut down WSL (free RAM) · 關閉 WSL（釋放記憶體）" — stop all distros and free RAM. |
+| 6 | Button | **Import from .tar…** — prompts for a `.tar` backup file, then an install folder, then a name, and imports it as a new distro (`WslVmService.Import`). | "Import from .tar… · 從 .tar 匯入…" — bring in a distro from a `.tar` archive. Ellipsis = a dialog follows. |
+| 7 | Button | Per-distro **actions menu** (the "⋮" button on each row of the installed-distro list). Opens a flyout: Launch terminal · Set as default · Export (back up) · Terminate (stop) · Unregister (delete). | Icon-only (MoreVertical "⋮"), no accessible name — means "more actions for this distribution / 呢個發行版嘅更多操作". |
+| 8 | Dropdown | **Online distributions** list — populated from `wsl --list --online`. Pick the distribution you want to install from here. | No label of its own; it sits under "Install a new distribution · 安裝新發行版". |
+| 9 | Button | **Install** — installs the distribution selected in dropdown #8 via `WslVmService.InstallDistro` (`wsl --install -d <name>`), then refreshes the list. | "Install · 安裝" — install the chosen distro. |
+| 10 | Edit | **Mapped folder** path box for Windows Sandbox — type or paste a host folder to share into the sandbox. The folder-picker button (#12) fills it in. | Placeholder "C:\path\to\share" — example path showing where to enter the folder to share (對應／分享入沙盒嘅資料夾). |
+| 11 | Checkbox | **Read-only** — when ticked, the mapped folder (#10) is shared into the sandbox in read-only mode (the sandbox can't modify your files). | "Read-only · 唯讀" — read-only share. |
+| 12 | Button | **Browse** (folder icon next to #10) — opens a folder picker and writes the chosen path into the mapped-folder box. | Icon-only (folder glyph), empty accessible name — means "browse for a folder / 揀資料夾". |
+| 13 | Checkbox | **Networking** — toggles whether the sandbox has network access in the generated `.wsb` config. | "Networking · 網絡" — enable/disable sandbox networking. |
+| 14 | Checkbox | **vGPU** — toggles virtual GPU (hardware-accelerated graphics) for the sandbox in the `.wsb` config. | "vGPU · vGPU" — virtual GPU passthrough. |
+| 15 | Checkbox | **Clipboard** — toggles clipboard sharing (redirection) between host and sandbox in the `.wsb` config. | "Clipboard · 剪貼簿" — share the clipboard. |
+| 16 | Edit | **Logon command** box (optional) — a command auto-run when the sandbox starts; written into the `.wsb`'s LogonCommand. | Placeholder "explorer.exe" — example logon command; section title is "Logon command (optional) · 登入指令（選填）". |
+| 17 | Button | **Launch Sandbox** — builds the `.wsb` from the settings above and starts Windows Sandbox via `WindowsSandbox.exe` (`WslVmService.LaunchSandbox`). Disabled if the Sandbox feature isn't enabled. | "Launch Sandbox · 啟動沙盒" — start Windows Sandbox now. |
+| 18 | Button | **Preview .wsb** — builds the `.wsb` XML and shows it in a read-only preview card without launching anything. | "Preview .wsb · 預覽 .wsb" — preview the generated `.wsb` config. |
+| 19 | Button | **Save .wsb…** — builds the `.wsb` and saves it to a file you choose, so you can reuse or double-click it later. | "Save .wsb… · 儲存 .wsb…" — save the config to disk. Ellipsis = a save dialog follows. |
+
+**How to use it · 點用** — The top card manages WSL: hit **Refresh** (#4) to detect WSL and list your installed Linux distros, pick one from the **online dropdown** (#8) and **Install** (#9) to add a new one, or use the per-row **⋮ menu** (#7) to launch a terminal, set default, export/import a backup, terminate, or delete a distro; **Shut down WSL** (#5) frees RAM when you're done. The bottom card builds a Windows Sandbox: point the **mapped-folder** box (#10, via **Browse** #12) at a host folder, tick the **Read-only / Networking / vGPU / Clipboard** options (#11, #13–15) and an optional **logon command** (#16), then **Launch Sandbox** (#17) to run it, **Preview .wsb** (#18) to inspect the generated config first, or **Save .wsb…** (#19) to keep it for later.
+

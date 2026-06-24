@@ -163,3 +163,30 @@ Like the rest of WinForge the page is fully bilingual. The agent **name** and **
 ---
 
 _Part of [[Home]] · WinForge wiki._
+
+---
+
+## Guided tour · 逐步導覽
+
+Each control on the live page is numbered on the screenshot below and explained in the legend — what every **button, toggle, tab, box and label** does, in English and 粵語. Captured from the running app via UI Automation. 下面每個控件都有編號，逐個解釋佢哋嘅功能同標籤意思。
+
+![AI Agents · AI 代理 — annotated tour](shots/aiagents-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|---------------------------|--------------------------|
+| 1 | Button | App-shell back button. Returns to the previous page / the module list you came from. Not specific to this module. | "Back" — go back · 返回上一頁。 |
+| 2 | Button | App-shell hamburger that collapses or expands the left navigation pane. Part of the window frame, not this module. | "Toggle Navigation" — show/hide the side nav · 開關側邊導覽列。 |
+| 3 | Search box | Global search box in the app header. Type to filter across the whole app; not scoped to AI Agents alone. | "Search everything · 搜尋全部" — search the whole app. English "Search everything" = 粵語「搜尋全部」(search all). |
+| 4 | Button | Appears inside the yellow "Node.js not found" warning bar. Clicking it auto-installs Node.js LTS via winget (`OpenJS.NodeJS.LTS`), then re-checks; npm-based agents need Node.js first. Only shows when Node is missing. | "Install Node.js automatically" — one-click install of the Node.js runtime that npm agents depend on · 自動安裝 npm 代理需要嘅 Node.js。 |
+| 5 | Edit | Shared "Launch in folder" text box. Holds the working directory every agent's **Launch** opens into (pre-filled with your user profile folder). You can type or paste a path here. | Empty accessible name; labelled on-screen "Launch in folder · 啟動目錄" — the folder the agent starts in · 代理啟動時所在嘅資料夾。 |
+| 6 | Button | "Browse…" next to the work-dir box. Opens a folder picker; the chosen folder's path is written into box 5. | "Browse…" — open a folder picker · 瀏覽… 揀資料夾。 |
+| 7 | Button | Per-card **Launch** button (shown here for Claude Code). Opens a new Windows Terminal tab in the work-dir folder and runs that agent's CLI (e.g. `claude`); falls back to a `cmd` window. Disabled until the agent is detected as installed. | "Launch" — start the agent in a terminal · 啟動（喺終端機開個代理）。 |
+| 8 | Button | First install method for this card. Runs `npm install -g <package>` (here `@anthropic-ai/claude-code`) to install the agent globally via npm. While running it shows "Installing…". | "Install (npm)" — install through the npm package manager · 用 npm 安裝。 |
+| 9 | Button | Second install method for this card. Runs the vendor's official PowerShell installer (`irm https://claude.ai/install.ps1 | iex`). Some agents only offer this; npm-only agents won't show it. | "Install (official installer)" — install via the vendor's own installer script · 用官方安裝器安裝。 |
+| 10 | Link | "Docs" hyperlink. Opens the agent's documentation site in your browser (Claude Code → code.claude.com/docs). | "Docs" — documentation · 文件（說明文檔）。 |
+| 11 | Edit | API-key field (a masked password box) on the Claude Code card. Pre-filled if a key already exists. Saved to the `ANTHROPIC_API_KEY` user environment variable so the agent can authenticate. | Placeholder "ANTHROPIC_API_KEY…" — the Anthropic API key env var the agent reads · Anthropic 嘅 API 金鑰。 |
+| 12 | Button | "Save key" next to the API-key box. Writes the typed key into the User-scope environment variable for that agent, then confirms "Saved API key." | "Save key" — store the API key · 儲存金鑰。 |
+| 13 | Edit | Same kind of masked API-key field, on the **OpenAI Codex CLI** card. Backs the `OPENAI_API_KEY` user environment variable; it has its own "Save key" button (off-screen to the right). | Placeholder "OPENAI_API_KEY…" — the OpenAI API key env var Codex reads · OpenAI 嘅 API 金鑰。 |
+
+**How to use it · 點用** — If the yellow bar appears, click **Install Node.js automatically** (4) first, since most agents install through npm. Set **Launch in folder** (5/6) to the project you want to work in, then on any agent's card click **Install (npm)** (8) or **Install (official installer)** (9) and wait for the "Installed" status. Paste your provider key into the agent's API-key box (11/13) and hit **Save key** (12) so it can authenticate, then press **Launch** (7) to open that agent in a terminal at your chosen folder. Use **Docs** (10) whenever you need the agent's own setup or usage guide.
+

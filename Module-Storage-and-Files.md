@@ -224,3 +224,121 @@ For other handy tools that don't fit the Storage & Files bucket, see [[Module-Mi
 
 ---
 _Part of [[Home]] · WinForge wiki._
+
+---
+
+## Guided tours · 逐步導覽
+
+Each control on the live page is numbered on the screenshot below and explained in the legend — what every **button, toggle, tab, box and label** does, in English and 粵語. Captured from the running app via UI Automation. 下面每個控件都有編號，逐個解釋佢哋嘅功能同標籤意思。
+
+### Disk Analyser · 磁碟分析
+
+![Disk Analyser — annotated tour](shots/disk-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | App-shell **Back** button — returns to the previously visited module. Not part of Disk Analyser itself; it lives in the window chrome above every page. | "Back" = go back to the previous screen. |
+| 2 | Button | App-shell **Toggle Navigation** button — collapses or expands the left-hand navigation pane (the module list / hamburger). Also shell chrome, not module-specific. | "Toggle Navigation" = show/hide the side menu. |
+| 3 | Search box | Global **Search everything** box in the shell header — type to find and jump to any module across WinForge. It searches the whole app, not the disk results below. | "Search everything · 搜尋全部" — English "Search everything"; 粵語 「搜尋全部」 means *search all*. |
+| 4 | Dropdown | **Mode** selector for the scan. Choosing *By folder* sizes each child folder/file under the current path (`DiskAnalyzer.ByChild`); choosing *Largest files* lists the 200 biggest individual files anywhere beneath it (`DiskAnalyzer.LargestFiles`). Changing it re-runs the scan automatically. | Empty accessible name; the two items read "By folder · 按資料夾" (group by folder) and "Largest files · 最大檔案" (biggest files). |
+| 5 | Edit (path box) | **Folder path** field showing the directory currently being analysed. It is filled when you Browse, drill into a folder, or go up; on first load it defaults to the app's own folder. You can also type a path here directly. | No label; it is the target-folder text box. |
+| 6 | Button | **Browse…** — opens a folder picker; the chosen folder becomes the target and is scanned immediately. | "Browse… · 瀏覽…" — 「瀏覽」 means *browse/pick a folder*. |
+| 7 | Button | **Analyse** — (re)runs the scan on the folder in the path box using the current mode, then fills the list with each item's size, percentage and a length-scaled bar. | "Analyse · 分析" — 「分析」 means *analyse*. |
+| 8 | Button | Icon-only **Up** button — moves the target to the parent folder of the current path and rescans, letting you climb back out after drilling in. | No name (icon only); it is the *go up one folder* / 「上一層」 action. |
+| 9 | Button | **Recycle selected** — sends the item highlighted in the results list to the Windows Recycle Bin after a confirmation dialog, then rescans. Warns "Select an item first" if nothing is selected. | "Recycle selected · 回收選取" — 「回收選取」 means *recycle the selected item*. |
+
+**How to use it · 點用** Pick a starting folder with **Browse…** (6) or by typing into the path box (5), choose **By folder** or **Largest files** in the mode dropdown (4), then press **Analyse** (7) to see every child sized with a percentage bar. Click a folder row to drill into it, or use the **Up** button (8) to climb back to the parent — the path box (5) always shows where you are. When you find space to reclaim, select a row and press **Recycle selected** (9) to send it to the Recycle Bin after confirming.
+
+### Drives · 磁碟機
+
+![Drives — annotated tour](shots/drives-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | Goes back to the previous page in the app's navigation history. This is the app shell's back arrow, not part of the Drives panel itself. | "Back" — return to the previous screen. |
+| 2 | Button | Collapses or expands the left navigation pane so the drive list gets more width. Shell control shared by every module. | "Toggle Navigation" — show/hide the side menu (切換導覽). |
+| 3 | Search box | App-wide search field in the title bar. Type here to jump to any module or setting across WinForge; it is not a filter for the drive list below. | "Search everything · 搜尋全部" — search the whole app. 搜尋全部 = "search everything". |
+| 4 | Button | Re-reads every drive and redraws the used/free bars. Use it after plugging in a USB stick, ejecting media, or mounting/creating an image so the list reflects the current state. | "Refresh · 重新整理" — reload the list. 重新整理 = "refresh / reload". |
+| 5 | Button | Opens a file picker for `.iso / .vhd / .vhdx / .img`; the chosen image is mounted as a drive letter via the native mount cmdlet. A success/error bar reports the result and the list refreshes. May need administrator rights. | "Mount image… · 掛載映像…" — attach a disk image. 掛載 = "mount", 映像 = "image". The ellipsis means a dialog follows. |
+| 6 | Button | Opens the same file picker, then ejects/detaches the selected image so its drive letter disappears. Pick the `.iso`/`.vhd(x)` that is currently mounted. May need administrator rights. | "Dismount image… · 卸載映像…" — detach a mounted image. 卸載 = "dismount / unmount". |
+| 7 | Button | Asks where to save a new virtual disk (`.vhdx`/`.vhd`), then shows a dialog for size in GB (1–65536, default 10) and a "Dynamically expanding" checkbox; on confirm it creates the VHD via the native cmdlet. | "Create VHD… · 建立 VHD…" — make a new virtual hard disk. 建立 = "create / build". |
+
+**How to use it · 點用** — The page lists every drive with a used/free bar (the bar turns red past 90% full); hit **Refresh (4)** any time the picture looks stale. To work with an ISO or virtual disk, use **Mount image (5)** to attach one as a drive letter and **Dismount image (6)** to eject it again, picking the file in the dialog that opens. To make a fresh virtual disk, use **Create VHD (7)**, choose a save location, set the size and whether it grows dynamically, then confirm. If a mount, dismount, or create fails, the info bar will tell you — most of these actions need WinForge running as administrator.
+
+### Duplicate Finder · 重複檔案搜尋
+
+![Duplicate Finder — annotated tour](shots/duplicates-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|-------------------------|
+| 1 | Button | Returns to the previous page in WinForge's navigation stack — leaves the Duplicate Finder. | "Back" — go back / 返回上一頁. Icon-style chevron button in the title bar. |
+| 2 | Button | Collapses or expands the left navigation pane so the file list gets more width. | "Toggle Navigation" — show/hide the side menu / 開關側邊導覽。 |
+| 3 | Search box | The global app search box (part of the shell, not the duplicates logic). Type to jump to any WinForge module. | "Search everything · 搜尋全部" — search across the whole app / 搜尋成個程式。 |
+| 4 | Edit box (Folder) | The folder path to scan (`FolderBox`). It is auto-filled with the app folder on first load; you can type a path directly here. The scan runs against this folder. | Empty accessible name; this is the **Folder · 資料夾** input — the root directory to search for duplicates. |
+| 5 | Button | Opens a folder picker (`FileDialogs.OpenFolderAsync`) and writes your choice into the Folder box (#4). | "Browse…" — pick a folder / 瀏覽…（揀資料夾）。 |
+| 6 | Toggle / 開關 (checkbox) | When ticked, the scan also descends into all subfolders; unticked scans only the chosen folder's top level. Read as `recursive` by `DuplicateFinder.Scan`. | "Subfolders · 子資料夾" — include nested folders / 連埋下面嘅子資料夾一齊掃。 |
+| 7 | Button | Runs the duplicate scan: hashes files (size + SHA-256), groups byte-identical ones, and fills the list. Shows live "Hashing… N · 計緊雜湊… N" progress, then a summary of groups, redundant copies, and reclaimable space. | "Scan · 掃描" — start scanning / 開始掃描。 |
+| 8–9 | Per-row checkbox | Rows 8–9 are the per-file tick boxes in the results list (one per duplicate found). The first file in each group is the "keeper" and starts unticked; the redundant copies start **pre-ticked** so they are queued for recycling. Tick/untick to choose exactly which copies to remove. | Empty name (icon-only). Each box = "recycle this copy?" / 揀邊個副本要回收。 |
+| 10 | Button | Confirms via a dialog, then sends every ticked file to the Recycle Bin (`BulkFileOps.Recycle`), reports how many succeeded/failed, and re-scans. Warns "Nothing checked" if no box is ticked. | "Recycle checked · 回收已勾選" — send ticked files to the Recycle Bin / 將勾咗嘅檔案放入回收筒。 |
+
+**How to use it · 點用** — Point the Folder box (#4) at the directory you want to clean, either by typing the path or using Browse… (#5), and tick Subfolders (#6) if you want nested folders included. Press Scan (#7); WinForge hashes the files and lists every set of byte-identical duplicates, grouped together, with one "keeper" left unticked and the extra copies pre-ticked. Review the rows and adjust the per-file checkboxes (#8–9) so only the copies you truly want gone stay ticked, then press Recycle checked (#10) and confirm the dialog to move them safely to the Recycle Bin (nothing is permanently deleted, so you can restore from the bin if needed).
+
+### Bulk File Ops · 批次檔案操作
+
+![Bulk File Ops — annotated tour](shots/bulkops-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | Returns to the previous page in WinForge's navigation history. App chrome, not part of this module. | "Back" — the standard back arrow / 返回上一頁。 |
+| 2 | Button | Collapses or expands the left navigation pane so the module gets the full window width. App chrome. | "Toggle Navigation" — 開／關側邊導覽列。 |
+| 3 | Search box | Global app search (the shell's "search everything" field); jumps to any module or setting. Not specific to Bulk File Ops. | "Search everything · 搜尋全部" — search across the whole app / 搜尋全部内容。 |
+| 4 | Source folder box | The **Source** path field. Holds the folder whose files are matched. Editing it (or typing a path) re-runs the match and refreshes the preview list. Defaults to the app's install folder on first load. | Empty name; it is the box under the "Source · 來源" caption — 來源資料夾路徑。 |
+| 5 | Button | Opens a folder picker and sets the **Source** folder, then re-runs the match. | "Browse… · 瀏覽…" — browse for a folder / 揀資料夾。 |
+| 6 | Dropdown | Chooses the **match mode**: Wildcard (萬用字元, e.g. `*.jpg`), Regex (正則, e.g. `^IMG.*`), or Extension (副檔名). Changing it re-filters the file list. | Empty name; it is the mode selector — 比對模式：萬用字元／正則／副檔名。 |
+| 7 | Pattern box | The text you match against. Interpreted according to the dropdown (6): a wildcard glob, a regex, or an extension. Typing here re-runs the match live. Defaults to `*.dll`. | "Pattern (e.g. *.jpg or ^IMG.*)… · 樣式（例如 *.jpg 或 ^IMG.*）…" — the match pattern / 比對樣式。 |
+| 8 | Checkbox | When ticked, the match also descends into **subfolders** of the source; unticked matches only the top level. Toggling re-runs the match. | "Subfolders · 包括子資料夾" — include subfolders / 連子資料夾一齊搵。 |
+| 9 | Target folder box | The **Target** path field — the destination for Copy and Move. Set via the Browse button next to it; Copy/Move warn you if it is empty. | Empty name; it is the box under the "Target · 目標" caption — 目標（複製／移動的去處）。 |
+| 10 | Button | **Copy** every matched file into the Target folder. Requires a target; reports how many succeeded/failed. Non-destructive. | "Copy → target · 複製 → 目標" — copy matches to the target / 複製到目標。 |
+| 11 | Button | **Move** every matched file into the Target folder. Requires a target and shows a confirmation dialog first, then reports ok/failed. | "Move → target · 移動 → 目標" — move matches to the target / 移動到目標。 |
+| 12 | Button | Sends all matched files to the **Recycle Bin** (recoverable). Asks for confirmation first. | "Recycle · 放入回收筒" — send to Recycle Bin / 放入回收筒。 |
+| 13 | Button | **Flattens** the matches: moves them up into the source root folder (out of their subfolders). Asks for confirmation first. | "Flatten · 攤平" — flatten into source root / 攤平到來源根目錄。 |
+| 14 | Button | **Organises by type**: sorts matched files into subfolders grouped by file extension inside the source. Asks for confirmation first. | "Organise by type · 按類型整理" — organise by extension / 按副檔名整理。 |
+
+**How to use it · 點用** — Start by setting the **Source** folder (4/5) and a **Pattern** (7), then pick the matching style with the **mode dropdown** (6) — wildcard, regex or extension — and tick **Subfolders** (8) if you want a recursive sweep; the preview list and the "matched" count update live as you type. Once the matches look right, run an action: for **Copy** (10) or **Move** (11) first pick a **Target** folder (9), while **Recycle** (12), **Flatten** (13) and **Organise by type** (14) act on the source in place. Every destructive action except Copy pops a confirmation dialog before it runs, and a result bar afterwards reports how many files succeeded versus failed.
+
+### Batch Rename · 批次改名
+
+![Batch Rename — annotated tour](shots/rename-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | App-shell back button: returns you to the previous page / the module list. Part of the window chrome, not the rename feature itself. | "Back" = go back / 返回。 |
+| 2 | Button | App-shell hamburger that collapses or expands the left navigation pane. Global chrome shared by every module. | "Toggle Navigation" = 開關側邊導覽列。 |
+| 3 | Search box | App-shell global search across all WinForge tweaks and modules. It is the top-bar search, not a filter on this rename list. | "Search everything · 搜尋全部" — search everything / 搜尋全部內容。 |
+| 4 | Folder path box | Shows the folder whose files will be renamed (`FolderBox`). On first open it is pre-filled with the app's own folder as a safe demo; you can type or paste a path here, then the file list reloads. | Empty accessible name; it is the **Folder · 資料夾** path field (the "Folder / 資料夾" caption sits beside it). |
+| 5 | Button | Opens a folder picker; the chosen folder becomes the rename target, its files are loaded, and the preview recomputes. | "Browse…" = 瀏覽…（揀資料夾）。 |
+| 6 | Text box | The "find" pattern. Whatever you type here is searched for in each file name; combined with #8–#10 it drives the live preview. Empty = no change. | "Find…" placeholder = 搵…（要搵嘅文字 / 正則）。 |
+| 7 | Text box | The "replace" text. Each match of the find pattern is replaced with this (may be empty to delete the matched text, or use regex group refs like `$1` when Regex is on). | "Replace with…" placeholder = 換成…（換成嘅文字）。 |
+| 8 | Toggle / 開關 (checkbox) | When on, the Find box is treated as a .NET regular expression (`Regex.Replace`) instead of literal text; an invalid pattern simply leaves names unchanged. Toggling recomputes the preview. | "Regex" = 正則（正則表達式）。 |
+| 9 | Toggle / 開關 (checkbox) | When on, matching is case-sensitive (`Ordinal`); off means "abc" also matches "ABC". Recomputes the preview. | "Case sensitive" = 區分大小寫。 |
+| 10 | Toggle / 開關 (checkbox) | When on, the file extension is included in the search/replace; off (default) protects the extension and only the name stem is changed. Recomputes the preview. | "Include extension" = 包括副檔名（連 .ext 一齊改）。 |
+| 11 | Button | Applies the rename to every previewed change. It skips invalid names and duplicate-target conflicts, renames safely via temporary names to avoid intra-set collisions, then reports how many succeeded / failed in a banner. Enabled only when there is at least one valid change. | "Apply rename" = 套用改名（執行批次改名）。 |
+
+**How to use it · 點用** Point the module at a folder — type a path in the folder box (4) or click **Browse… (5)** to pick one. Type what to look for in **Find (6)** and what to put in its place in **Replace (7)**; flip **Regex (8)**, **Case sensitive (9)** or **Include extension (10)** as needed. The preview list under these fields updates live, showing each old → new name, highlighting changes and flagging conflicts (invalid characters, or two files that would end up with the same name), with a running "_N to rename · M conflict(s)_" count. When the preview looks right, click **Apply rename (11)** — conflicting and unchanged files are left alone, and a banner tells you how many were renamed.
+
+### Font Manager · 字型管理
+
+![Font Manager — annotated tour](shots/fonts-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | App-shell back button — returns to the previous page / module you came from. Part of the WinForge window chrome, not the Font Manager itself. | "Back" = go back / 返回上一頁。 |
+| 2 | Button | App-shell hamburger button — collapses or expands the left navigation pane so the content area gets more room. | "Toggle Navigation" = switch the side menu open/closed / 開關側邊導覽選單。 |
+| 3 | Search box | Global WinForge search box in the title bar (searches across modules/settings). It is the app-wide search, not a filter for the installed-font list below. | "Search everything · 搜尋全部" — English "search everything" plus 粵語 "搜尋全部" (search all). |
+| 4 | Button | Opens a file picker for `.ttf/.otf/.ttc/.otc/.fon` font files; the chosen fonts are installed and the list refreshes. If "Machine-wide" is ticked but WinForge isn't elevated, it stops and tells you to relaunch as admin. Per-user install copies to your profile's Fonts folder + HKCU (no admin needed). | "Install fonts… (.ttf/.otf)" / 安裝字型…（.ttf/.otf）— install font files; the trailing "…" means a dialog opens; .ttf/.otf are the font file types. |
+| 5 | Checkbox | When ticked, the install goes machine-wide (Windows Fonts folder + HKLM) for **all** users and requires administrator rights; unticked installs only for your account. | "Machine-wide (admin)" / 全機安裝（管理員）— install for the whole machine; "(admin)" / 「管理員」flags that admin rights are needed. |
+| 6 | Search box (text input) | Preview-text field. Whatever you type here is the sample string rendered under every font in the list, each drawn in its own face, so you can compare them live. Empty falls back to a default English/粵語 sample. | "Preview text…" / 預覽文字… — the placeholder for the sample text to preview; "…" hints you type your own string. |
+| 7 | Button | Re-reads your user-installed fonts (HKCU) and rebuilds the list. Useful after installing/removing fonts elsewhere, or to re-render previews with new sample text. | "Refresh" / 重新整理 — reload the font list. |
+
+**How to use it · 點用** — Type a phrase into the **Preview text** box (6) to see every font rendered in its own face, then scroll the list below to compare them. To add fonts, click **Install fonts…** (4) and pick `.ttf/.otf` files; leave **Machine-wide** (5) unticked for a no-admin per-user install, or tick it (and run WinForge as administrator) to install for all users. Each row in the list has its own **Uninstall · 移除** button to remove a font you installed, and **Refresh** (7) rebuilds the list after changes. Newly installed fonts are broadcast to running apps via `WM_FONTCHANGE`, though some apps need a restart before the new font appears.
+

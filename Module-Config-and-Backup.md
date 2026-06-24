@@ -257,3 +257,34 @@ Every operation that produces raw text — diffs, `git fsck` logs, prune/gc outp
 ---
 
 _Part of [[Home]] · WinForge wiki._
+
+---
+
+## Guided tour · 逐步導覽
+
+Each control on the live page is numbered on the screenshot below and explained in the legend — what every **button, toggle, tab, box and label** does, in English and 粵語. Captured from the running app via UI Automation. 下面每個控件都有編號，逐個解釋佢哋嘅功能同標籤意思。
+
+![Config & Backup — annotated tour](shots/configbackup-tour.png)
+
+| # | Control | What it is & does · 功能 | Label meaning · 標籤意思 |
+|---|---------|--------------------------|--------------------------|
+| 1 | Button | App-shell back button — returns you to the previous module / dashboard. Part of the window chrome, not this page. | "Back" — go back / 返回上一頁. |
+| 2 | Button | App-shell hamburger that collapses or expands the left navigation pane. Window chrome, shared across all modules. | "Toggle Navigation" — show/hide the side menu / 開關側邊導覽。 |
+| 3 | Search box | Global search box in the shell header; type to filter across all of WinForge's tweaks and modules. Not specific to this page. | "Search everything · 搜尋全部" — search everything (全部 = all). |
+| 4 | Button | Opens a Save dialog and exports **every** WinForge setting into one portable `.zip` (with a version manifest + SHA-256 checksums) named `WinForge-config-<date>.zip`. | "Export bundle…" — export the settings bundle / 匯出（可攜設定）檔案。 |
+| 5 | Button | Opens an Open dialog to pick a previously exported `.zip` bundle, then imports and re-applies all settings from it. | "Import bundle…" — import a settings bundle / 匯入檔案。 |
+| 6 | Edit | Optional free-text note attached to the next snapshot (used as the git commit message). Cleared automatically after the snapshot is taken. | "Optional note…" — an optional note / 可填備註（可以唔填）。 |
+| 7 | Button | Commits the current settings (plus a winget app list) to the local git snapshot repo, using the note in #6 as the message, then refreshes the snapshot list. | "Take snapshot" — take a snapshot / 影快照（記錄當前設定）。 |
+| 8 | Button | Re-reads the local git history and reloads the snapshot list below. | "Refresh" — refresh / 重新整理列表。 |
+| 9 | Button | Runs an integrity check (`git fsck`-style) on the snapshot repository to confirm no commits are corrupt. | "Verify integrity" — verify integrity / 驗證完整性。 |
+| 10 | Button | Prunes old snapshot history (garbage-collects / trims the git repo) to reclaim space, then refreshes the list. | "Prune history" — prune the history / 清理（舊）歷史。 |
+| 11 | Button | Opens a Save dialog and writes the entire snapshot repo to a single portable git `.bundle` file (`winforge-config-<date>.bundle`) you can copy elsewhere. | "Save as .bundle…" — save as a `.bundle` file / 存做 .bundle 檔案。 |
+| 12 | Button | Opens a Save dialog and exports the registry keys WinForge touches into a `.reg` file (`winforge-registry-<date>.reg`). | "Export registry (.reg)…" — export the registry to a `.reg` file / 匯出登錄檔。 |
+| 13 | Button | Opens a Save dialog and captures the list of installed apps via winget into a JSON file (`apps.json`). | "Capture app list…" — capture the installed-app list / 擷取程式清單。 |
+| 14 | Button | Opens a folder picker and backs up your taskbar pins and the Start menu layout into the chosen folder. | "Back up taskbar / Start…" — back up the taskbar and Start menu / 備份工作列／開始選單。 |
+| 15 | Edit | Time field for the daily backup schedule (HH:mm); defaults to `03:00` if left blank. Feeds the "Schedule daily backup" action. | (icon-only / empty name) — the "Daily at" time box next to it / 「每日」時間輸入格。 |
+| 16 | Button | Creates a Windows scheduled task that takes a snapshot every day at the time in #15, then updates the on-screen schedule status. | "Schedule daily backup" — schedule a daily backup / 排定每日備份。 |
+| 17 | Button | Deletes the daily-backup scheduled task and updates the schedule status indicator. | "Remove schedule" — remove the schedule / 移除排程。 |
+
+**How to use it · 點用** — Start by taking a baseline: type an optional note (#6) and hit **Take snapshot** (#7) to begin a local git history, or use **Export bundle** (#4) to save a single portable `.zip` of everything you can re-apply later with **Import bundle** (#5). For specific assets use the **Capture & export** row — registry `.reg` (#12), winget app list (#13), and taskbar/Start layout (#14). To keep things current automatically, set a time (#15) and click **Schedule daily backup** (#16); **Remove schedule** (#17) turns it off again. Use **Verify integrity** (#9) and **Prune history** (#10) occasionally to keep the snapshot repo healthy, and **Save as .bundle** (#11) to move the whole history to another machine.
+
