@@ -22,10 +22,13 @@ WinForge is a single **WinUI 3** (Windows App SDK) desktop application written i
 | **Controls** | `Controls/` | Reusable UI, chiefly `TweakCard` — the one renderer for every tweak. |
 | **Pages** | `Pages/` | The shell pages: Dashboard, Category, Search results, and ~50 full module pages. |
 | **Shell** | `App.xaml.cs`, `MainWindow.xaml.cs` | App entry point, command-line parsing, the `NavigationView`, tray, hotkeys. |
+| **Launcher** | `launcher/` | `WinForgeLauncher` — a separate, non-WinUI supervisor exe that relaunches `WinForge.exe` if it fail-fasts at startup. It is the second project in `WinForge.sln`. |
 
 The guiding rule, stated in the source itself: *catalog files supply **data only** (real registry paths/commands + bilingual text); behaviour lives in the `Tweak` factory.* The UI is "a thin renderer over the catalog".
 
 > **Safety · 安全** — Many tweaks change `HKLM`, services, power policy or run elevated commands. Tweaks flag this with `RequiresAdmin` and `Destructive`; the UI shows an **admin badge**, asks for confirmation on destructive actions, and offers **Relaunch as admin · 以管理員身分重新啟動** when a write fails for lack of elevation. Nothing is changed silently.
+
+> **Resilient startup · 穩健啟動** — A single bad XAML type reference can fail-fast the whole process *before* `OnLaunched` (a native `0xC000027B` stowed exception — the generated `XamlTypeInfoProvider` eagerly resolves every XAML-referenced type on the first XAML load), so startup is defended on two fronts. A `[ModuleInitializer]` in `Services/StartupDiagnostics.cs` logs early loader faults to `crash.log` **before `Main`**. And the standalone `WinForgeLauncher` (the second project in `WinForge.sln`) supervises `WinForge.exe`, relaunching it **up to 5 times** — but **only** when it exits with exactly `0xC000027B` inside an **8-second** early window (≈400 ms between attempts); any other exit, or any exit after 8 s, is passed through unchanged. That retry is for *transient* fail-fasts only — a deterministic crash (e.g. a missing type) must be fixed at the source, not retried. See [[Installation-and-Build]] and [[FAQ-and-Safety]].
 
 ---
 

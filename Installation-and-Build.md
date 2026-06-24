@@ -68,22 +68,24 @@ cd WinForge
 ### 2. Build & run with the .NET CLI · 用 .NET CLI 編譯同執行
 
 ```powershell
-# Restore + build (Release, x64) · 還原同編譯
-dotnet build -c Release -p:Platform=x64
+# Restore + build the whole solution — app + launcher (Release, x64) · 還原同編譯成個方案
+dotnet build WinForge.sln -c Release -p:Platform=x64
 
-# Run · 執行
-dotnet run -c Release -p:Platform=x64
+# Run the app · 執行
+dotnet run --project WinForge.csproj -c Release -p:Platform=x64
 ```
 
 `-p:Platform=x64` matters — the project defines `x86;x64;ARM64`, and the publish profile / runtime identifier are derived from `$(Platform)`. Building for x64 keeps you aligned with the official releases.
+
+> **The solution · 方案** — `WinForge.sln` contains **two** projects: **`WinForge`** (the app) and **`WinForgeLauncher`** (under `launcher/`), a tiny non-WinUI supervisor that relaunches `WinForge.exe` if it fail-fasts at startup. The launcher is a **self-contained, single-file, AnyCPU** exe (TFM `net11.0-windows`), so `dotnet build WinForge.sln -p:Platform=x64` pairs an AnyCPU launcher with the x64 app. `dotnet build WinForge.sln` — **or plain `dotnet build` from the repo root, which now resolves the solution** — builds **both** projects; use **`dotnet build WinForge.csproj`** to build just the app. `WinForge.sln` 包住兩個專案：app 同埋啟動器。See [[Architecture]] and [[FAQ-and-Safety]].
 
 > **Note · 注意** — The project pulls in `Microsoft.Windows.SDK.BuildTools.WinApp`, which hooks `dotnet run` so a packaged-style WinUI app launches correctly (it registers a debug identity and starts the app with package identity). This is why `dotnet run` works directly rather than needing a manual launch of the built exe.
 
 ### 3. Open in Visual Studio 2022 · 喺 Visual Studio 2022 打開
 
-Open **`WinForge.csproj`** in Visual Studio 2022 (with the *.NET Desktop* and *Windows App SDK* workloads installed), select the **x64** configuration, and press **F5**.
+Open **`WinForge.sln`** in Visual Studio 2022 (with the *.NET Desktop* and *Windows App SDK* workloads installed), select the **x64** configuration, and press **F5**. Opening `WinForge.csproj` on its own works too — the solution just also includes the `WinForgeLauncher` project.
 
-粵語 — 喺 Visual Studio 2022 打開 `WinForge.csproj`，揀 **x64**，撳 **F5** 就得。
+粵語 — 喺 Visual Studio 2022 打開 `WinForge.sln`，揀 **x64**，撳 **F5** 就得（淨係打開 `WinForge.csproj` 都得，個方案只係多咗啟動器專案）。
 
 ### 4. Produce a self-contained publish manually · 手動發佈自包含版本
 
@@ -95,12 +97,12 @@ dotnet publish WinForge.csproj `
   -p:WindowsAppSDKSelfContained=true `
   -p:WindowsPackageType=None `
   -p:PublishTrimmed=false `
-  -p:PublishReadyToRun=true
+  -p:PublishReadyToRun=false
 ```
 
 The output lands under `bin\x64\Release\net11.0-windows10.0.26100.0\win-x64\publish`. Everything in that folder is the portable app.
 
-> **Trimming · 裁剪** — The csproj enables `PublishTrimmed` and `PublishReadyToRun` for non-Debug builds, **but CI deliberately publishes with `-p:PublishTrimmed=false`** for the release artifacts (trimming a reflection-heavy WinUI 3 + WMI app can strip needed code). Keep trimming off for the artifacts you ship.
+> **Trimming & ReadyToRun · 裁剪同 ReadyToRun** — The csproj sets **`PublishTrimmed=false`** *and* **`PublishReadyToRun=false`**, and CI publishes with both **off**. Both are known startup-fail-fast risk surfaces for a reflection-heavy WinUI 3 + CsWinRT + WMI app: trimming can strip WinRT activation factories and reflected code, and R2R native-init can fail-fast on a runtime-version mismatch. Keep both off for the artifacts you ship. 兩者都要關閉。
 
 ---
 
@@ -113,7 +115,7 @@ The workflow `.github/workflows/release.yml` (**Build & Release · 建置同發�
 | 1 | **Checkout** | `actions/checkout@v4`. |
 | 2 | **Set up .NET 11** | `actions/setup-dotnet@v4` with `11.0.x`. |
 | 3 | **Restore** | `dotnet restore`. |
-| 4 | **Publish self-contained x64** | The `dotnet publish` command above — Release, `win-x64`, self-contained, **trimming OFF**, ReadyToRun ON. |
+| 4 | **Publish self-contained x64** | The `dotnet publish` command above — Release, `win-x64`, self-contained, **trimming OFF**, **ReadyToRun OFF** (both are WinUI 3 + CsWinRT startup-fail-fast risk surfaces). |
 | 5 | **Locate publish folder** | Finds the `publish` dir under `bin` and verifies `WinForge.exe` exists. |
 | 6 | **Portable zip** | `Compress-Archive` the publish output into `WinForge-portable-x64-1.0.<run_number>.zip`. |
 | 7 | **Build Inno Setup installer** | `choco install innosetup`, then `ISCC.exe` compiles `installer\WinForge.iss` with `/DMyAppVersion=` and `/DMyPublishDir=` → `WinForge-Setup.exe`. |
@@ -131,8 +133,8 @@ Concurrency is grouped per ref with `cancel-in-progress: false`, so releases que
 - **Install dir** — `{autopf}\WinForge` (Program Files), with `DisableProgramGroupPage=yes`.
 - **Architecture** — `x64compatible` only (`ArchitecturesAllowed` / `ArchitecturesInstallIn64BitMode`).
 - **Files** — copies the entire self-contained publish folder (`{#MyPublishDir}\*`) recursively into `{app}`.
-- **Shortcuts** — a Start-menu `WinForge`, an uninstall entry, and an **optional desktop icon** (`Tasks: desktopicon`, *Create a desktop shortcut · 建立桌面捷徑*).
-- **Post-install** — offers to **Launch WinForge · 啟動 WinForge**.
+- **Shortcuts** — a Start-menu `WinForge`, an uninstall entry, and an **optional desktop icon** (`Tasks: desktopicon`, *Create a desktop shortcut · 建立桌面捷徑*). The Start-menu and desktop shortcuts point at **`WinForgeLauncher.exe`** (with `WinForge.exe`'s icon), so installed launches go through the supervisor; the uninstaller's `UninstallDisplayIcon` still points at `WinForge.exe`.
+- **Post-install** — offers to **Launch WinForge · 啟動 WinForge** (also via `WinForgeLauncher.exe`).
 - **Compression** — `lzma2/max`, `SolidCompression=yes`.
 
 To build it locally (after a publish):
@@ -228,6 +230,7 @@ So at login WinForge launches straight into the tray, ready in the background, w
 | `dotnet build` can't find the SDK / wrong TFM | Install the **.NET 11 SDK** — the project targets `net11.0-windows10.0.26100.0`. |
 | Build picks the wrong architecture | Always pass `-p:Platform=x64` (the project also defines `x86` and `ARM64`). |
 | App won't launch after publish | Make sure you published **self-contained** (`--self-contained true -p:WindowsAppSDKSelfContained=true`); a framework-dependent build needs a runtime you may not have. |
+| App opens then closes instantly (exit `0xC000027B`) | A WinUI startup fail-fast (a *stowed exception*) — usually a **type that failed to load** during XAML type-table init, before any window. Open `%LOCALAPPDATA%\WinForge\crash.log` and look for a `FirstChance:` loader entry naming the type ([`Services/StartupDiagnostics.cs`](https://github.com/codingmachineedge/WinForge/blob/main/Services/StartupDiagnostics.cs) records it before `Main` runs). Build the **whole solution** so `WinForgeLauncher.exe` is present — releases run the app through it and it auto-retries an early `0xC000027B`. See [[FAQ-and-Safety]]. |
 | Trimmed build behaves oddly | Publish with `-p:PublishTrimmed=false` (CI does this for releases). |
 | Submodules failing on clone | They're not needed — `external/**` is excluded from the build; skip `git submodule update`. |
 | A tweak does nothing | It likely needs **admin** or a **restart / sign-out** — check the card's badge, or use the no-UAC launcher above. |

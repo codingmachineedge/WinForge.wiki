@@ -111,7 +111,8 @@ See [[Installation-and-Build]] for build/run details.
 | What · 內容 | Path · 路徑 | Notes · 備註 |
 |---|---|---|
 | **Settings · 設定** | `%LOCALAPPDATA%\WinForge\settings.json` | Language lead, theme, full-screen flag, etc. Plain indented JSON. (`SettingsStore`) |
-| **Crash log · 當機記錄** | `%LOCALAPPDATA%\WinForge\crash.log` | Appended timestamped exception dumps. (`CrashLogger`) |
+| **Crash log · 當機記錄** | `%LOCALAPPDATA%\WinForge\crash.log` | Appended timestamped exception dumps, including early `FirstChance:` loader faults caught before `Main`. (`CrashLogger` / `StartupDiagnostics`) |
+| **Startup trace · 啟動追蹤** | `%LOCALAPPDATA%\WinForge\startup-trace.log` | Per-launch step markers (truncated each launch) for diagnosing a slow or failed startup. (`CrashLogger.Mark`) |
 | **Config snapshots · 設定快照** | `%LOCALAPPDATA%\WinForge\snapshots` | A local **git repo** of settings history (+ a captured `apps.json` winget list). (`ConfigBackupService`) |
 | **Clipboard history · 剪貼簿記錄** | `%LOCALAPPDATA%\WinForge\clipboard` | `history.json` + saved `clip-*.png` images, with its **own local git log**. (`ClipboardService`) |
 
@@ -177,6 +178,12 @@ Some Windows settings only apply after a **restart, sign-out, or restarting Expl
 ### Why did the app survive a module error instead of crashing? · 點解一個模組出錯都冇冧 app？
 
 By design. `CrashLogger` installs global handlers for XAML, `AppDomain` and unobserved task exceptions at startup. A faulting page or handler is **caught, logged to `crash.log`, and swallowed** rather than taking the whole suite down — *"A single module's error should never take the whole app down · 一個模組出錯唔應該拖冧成個 app."* If a module misbehaves, check `%LOCALAPPDATA%\WinForge\crash.log`.
+
+### The app won't open / closes instantly at startup · 一開就閃退
+
+A startup that dies **before any window** — Windows logs a crash in `Microsoft.UI.Xaml.dll` with exit code **`0xC000027B`** (a *stowed exception*) — is almost always a **type that failed to load** during WinUI's XAML type-table init. The generated `XamlTypeInfoProvider.InitTypeTables()` eagerly resolves **every** XAML-referenced type on the *first* XAML load (App.xaml's `XamlControlsResources`), which runs before `OnLaunched` — so even a type used only on a later page is loaded at startup, and the in-app `CrashLogger` never gets a turn. The earliest diagnostic is [`Services/StartupDiagnostics.cs`](https://github.com/codingmachineedge/WinForge/blob/main/Services/StartupDiagnostics.cs): a `[ModuleInitializer]` that runs *before* `Main` and writes any loader fault (TypeLoad, missing assembly/method/member, bad image) to `crash.log` as a `FirstChance:` entry — turning the opaque native code into a **named managed exception**.
+
+> **One real example · 一個真實例子** — referencing **both** the `LibVLCSharp` and `LibVLCSharp.WinUI` NuGet packages (both ship an assembly named `LibVLCSharp.dll`) deployed the wrong flavour, so the Media Player's `VideoView` type was missing and **every** launch fail-fasted — a **100% deterministic** crash. It was fixed *permanently* by referencing only `LibVLCSharp.WinUI` (a one-line csproj change); a retry can't paper over a crash that happens every time. The separate **`WinForgeLauncher.exe`** supervisor — which relaunches the app on an early `0xC000027B` — is a safety net for *transient* fail-fasts, **not** the fix for a deterministic one. If you add a WinUI control from NuGet and the app suddenly won't start, check `crash.log` first. 加完 NuGet 控制項之後開唔到 app，先睇 `crash.log`。
 
 ### Is anything sent over the network? · 會唔會上網？
 
