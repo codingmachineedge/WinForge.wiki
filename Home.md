@@ -1,1 +1,180 @@
-Welcome to the WinForge wiki!
+![WinForge](images/hero.svg)
+
+# WinForge · 視窗鑄造
+
+WinForge is a fully bilingual (English + 粵語) **WinUI 3** desktop "control centre" for Windows 11: roughly **50 in-app modules** plus **160+ real Windows tweaks across 22 categories**, all shown in English and Cantonese at once. It is *data-driven* — every toggle, choice and action maps to a real registry coordinate, power plan, network reset, privacy switch or shell/PowerShell command, so the system genuinely changes. Nothing in WinForge is a mock-up: each card is a documented Windows setting or a real command, wrapped in a clean, searchable UI.
+
+**粵語 —** WinForge 係一個全程雙語（英文 + 粵語）嘅 **WinUI 3** Windows 11 桌面控制中心：大約 **50 個應用程式內模組**，加埋 **22 個分類、160+ 項真實 Windows 調校**，全部同時用英文同粵語顯示。佢係**資料驅動**嘅 — 每個開關、選項同動作都對應真實嘅登錄檔位置、電源計劃、網絡重設、私隱設定或者 shell／PowerShell 指令，真係改到你部機。冇一樣係假嘅。
+
+![Dashboard](shots/dashboard.png)
+
+---
+
+## What is WinForge · 乜嘢係 WinForge
+
+WinForge began life as a Windows 11 tweaker and grew into a full **convenience suite**: a single WinUI 3 window that aggregates dozens of self-contained tools ("modules") alongside a catalog of 160+ named tweaks. The whole app is bilingual *by design* — both languages appear on every card at once, and the Settings page lets you choose which language *leads*. A master search spans both the tweak catalog and every module page, so anything in the suite is one search away. Everything runs **in-app** — there are no redirects to external editors or web pages.
+
+- **Real, reversible system changes** — registry, power plans, Winsock/TCP-IP reset, privacy/telemetry, cleanup, security
+- **Two layers in one app** — a structured **tweak catalog** (22 categories) and a deep set of **task modules** (~50)
+- **Bilingual everywhere** — English **and** 粵語 on every card, title and description
+- **Searchable** — a master search that indexes tweaks *and* module pages by keyword (EN + 粵語)
+- **Honest badges** — admin / restart / sign-out indicators where an action needs elevation or a reboot
+
+> **Safety · 安全** — WinForge writes **real** Windows settings. Most tweaks are reversible (toggle them back), but some need **administrator rights** or a **restart / sign-out** to take effect, and a few (cleanup, debloat, security) are destructive. Read each card's description before applying. See [[FAQ-and-Safety]].
+
+---
+
+## Suite at a glance · 套件概覽
+
+| Metric · 指標 | Value · 數值 |
+|---|---|
+| **In-app modules · 應用程式內模組** | ~50 task modules (Git, Media, Registry, Doctors, Packages, ADB, AI Agents…) |
+| **Windows tweaks · Windows 調校** | 160+ named `TweakDefinition`s |
+| **Tweak categories · 調校分類** | 22 categories (registry, power, privacy, cleanup, security, debloat, Winaero…) |
+| **Languages · 語言** | English + 粵語 (Cantonese), shown together on every card |
+| **UI framework · 介面框架** | **WinUI 3** / Windows App SDK on .NET 8+ |
+| **Platform · 平台** | Windows 11 (also runs on Windows 10 1809+) |
+| **Contributor · 貢獻者** | Claude (sole author) |
+
+**How it's built · 點樣砌起** — WinForge is **data-driven**. Each tweak is a `TweakDefinition` that carries its own behaviour (a registry coordinate, a choice set, or a shell/PowerShell command) plus bilingual text. A thin, reusable `TweakCard` renders any tweak, and the [`Catalog`](https://github.com/codingmachineedge/WinForge) aggregates everything by category. Modules are registered in [`Services/ModuleRegistry.cs`](https://github.com/codingmachineedge/WinForge/blob/main/Services/ModuleRegistry.cs) so the search can index them. See [[Architecture]] for the full picture.
+
+---
+
+## Start here · 由呢度開始
+
+New to WinForge? Read these first.
+
+- **[[Installation-and-Build]]** — clone, restore, `dotnet build`/`dotnet run`, or open in Visual Studio 2022. · 安裝同編譯。
+- **[[Architecture]]** — the `TweakDefinition` → `TweakCard` → `Catalog` data-driven model, services and module registry. · 架構。
+- **[[Navigation-and-Search]]** — the navigation pane, categories vs modules, and the master search over tweaks **and** pages. · 導覽同搜尋。
+- **[[Bilingual-Design]]** — how `LocalizedText` powers simultaneous English + 粵語 and the "leading language" setting. · 雙語設計。
+- **[[Windows-Tweaks-Overview]]** — the 22 tweak categories and how 160+ tweaks are organised. · 調校概覽。
+- **[[FAQ-and-Safety]]** — admin elevation, reversibility, what needs a restart, and the no-UAC launcher. · 常見問題同安全。
+
+---
+
+## Module map · 模組地圖
+
+Every module is a real, working tool registered in `ModuleRegistry`. They are grouped here by theme for navigation. (Module names below are the exact English · 粵語 labels from the registry.)
+
+### Source control & developer · 版本控制與開發
+
+- **Git & GitHub · Git 與 GitHub** — multi-repository list, stage/commit/branch/sync, chunked uploader, a free-form `git`/`gh` runner, and a 500+ operation library spanning the git CLI and everything `gh` / `gh api` exposes.
+- **AI Agents · AI 代理** — install and launch coding agents (Claude Code, Codex, OpenCode and friends) from the terminal, with API-key setup.
+- **Environment Variables · 環境變數** — view and edit user/system `PATH` and env vars.
+- **WSL & VM Launcher · WSL 與 VM 啟動器** — launch Linux distros, Windows Sandbox and Hyper-V VMs; export/import.
+- **Cloudflare & Tunnel · Cloudflare 與 Tunnel** — `cloudflared` quick tunnels, Access, WARP, DNS-over-HTTPS, Zero Trust routes.
+
+### Packages, apps & startup · 套件、應用程式與啟動
+
+- **Package Manager · 套件管理** — one UniGetUI-style front-end over **8** engines (winget, Scoop, Chocolatey, pip, npm, .NET tools, PowerShell Gallery, Cargo) with Discover / Updates / Installed / **Bundles** / Setup.
+- **App Uninstaller · 應用程式解除安裝** — remove apps and programs (incl. winget).
+- **Startup Apps · 開機程式** — manage logon/autostart entries.
+- **Font Manager · 字型管理** — install, preview and uninstall TTF/OTF typefaces.
+
+### Files & storage · 檔案與儲存
+
+- **Archives · 壓縮檔** — zip / 7z / rar / tar / gzip compress and extract.
+- **Batch Rename · 批次改名** — PowerRename-style bulk rename with regex.
+- **Bulk File Ops · 批次檔案操作** — bulk move / copy / delete and attribute changes.
+- **Duplicate Finder · 重複檔案搜尋** — hash-based duplicate detection and dedupe.
+- **Disk Analyser · 磁碟分析** — treemap of folder sizes and free space.
+- **Drives · 磁碟機** — volumes, format and BitLocker.
+- **OneDrive · OneDrive** — Files On-Demand, pin/dehydrate, free up space, Storage Sense.
+- **Config & Backup · 設定與備份** — snapshot / restore / export / import, reg + winget bundles, scheduled mirrors.
+
+### System tweaks & repair · 系統調校與修復
+
+- **Registry Editor · 登錄編輯器** — browse hives, keys and values.
+- **System Doctors · 系統醫生** — one-click repairs (print spooler, DNS/network, sleep/wake, taskbar, Start, Search index, Explorer, icon/thumbnail cache, ownership/permissions).
+- **Services · 服務** — start/stop services and change startup type.
+- **Scheduled Tasks · 排程工作** — view and run Task Scheduler entries.
+- **Devices · 裝置** — Device Manager-style hardware and driver view.
+- **ViVeTool · 功能旗標** — toggle hidden Windows feature flags (Explorer tabs, modern context menu, Snap Layouts, Energy Saver, Click to Do…).
+- **Context Menu · 右鍵選單** — manage right-click verbs.
+- **Settings & Control Panel · 設定與控制台** — launcher for `ms-settings:` pages and `.cpl` applets.
+- **Native Utilities · 原生工具** — saved Wi-Fi passwords, SMB shares/sessions, brightness (DDC), certificates, users, Bluetooth and more via P/Invoke.
+
+### Input & window control · 輸入與視窗控制
+
+- **Window Manager · 視窗管理** — tile, cascade, always-on-top.
+- **Keyboard Remapper · 鍵盤重新對應** — SharpKeys-style key remaps.
+- **Hotkey & Macro Runner · 熱鍵與巨集** — global hotkeys, macros, chords and a text expander/snippets.
+- **Mouse & Pointer · 滑鼠與指標** — pointer speed and acceleration.
+- **Awake · 保持喚醒** — keep the PC awake (caffeine-style).
+
+### Media & capture · 媒體與擷取
+
+- **Media · 媒體** — `ffmpeg`-powered video/audio convert, trim and GIF.
+- **Screen Recorder · 螢幕錄影** — capture the screen via `gdigrab`.
+- **Capture Studio · 擷取工作室** — region snips, GIF and OCR text recognition.
+- **Color Picker · 螢幕取色** — eyedropper with HEX/RGB/HSL.
+- **Volume Mixer · 音量混合器** — per-app volume and mute.
+- **Voice & Read-Aloud · 語音朗讀** — SAPI text-to-speech with WAV export.
+- **Imaging & Game Tools · 燒錄與遊戲工具** — Raspberry Pi Imager-style SD flashing and game utilities.
+
+### Monitoring, power & network · 監察、電源與網絡
+
+- **System Monitor · 系統監察** — CPU/RAM/network, with process priority and affinity.
+- **Battery & Thermal · 電池與散熱** — battery wear/health, temperatures, fans, `powercfg` battery report.
+- **Connections · 連線** — TCPView-style TCP/UDP connections and ports.
+- **Event Viewer · 事件檢視器** — system and application event logs.
+- **Hosts Editor · hosts 編輯器** — edit the `hosts` file to block domains.
+- **VPN & Mesh · VPN 與網狀網** — NordVPN / Tailscale connect, exit nodes, ping.
+
+### Mobile & devices · 流動裝置
+
+- **Android (ADB) · Android（ADB）** — adb shell, apk, logcat, screenshots, file push/pull, scrcpy mirroring, backup.
+- **Fastboot / Flasher · Fastboot／刷機** — bootloader unlock, flash `boot.img`/factory images, sideload OTA.
+- **Android Emulator · Android 模擬器** — manage AVDs via `avdmanager`/`sdkmanager`, launch, wipe, cold boot.
+
+### Clipboard, comms & extras · 剪貼簿、通訊與其他
+
+- **Clipboard · 剪貼簿** — history of text/image/file, Win+V, QR-code and plain-text paste.
+- **Communications · 通訊** — `mailto:` drafts, Teams/Discord/Telegram/Slack deep links, `tel:`/SMS.
+- **Home Assistant · 家居助理** — REST API control of scenes, scripts, lights, climate, cameras and notifications.
+- **Time & Unit Tools · 時間與單位工具** — world clock, timezone and unit converters.
+- **PowerToys Extras · PowerToys 額外工具** — Image Resizer, OCR text extractor, Always-On-Top, plain-text paste.
+
+---
+
+## Windows tweaks · Windows 調校
+
+The structured tweak catalog is organised into **22 categories**. Each category page describes its `TweakDefinition`s with the real registry keys / commands behind them. Start with **[[Windows-Tweaks-Overview]]**, then dive into a category:
+
+| Category · 分類 | What it does · 做乜 |
+|---|---|
+| **Appearance & Personalisation · 外觀與個人化** | Dark mode, accent colour, transparency, animations, visual effects. |
+| **File Explorer · 檔案總管** | Show extensions, hidden files, classic right-click menu, Explorer behaviour. |
+| **Taskbar & Start · 工作列與開始功能表** | Alignment, Search, Widgets, Task View, Copilot, Start layout. |
+| **Privacy & Telemetry · 私隱與遙測** | Advertising ID, telemetry level, activity history, location, tailored ads. |
+| **Performance & Power · 效能與電源** | Power plans, hibernation, fast startup, Game Mode, responsiveness. |
+| **Network & Internet · 網絡與互聯網** | Flush DNS, reset Winsock/TCP-IP, change DNS servers, inspect connections. |
+| **Cleanup & Storage · 清理與儲存** | Temp files, caches, Recycle Bin, Update cache, thumbnails, event logs. |
+| **Security · 安全** | UAC, Defender, SmartScreen, firewall, Remote Desktop, account protections. |
+| **System & Boot · 系統與開機** | Long paths, restore points, boot options, clipboard history, Developer Mode. |
+| **Apps & Startup · 應用程式與啟動** | winget upgrades, startup items, running processes, restart Explorer/services. |
+| **Power Tools · 進階工具** | God Mode, hosts file, restart to UEFI, SFC/DISM repair, quick power actions. |
+| **Launcher & Elevation · 啟動器與提權** | Create a **no-UAC** elevated launcher via Task Scheduler; run the suite as admin. |
+| **Maintenance & Diagnostics · 維護與診斷** | Services, scheduled tasks, disk health, SFC/DISM, drivers, updates, event logs, power reports. |
+| **Windows 11 Advanced · Windows 11 進階** | Input precision, storage, performance, boot, Explorer extras, every Settings deep link. |
+| **Debloat & Annoyances · 去煩擾** | Disable Copilot, Recall, Bing search, Search Highlights, lock-screen tips and ads. |
+| **Winaero Tweaks · Winaero 進階調校** | Coloured title bars, snappier menus, classic balloon tips, faster shutdown, boot options. |
+| **System Information · 系統資訊** | Live read-out of OS build, CPU, RAM, GPU, disk, uptime and activation. |
+| **Recipes (one-click) · 一鍵流程** | Bundled multi-step chores in a single button — cleanup, privacy, gaming, dev setup. |
+| **Developer & Terminal · 開發與終端機** | winget, Docker, Node/Python/.NET, env vars, ports, and the claude/codex/opencode/gh CLIs. |
+| **Browser Control · 瀏覽器控制** | Launch Chrome/Edge in any mode, open flags/settings, set policies, manage profiles/caches. |
+| **Encryption & Vault · 加密與保險庫** | BitLocker, VeraCrypt, EFS/cipher, certificates, advanced Defender/firewall controls. |
+| **Network Pro · 網絡進階** | Adapters, IP/DNS, Wi-Fi profiles, firewall rules, deep network diagnostics. |
+
+> **Safety · 安全** — Categories like **Cleanup**, **Debloat & Annoyances**, **Security** and **Encryption & Vault** perform admin-level or destructive actions (deleting caches, disabling features, toggling firewall/BitLocker). These carry admin/restart badges in the UI; review each card and read [[FAQ-and-Safety]] before applying.
+
+---
+
+## Why bilingual · 點解雙語
+
+Language in WinForge is never hidden behind a menu. **Both** English and Cantonese (粵語) appear on every card at the same time — title *and* description — and the master search indexes both languages' keywords, so 「電池」 finds the same module as "battery". The Settings page only chooses which language *leads*; the whole UI updates live. See [[Bilingual-Design]] for how `LocalizedText` makes this work.
+
+---
+
+_Part of [[Home]] · WinForge wiki._

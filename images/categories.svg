@@ -1,0 +1,55 @@
+<svg width="1040" height="660" viewBox="0 0 1040 660" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The 22 tweak categories">
+  <defs>
+    <style>
+      text{font-family:'Segoe UI','Microsoft JhengHei',system-ui,sans-serif}
+      .en{font-weight:700;font-size:13.5px;fill:#16271b}
+      .zh{font-size:12px;fill:#56705c}
+    </style>
+  </defs>
+  <rect width="1040" height="660" fill="#f7faf5"/>
+  <text x="32" y="46" font-size="24" font-weight="800" fill="#16271b">22 tweak categories · 22 個調校分類</text>
+  <text x="32" y="72" font-size="13.5" fill="#526054">160+ real Windows 11 settings — each a TweakCard, always bilingual. 160+ 項真實設定，每項都係雙語 TweakCard。</text>
+
+  <g id="grid" transform="translate(32,96)">
+    <!-- 4 columns x rows; tile 240x74 gap 12 -->
+    <!-- row builder: each tile has accent stripe -->
+    <!-- col x: 0,252,504,756 ; row y: 0,86,172,258,344,430 -->
+    <!-- Tile template repeated -->
+    <!-- 1 -->
+    <g transform="translate(0,0)"><rect width="240" height="74" rx="10" fill="#fff" stroke="#d7e2d4"/><rect width="6" height="74" rx="3" fill="#3d8a50"/><text x="18" y="30" class="en">Appearance</text><text x="18" y="50" class="zh">外觀與個人化</text></g>
+    <g transform="translate(252,0)"><rect width="240" height="74" rx="10" fill="#fff" stroke="#d7e2d4"/><rect width="6" height="74" rx="3" fill="#3d8a50"/><text x="18" y="30" class="en">File Explorer</text><text x="18" y="50" class="zh">檔案總管</text></g>
+    <g transform="translate(504,0)"><rect width="240" height="74" rx="10" fill="#fff" stroke="#d7e2d4"/><rect width="6" height="74" rx="3" fill="#3d8a50"/><text x="18" y="30" class="en">Taskbar &amp; Start</text><text x="18" y="50" class="zh">工作列與開始功能表</text></g>
+    <g transform="translate(756,0)"><rect width="240" height="74" rx="10" fill="#fff" stroke="#d7e2d4"/><rect width="6" height="74" rx="3" fill="#3d8a50"/><text x="18" y="30" class="en">Privacy &amp; Telemetry</text><text x="18" y="50" class="zh">私隱與遙測</text></g>
+    <!-- 2 -->
+    <g transform="translate(0,86)"><rect width="240" height="74" rx="10" fill="#fff" stroke="#d7e2d4"/><rect width="6" height="74" rx="3" fill="#357a45"/><text x="18" y="30" class="en">Performance &amp; Power</text><text x="18" y="50" class="zh">效能與電源</text></g>
+    <g transform="translate(252,86)"><rect width="240" height="74" rx="10" fill="#fff" stroke="#d7e2d4"/><rect width="6" height="74" rx="3" fill="#357a45"/><text x="18" y="30" class="en">Network &amp; Internet</text><text x="18" y="50" class="zh">網絡與互聯網</text></g>
+    <g transform="translate(504,86)"><rect width="240" height="74" rx="10" fill="#fff" stroke="#d7e2d4"/><rect width="6" height="74" rx="3" fill="#357a45"/><text x="18" y="30" class="en">Cleanup &amp; Storage</text><text x="18" y="50" class="zh">清理與儲存</text></g>
+    <g transform="translate(756,86)"><rect width="240" height="74" rx="10" fill="#fff" stroke="#d7e2d4"/><rect width="6" height="74" rx="3" fill="#357a45"/><text x="18" y="30" class="en">Security</text><text x="18" y="50" class="zh">安全</text></g>
+    <!-- 3 -->
+    <g transform="translate(0,172)"><rect width="240" height="74" rx="10" fill="#fff" stroke="#d7e2d4"/><rect width="6" height="74" rx="3" fill="#2f6b3a"/><text x="18" y="30" class="en">System &amp; Boot</text><text x="18" y="50" class="zh">系統與開機</text></g>
+    <g transform="translate(252,172)"><rect width="240" height="74" rx="10" fill="#fff" stroke="#d7e2d4"/><rect width="6" height="74" rx="3" fill="#2f6b3a"/><text x="18" y="30" class="en">Apps &amp; Startup</text><text x="18" y="50" class="zh">應用程式與啟動</text></g>
+    <g transform="translate(504,172)"><rect width="240" height="74" rx="10" fill="#fff" stroke="#d7e2d4"/><rect width="6" height="74" rx="3" fill="#2f6b3a"/><text x="18" y="30" class="en">Power Tools</text><text x="18" y="50" class="zh">進階工具</text></g>
+    <g transform="translate(756,172)"><rect width="240" height="74" rx="10" fill="#fff" stroke="#d7e2d4"/><rect width="6" height="74" rx="3" fill="#2f6b3a"/><text x="18" y="30" class="en">Launcher &amp; Elevation</text><text x="18" y="50" class="zh">啟動器與提權</text></g>
+    <!-- 4 -->
+    <g transform="translate(0,258)"><rect width="240" height="74" rx="10" fill="#fff" stroke="#d7e2d4"/><rect width="6" height="74" rx="3" fill="#1f5a30"/><text x="18" y="30" class="en">Maintenance</text><text x="18" y="50" class="zh">維護與診斷</text></g>
+    <g transform="translate(252,258)"><rect width="240" height="74" rx="10" fill="#fff" stroke="#d7e2d4"/><rect width="6" height="74" rx="3" fill="#1f5a30"/><text x="18" y="30" class="en">Windows 11 Advanced</text><text x="18" y="50" class="zh">Windows 11 進階</text></g>
+    <g transform="translate(504,258)"><rect width="240" height="74" rx="10" fill="#fff" stroke="#d7e2d4"/><rect width="6" height="74" rx="3" fill="#1f5a30"/><text x="18" y="30" class="en">Debloat &amp; Annoyances</text><text x="18" y="50" class="zh">去煩擾</text></g>
+    <g transform="translate(756,258)"><rect width="240" height="74" rx="10" fill="#fff" stroke="#d7e2d4"/><rect width="6" height="74" rx="3" fill="#1f5a30"/><text x="18" y="30" class="en">Winaero Tweaks</text><text x="18" y="50" class="zh">Winaero 進階調校</text></g>
+    <!-- 5 -->
+    <g transform="translate(0,344)"><rect width="240" height="74" rx="10" fill="#fff" stroke="#d7e2d4"/><rect width="6" height="74" rx="3" fill="#e3873b"/><text x="18" y="30" class="en">System Information</text><text x="18" y="50" class="zh">系統資訊</text></g>
+    <g transform="translate(252,344)"><rect width="240" height="74" rx="10" fill="#fff7ee" stroke="#eccbab"/><rect width="6" height="74" rx="3" fill="#e3873b"/><text x="18" y="30" class="en">Recipes (one-click)</text><text x="18" y="50" class="zh">一鍵流程</text></g>
+    <g transform="translate(504,344)"><rect width="240" height="74" rx="10" fill="#fff" stroke="#d7e2d4"/><rect width="6" height="74" rx="3" fill="#caa24a"/><text x="18" y="30" class="en">Developer &amp; Terminal</text><text x="18" y="50" class="zh">開發與終端機</text></g>
+    <g transform="translate(756,344)"><rect width="240" height="74" rx="10" fill="#fff" stroke="#d7e2d4"/><rect width="6" height="74" rx="3" fill="#caa24a"/><text x="18" y="30" class="en">Browser Control</text><text x="18" y="50" class="zh">瀏覽器控制</text></g>
+    <!-- 6 -->
+    <g transform="translate(0,430)"><rect width="240" height="74" rx="10" fill="#fff" stroke="#d7e2d4"/><rect width="6" height="74" rx="3" fill="#caa24a"/><text x="18" y="30" class="en">Encryption &amp; Vault</text><text x="18" y="50" class="zh">加密與保險庫</text></g>
+    <g transform="translate(252,430)"><rect width="240" height="74" rx="10" fill="#fff" stroke="#d7e2d4"/><rect width="6" height="74" rx="3" fill="#caa24a"/><text x="18" y="30" class="en">Network Pro</text><text x="18" y="50" class="zh">網絡進階</text></g>
+    <!-- legend -->
+    <g transform="translate(504,430)">
+      <rect width="492" height="74" rx="10" fill="#eef5ec" stroke="#cfe0cd"/>
+      <text x="18" y="28" font-size="13" font-weight="700" fill="#23341f">Badges · 徽章</text>
+      <g transform="translate(18,40)"><rect width="78" height="22" rx="11" fill="#2f6b3a"/><text x="39" y="15" text-anchor="middle" font-size="11" fill="#fff">Admin</text></g>
+      <g transform="translate(104,40)"><rect width="86" height="22" rx="11" fill="#e3873b"/><text x="43" y="15" text-anchor="middle" font-size="11" fill="#fff">Restart</text></g>
+      <g transform="translate(200,40)"><rect width="120" height="22" rx="11" fill="#b3403a"/><text x="60" y="15" text-anchor="middle" font-size="11" fill="#fff">Destructive</text></g>
+    </g>
+  </g>
+</svg>

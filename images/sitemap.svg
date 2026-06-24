@@ -1,0 +1,130 @@
+<svg width="1040" height="720" viewBox="0 0 1040 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="WinForge module map">
+  <defs>
+    <linearGradient id="gh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d8a50"/><stop offset="1" stop-color="#2f6b3a"/></linearGradient>
+    <style>
+      text{font-family:'Segoe UI','Microsoft JhengHei',system-ui,sans-serif}
+      .grp{font-weight:700;font-size:13.5px;fill:#ffffff}
+      .it{font-size:12px;fill:#23341f}
+    </style>
+  </defs>
+  <rect width="1040" height="720" fill="#f7faf5"/>
+  <text x="32" y="44" font-size="24" font-weight="800" fill="#16271b">Module map · 模組地圖</text>
+  <text x="32" y="70" font-size="13.5" fill="#526054">~50 in-app modules, grouped the way the wiki documents them. ~50 個應用程式內模組，按 wiki 嘅分頁分組。</text>
+
+  <!-- helper: group card = header bar + items -->
+  <!-- Col1 -->
+  <g transform="translate(32,92)">
+    <rect width="320" height="172" rx="12" fill="#ffffff" stroke="#d7e2d4"/>
+    <path d="M0 12 a12 12 0 0 1 12 -12 H308 a12 12 0 0 1 12 12 V40 H0 z" fill="url(#gh)"/>
+    <text x="16" y="27" class="grp">Git &amp; GitHub · System</text>
+    <g class="it">
+      <text x="16" y="64">• Git &amp; GitHub (553 ops, chunked upload)</text>
+      <text x="16" y="86">• Package Manager (8 engines)</text>
+      <text x="16" y="108">• System Monitor · Services</text>
+      <text x="16" y="130">• Scheduled Tasks · Event Viewer</text>
+      <text x="16" y="152">• Registry · Devices · ViVeTool · Doctors</text>
+    </g>
+  </g>
+  <!-- Col2 -->
+  <g transform="translate(364,92)">
+    <rect width="320" height="172" rx="12" fill="#ffffff" stroke="#d7e2d4"/>
+    <path d="M0 12 a12 12 0 0 1 12 -12 H308 a12 12 0 0 1 12 12 V40 H0 z" fill="url(#gh)"/>
+    <text x="16" y="27" class="grp">Storage &amp; Files</text>
+    <g class="it">
+      <text x="16" y="64">• Disk Analyser (treemap)</text>
+      <text x="16" y="86">• Drives · Duplicate Finder</text>
+      <text x="16" y="108">• Bulk File Ops · Batch Rename</text>
+      <text x="16" y="130">• Font Manager</text>
+      <text x="16" y="152">• App Uninstaller · Startup Apps</text>
+    </g>
+  </g>
+  <!-- Col3 -->
+  <g transform="translate(696,92)">
+    <rect width="312" height="172" rx="12" fill="#ffffff" stroke="#d7e2d4"/>
+    <path d="M0 12 a12 12 0 0 1 12 -12 H300 a12 12 0 0 1 12 12 V40 H0 z" fill="url(#gh)"/>
+    <text x="16" y="27" class="grp">Media &amp; Capture</text>
+    <g class="it">
+      <text x="16" y="64">• Media (ffmpeg)</text>
+      <text x="16" y="86">• Screen Recorder · Capture Studio</text>
+      <text x="16" y="108">• Color Picker · Voice (TTS)</text>
+      <text x="16" y="130">• Imaging &amp; Game tools</text>
+      <text x="16" y="152">• PowerToys Extras (OCR, resize)</text>
+    </g>
+  </g>
+  <!-- Col4 -->
+  <g transform="translate(32,284)">
+    <rect width="320" height="172" rx="12" fill="#ffffff" stroke="#d7e2d4"/>
+    <path d="M0 12 a12 12 0 0 1 12 -12 H308 a12 12 0 0 1 12 12 V40 H0 z" fill="url(#gh)"/>
+    <text x="16" y="27" class="grp">Android Tools</text>
+    <g class="it">
+      <text x="16" y="64">• ADB (apk, logcat, scrcpy mirror)</text>
+      <text x="16" y="86">• Fastboot / Flasher</text>
+      <text x="16" y="108">• Android Emulator (AVD)</text>
+      <text x="16" y="140" fill="#56705c">phones, flashing &amp; virtual devices</text>
+    </g>
+  </g>
+  <!-- Col5 -->
+  <g transform="translate(364,284)">
+    <rect width="320" height="172" rx="12" fill="#ffffff" stroke="#d7e2d4"/>
+    <path d="M0 12 a12 12 0 0 1 12 -12 H308 a12 12 0 0 1 12 12 V40 H0 z" fill="url(#gh)"/>
+    <text x="16" y="27" class="grp">Network &amp; Tunnels</text>
+    <g class="it">
+      <text x="16" y="64">• Cloudflare &amp; Tunnel (cloudflared)</text>
+      <text x="16" y="86">• VPN &amp; Mesh (Tailscale/WireGuard)</text>
+      <text x="16" y="108">• Connections inspector</text>
+      <text x="16" y="130">• Hosts Editor</text>
+      <text x="16" y="152">• Native Utilities (Wi-Fi, SMB, DDC)</text>
+    </g>
+  </g>
+  <!-- Col6 -->
+  <g transform="translate(696,284)">
+    <rect width="312" height="172" rx="12" fill="#ffffff" stroke="#d7e2d4"/>
+    <path d="M0 12 a12 12 0 0 1 12 -12 H300 a12 12 0 0 1 12 12 V40 H0 z" fill="url(#gh)"/>
+    <text x="16" y="27" class="grp">Productivity</text>
+    <g class="it">
+      <text x="16" y="64">• Hotkey &amp; Macro · Text expander</text>
+      <text x="16" y="86">• Clipboard (history, QR)</text>
+      <text x="16" y="108">• Awake · Context Menu</text>
+      <text x="16" y="130">• Window Manager · Env Vars</text>
+      <text x="16" y="152">• Mouse · Keyboard remapper</text>
+    </g>
+  </g>
+  <!-- Col7 -->
+  <g transform="translate(32,476)">
+    <rect width="320" height="172" rx="12" fill="#ffffff" stroke="#d7e2d4"/>
+    <path d="M0 12 a12 12 0 0 1 12 -12 H308 a12 12 0 0 1 12 12 V40 H0 z" fill="url(#gh)"/>
+    <text x="16" y="27" class="grp">AI &amp; Developer</text>
+    <g class="it">
+      <text x="16" y="64">• AI Agents (Claude, Codex, opencode…)</text>
+      <text x="16" y="86">• WSL &amp; VM launcher</text>
+      <text x="16" y="108">• Developer &amp; Terminal</text>
+      <text x="16" y="130">• Browser Control</text>
+    </g>
+  </g>
+  <!-- Col8 -->
+  <g transform="translate(364,476)">
+    <rect width="320" height="172" rx="12" fill="#ffffff" stroke="#d7e2d4"/>
+    <path d="M0 12 a12 12 0 0 1 12 -12 H308 a12 12 0 0 1 12 12 V40 H0 z" fill="url(#gh)"/>
+    <text x="16" y="27" class="grp">Config &amp; Comms</text>
+    <g class="it">
+      <text x="16" y="64">• Config &amp; Backup (snapshots, git)</text>
+      <text x="16" y="86">• Communications (mail, Teams…)</text>
+      <text x="16" y="108">• Home Assistant client</text>
+      <text x="16" y="130">• OneDrive · Time &amp; Unit tools</text>
+      <text x="16" y="152">• Settings &amp; Control Panel hub</text>
+    </g>
+  </g>
+  <!-- Col9 tweaks -->
+  <g transform="translate(696,476)">
+    <rect width="312" height="172" rx="12" fill="#11331c"/>
+    <text x="16" y="30" class="grp">+ 160 Windows tweaks</text>
+    <g font-size="12" fill="#cfe7d2">
+      <text x="16" y="62">22 categories of real settings</text>
+      <text x="16" y="84">Appearance · Privacy · Cleanup</text>
+      <text x="16" y="106">Security · Debloat · Winaero…</text>
+    </g>
+    <g transform="translate(16,124)"><rect width="280" height="32" rx="8" fill="#2f6b3a"/><text x="14" y="21" font-size="12" fill="#fff">one-click Recipes bundle the chores</text></g>
+  </g>
+
+  <text x="32" y="690" font-size="12.5" fill="#526054">Master "Search everything · 搜尋全部" finds any tweak or module instantly. 萬能搜尋即時搵到任何調校或模組。</text>
+</svg>

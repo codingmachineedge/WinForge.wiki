@@ -1,0 +1,31 @@
+<svg width="160" height="160" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="WinForge logo">
+  <defs>
+    <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3d8a50"/>
+      <stop offset="1" stop-color="#1f5a30"/>
+    </linearGradient>
+    <linearGradient id="spark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd27a"/>
+      <stop offset="1" stop-color="#e3873b"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="144" height="144" rx="32" fill="url(#lg)"/>
+  <rect x="8" y="8" width="144" height="144" rx="32" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2"/>
+  <!-- window panes being forged -->
+  <g opacity="0.95">
+    <rect x="42" y="40" width="76" height="54" rx="8" fill="#ffffff" fill-opacity="0.16" stroke="#ffffff" stroke-opacity="0.5" stroke-width="2"/>
+    <line x1="80" y1="40" x2="80" y2="94" stroke="#ffffff" stroke-opacity="0.5" stroke-width="2"/>
+    <line x1="42" y1="67" x2="118" y2="67" stroke="#ffffff" stroke-opacity="0.5" stroke-width="2"/>
+  </g>
+  <!-- anvil -->
+  <g>
+    <path d="M50 108 h60 v10 a8 8 0 0 1 -8 8 H58 a8 8 0 0 1 -8 -8 z" fill="#11331c"/>
+    <path d="M44 100 h44 a14 10 0 0 1 -14 10 H64 v6 H56 v-6 a12 8 0 0 1 -12 -10 z" fill="#0e2c18"/>
+    <rect x="68" y="120" width="24" height="8" rx="2" fill="#11331c"/>
+  </g>
+  <!-- spark -->
+  <g>
+    <circle cx="116" cy="48" r="5" fill="url(#spark)"/>
+    <path d="M116 36 l3 9 l9 3 l-9 3 l-3 9 l-3 -9 l-9 -3 l9 -3 z" fill="url(#spark)" opacity="0.9"/>
+  </g>
+</svg>

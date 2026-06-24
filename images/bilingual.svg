@@ -1,0 +1,56 @@
+<svg width="960" height="380" viewBox="0 0 960 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bilingual by design — English and Cantonese on every card">
+  <defs>
+    <style>
+      text{font-family:'Segoe UI','Microsoft JhengHei',system-ui,sans-serif}
+      .h{font-weight:800;font-size:22px;fill:#16271b}
+      .s{font-size:13px;fill:#526054}
+      .m{font-family:'Cascadia Code','Consolas',monospace;font-size:12.5px}
+    </style>
+  </defs>
+  <rect width="960" height="380" fill="#f7faf5"/>
+  <text x="36" y="46" class="h">Bilingual by design · 雙語設計</text>
+  <text x="36" y="72" class="s">Every string is one LocalizedText(en, zh). Both languages show at once — language is never hidden behind a menu.</text>
+  <text x="36" y="92" class="s">每個字串都係一個 LocalizedText(英, 粵)。兩種語言同時顯示 — 語言唔會收埋喺選單後面。</text>
+
+  <!-- code chip -->
+  <g transform="translate(36,120)">
+    <rect width="380" height="118" rx="12" fill="#11331c"/>
+    <text x="18" y="30" class="m" fill="#9fdcab">// one definition, two languages</text>
+    <text x="18" y="56" class="m" fill="#ffffff">new LocalizedText(</text>
+    <text x="40" y="78" class="m" fill="#ffd27a">"Dark mode",</text>
+    <text x="40" y="98" class="m" fill="#ffd27a">"深色模式")</text>
+  </g>
+  <!-- arrow -->
+  <g stroke="#2f6b3a" stroke-width="2.5" fill="none">
+    <path d="M428 179 H470" marker-end="url(#ab)"/>
+  </g>
+  <defs><marker id="ab" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#2f6b3a"/></marker></defs>
+
+  <!-- rendered card -->
+  <g transform="translate(486,120)">
+    <rect width="438" height="118" rx="12" fill="#ffffff" stroke="#d7e2d4"/>
+    <text x="20" y="36" font-size="16" font-weight="700" fill="#16271b">Dark mode</text>
+    <text x="20" y="58" font-size="15" font-weight="600" fill="#2f6b3a">深色模式</text>
+    <text x="20" y="82" class="s">Turn on the system-wide dark theme.</text>
+    <text x="20" y="102" class="s">開啟全系統深色主題。</text>
+    <rect x="372" y="46" width="48" height="26" rx="13" fill="#3d8a50"/>
+    <circle cx="407" cy="59" r="9" fill="#ffffff"/>
+  </g>
+
+  <!-- lead language toggle -->
+  <g transform="translate(36,270)">
+    <text x="0" y="20" class="s">Pick which language leads — the whole UI updates live · 揀邊種語言排前，介面即時更新：</text>
+    <g transform="translate(0,30)">
+      <rect width="150" height="40" rx="20" fill="#2f6b3a"/>
+      <text x="75" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">English first</text>
+    </g>
+    <g transform="translate(166,30)">
+      <rect width="150" height="40" rx="20" fill="#ffffff" stroke="#bcd6c0"/>
+      <text x="75" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#2f6b3a">粵語行先</text>
+    </g>
+    <g transform="translate(340,30)">
+      <rect width="300" height="40" rx="10" fill="#fdeedd" stroke="#eccbab"/>
+      <text x="16" y="26" font-size="13" fill="#b5641f">Loc.I.Pick("English", "粵語") everywhere</text>
+    </g>
+  </g>
+</svg>

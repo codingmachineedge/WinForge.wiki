@@ -1,0 +1,111 @@
+<svg width="1040" height="660" viewBox="0 0 1040 660" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="WinForge architecture">
+  <defs>
+    <linearGradient id="hd" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3d8a50"/><stop offset="1" stop-color="#1f5a30"/>
+    </linearGradient>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 z" fill="#5e6b60"/></marker>
+    <style>
+      text{font-family:'Segoe UI',system-ui,sans-serif}
+      .t{font-weight:700;font-size:17px;fill:#16271b}
+      .s{font-size:12.5px;fill:#526054}
+      .lab{font-weight:700;font-size:13px;fill:#fff;letter-spacing:1px}
+      .chip{font-size:12px;fill:#23341f}
+    </style>
+  </defs>
+  <rect width="1040" height="660" fill="#f7faf5"/>
+  <text x="40" y="46" font-size="24" font-weight="800" fill="#16271b">WinForge architecture · 架構</text>
+  <text x="40" y="72" class="s">Data-driven: a tweak is a definition; the UI is a window over the catalog. 資料驅動：調校只係定義，介面只係目錄嘅窗口。</text>
+
+  <!-- main column -->
+  <!-- Pages -->
+  <g transform="translate(40,100)">
+    <rect width="680" height="118" rx="12" fill="#ffffff" stroke="#d7e2d4"/>
+    <rect width="150" height="118" rx="12" fill="#eaf3e7"/>
+    <text x="20" y="38" class="t">Pages · 頁面</text>
+    <text x="20" y="60" class="s">WinUI 3 UI</text>
+    <g class="chip">
+      <g transform="translate(170,22)"><rect width="150" height="26" rx="13" fill="#eef5ec" stroke="#cfe0cd"/><text x="14" y="17">Dashboard · 概覽</text></g>
+      <g transform="translate(330,22)"><rect width="150" height="26" rx="13" fill="#eef5ec" stroke="#cfe0cd"/><text x="14" y="17">CategoryPage</text></g>
+      <g transform="translate(490,22)"><rect width="170" height="26" rx="13" fill="#eef5ec" stroke="#cfe0cd"/><text x="12" y="17">Search results</text></g>
+      <g transform="translate(170,58)"><rect width="490" height="42" rx="10" fill="#f3f8f1" stroke="#d7e2d4"/><text x="16" y="19" class="chip">~50 module pages · Git, Packages, Monitor, Registry, Media,</text><text x="16" y="35" class="chip">ADB, Cloudflare, VPN, Clipboard, AI Agents, WSL…</text></g>
+    </g>
+  </g>
+
+  <!-- Controls -->
+  <g transform="translate(40,240)">
+    <rect width="680" height="64" rx="12" fill="#ffffff" stroke="#d7e2d4"/>
+    <rect width="150" height="64" rx="12" fill="#eaf3e7"/>
+    <text x="20" y="30" class="t">Controls · 控件</text>
+    <text x="20" y="50" class="s">renders any tweak</text>
+    <g transform="translate(170,16)"><rect width="200" height="32" rx="8" fill="#2f6b3a"/><text x="100" y="21" text-anchor="middle" fill="#fff" font-weight="700" font-size="13">TweakCard</text></g>
+    <text x="392" y="30" class="chip">toggle · choice · action · command</text>
+    <text x="392" y="48" class="s">always bilingual, admin/restart badges</text>
+  </g>
+
+  <!-- Catalog -->
+  <g transform="translate(40,326)">
+    <rect width="680" height="96" rx="12" fill="#ffffff" stroke="#d7e2d4"/>
+    <rect width="150" height="96" rx="12" fill="#eaf3e7"/>
+    <text x="20" y="34" class="t">Catalog · 目錄</text>
+    <text x="20" y="54" class="s">aggregates</text>
+    <text x="20" y="72" class="s">tweaks</text>
+    <g transform="translate(170,16)"><rect width="230" height="30" rx="8" fill="#eef5ec" stroke="#cfe0cd"/><text x="14" y="20" class="chip">TweakCatalog → 22 categories</text></g>
+    <g transform="translate(410,16)"><rect width="250" height="30" rx="8" fill="#eef5ec" stroke="#cfe0cd"/><text x="14" y="20" class="chip">ModuleRegistry (search index)</text></g>
+    <g transform="translate(170,54)"><rect width="490" height="28" rx="8" fill="#f3f8f1" stroke="#d7e2d4"/><text x="14" y="19" class="chip">AppearanceTweaks · PrivacyTweaks · CleanupTweaks · SecurityTweaks · …</text></g>
+  </g>
+
+  <!-- Models -->
+  <g transform="translate(40,444)">
+    <rect width="680" height="64" rx="12" fill="#ffffff" stroke="#d7e2d4"/>
+    <rect width="150" height="64" rx="12" fill="#eaf3e7"/>
+    <text x="20" y="30" class="t">Models · 模型</text>
+    <text x="20" y="50" class="s">data shapes</text>
+    <g class="chip">
+      <g transform="translate(170,16)"><rect width="120" height="32" rx="8" fill="#fdeedd" stroke="#eccbab"/><text x="14" y="21">LocalizedText</text></g>
+      <g transform="translate(300,16)"><rect width="130" height="32" rx="8" fill="#fdeedd" stroke="#eccbab"/><text x="14" y="21">TweakDefinition</text></g>
+      <g transform="translate(440,16)"><rect width="110" height="32" rx="8" fill="#fdeedd" stroke="#eccbab"/><text x="14" y="21">AppCategory</text></g>
+      <g transform="translate(560,16)"><rect width="100" height="32" rx="8" fill="#fdeedd" stroke="#eccbab"/><text x="14" y="21">TweakResult</text></g>
+    </g>
+  </g>
+
+  <!-- Services column -->
+  <g transform="translate(748,100)">
+    <rect width="252" height="408" rx="12" fill="url(#hd)"/>
+    <text x="20" y="38" class="lab">SERVICES · 服務</text>
+    <g font-size="12.5" fill="#eaf5ea">
+      <text x="20" y="92">RegistryHelper</text>
+      <text x="20" y="118">ShellRunner (cmd/PS)</text>
+      <text x="20" y="144">AdminHelper / elevation</text>
+      <text x="20" y="170">Loc — EN + 粵語</text>
+      <text x="20" y="196">SystemInfo</text>
+      <text x="20" y="222">Tweak factory</text>
+    </g>
+    <line x1="20" y1="242" x2="232" y2="242" stroke="#ffffff" stroke-opacity="0.25"/>
+    <text x="20" y="268" font-size="12.5" fill="#ffffff" font-weight="700">~80 feature services</text>
+    <g font-size="11.5" fill="#d8ecdb">
+      <text x="20" y="292">Git · Package · Adb · Media</text>
+      <text x="20" y="312">Cloudflare · Tailscale · Wsl</text>
+      <text x="20" y="332">Clipboard · Hotkey · Capture</text>
+      <text x="20" y="352">Disk · Duplicate · Service…</text>
+    </g>
+    <text x="20" y="384" font-size="11.5" fill="#bfe0c4">used by every page &amp; tweak →</text>
+  </g>
+
+  <!-- Windows base -->
+  <g transform="translate(40,530)">
+    <rect width="960" height="92" rx="12" fill="#11331c"/>
+    <text x="24" y="36" font-size="16" font-weight="700" fill="#ffffff">Windows 11 · the real system</text>
+    <g font-size="12.5" fill="#bfe0c4">
+      <text x="24" y="64">Registry</text><text x="120" y="64">Power plans</text><text x="240" y="64">Network stack</text><text x="380" y="64">Filesystem</text>
+      <text x="500" y="64">Services / Tasks</text><text x="660" y="64">winget / gh / ffmpeg / adb</text><text x="900" y="64">…</text>
+    </g>
+  </g>
+
+  <!-- arrows down the main column -->
+  <g stroke="#5e6b60" stroke-width="2" fill="none">
+    <line x1="380" y1="218" x2="380" y2="238" marker-end="url(#arr)"/>
+    <line x1="380" y1="304" x2="380" y2="324" marker-end="url(#arr)"/>
+    <line x1="380" y1="422" x2="380" y2="442" marker-end="url(#arr)"/>
+    <line x1="380" y1="508" x2="380" y2="528" marker-end="url(#arr)"/>
+  </g>
+</svg>
