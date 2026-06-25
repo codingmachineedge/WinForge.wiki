@@ -192,7 +192,9 @@ distribution model (offsite power, two emergency diesel generators with the 10-s
 a 125 VDC station battery with 10 CFR 50.63 SBO coping time, and the turbine-driven AFW pump as the blackout
 heat-removal path), a LOCA core-uncovery model computing Peak Cladding Temperature with Zircaloy–steam
 oxidation scored against the three 10 CFR 50.46(b) ECCS acceptance criteria (PCT ≤ 1204 °C, ≤ 17 % local
-oxidation, ≤ 1 % core-wide hydrogen), and design-basis accident scenarios (LOCA, SBO, LOFW, ATWS, xenon
+oxidation, ≤ 1 % core-wide hydrogen), a real-time minimum-DNBR readout from the Westinghouse W-3 critical-heat-flux
+correlation (off-scale-high at low power, ~1.7–2.5 nominal, alarms at the 1.55 low-margin and 1.30 W-3 95/95
+safety limits), and design-basis accident scenarios (LOCA, SBO, LOFW, ATWS, xenon
 restart, SGTR, MSLB). See the [[Reactor-Realism-Log]] for the per-run changelog.
 
 在 `feature/reactor-hyper` 分支，WinForge 內含逐步建構、貼近物理的**西屋四迴路壓水式反應堆**模擬。逐次改進

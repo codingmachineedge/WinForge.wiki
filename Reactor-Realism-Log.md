@@ -9,6 +9,49 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Real-time minimum DNBR via the Westinghouse W-3 critical-heat-flux correlation · 以西屋 W-3 臨界熱流關聯式即時計算最小偏離核態沸騰比 DNBR
+
+**Commit:** [`bdaf023`](https://github.com/codingmachineedge/WinForge/commit/bdaf023) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+**DNBR** (Departure-from-Nucleate-Boiling Ratio) is *the* central thermal-hydraulic safety parameter a PWR
+operator watches: the ratio of the **critical heat flux** (the flux at which the cladding surface transitions
+from efficient nucleate boiling to insulating film boiling) to the **actual local heat flux** at the hot spot.
+At DNBR = 1.0 the hot rod is on the verge of boiling crisis and rapid clad overheating. Until this run the sim
+*mentioned* DNBR only in a comment — it was never computed. This run adds a real, quantitative minimum-DNBR
+instrument (`ComputeDnbr`, `Services/ReactorSimService.cs`) evaluated every tick from the lumped plant state.
+
+DNBR（偏離核態沸騰比）是壓水堆操作員最關注的核心熱工水力安全參數：**臨界熱流**（包殼表面由高效核態沸騰轉為
+絕熱膜態沸騰時嘅熱流）與熱點**實際局部熱流**之比。DNBR = 1.0 即熱棒瀕臨沸騰危機、包殼急速過熱。本次之前模擬只在
+註解提及 DNBR，從未計算。今次新增真正可量化嘅最小 DNBR 儀表，每個時步由集總狀態計算。
+
+### Key quantitative facts · 主要量化事實
+
+- **Correlation:** the **Tong-1967 Westinghouse W-3** CHF correlation, evaluated in its native English units
+  (psia, Btu/lbm, lb/hr-ft²), valid **1000–2300 psia**. SI plant state is converted at the boundary
+  (`PrimaryPressure × 145.038 → psia`, `ΔT °C → °F` span ×1.8).
+- **Local conditions from lumped state:** local heat flux `q″ = power × Fq(2.5) × q″_avg(0.189×10⁶ Btu/hr-ft²)`;
+  hot-channel mass flux `G = flowFraction × 2.5×10⁶ lb/hr-ft²` (≈3460 kg/m²·s); local thermodynamic quality from
+  inlet subcooling + enthalpy-rise factor **F_ΔH = 1.65** integrated to the **~2/3-height DNB node** (`AxialDnbFrac = 0.70`).
+- **Saturation-enthalpy fits** (Btu/lbm, 1000–2300 psia): `hf = 397.7 + 0.1769P − 2.066×10⁻⁵P²`,
+  `hfg = 730.9 − 0.2153P + 1.66×10⁻⁵P²`.
+- **Limits / alarms:** **DnbrSafetyLimit = 1.30** (the W-3 95/95 design limit) and a **DnbrLowMargin = 1.55**
+  warning, both gated above 15 % power so the off-scale-high low-power reading never trips them.
+- **Behaviour:** off-scale-high (capped at **>10**) below 5 % power or under 2 % flow (a cold / no-flow core is
+  not DNB-limited); ~**1.7–2.5** at nominal 100 % power, full flow, 2250 psia; falls toward / below **1.30** on a
+  loss-of-flow (RCP coastdown) or overpower transient. First-order smoothed (τ = 2.5 s) for a steady gauge.
+- **Architecture:** pure **display-only** instrument — single writer, never feeds back into kinetics, thermal,
+  damage or the RPS. It *complements* (does not duplicate) the licensed anti-DNB protection, which remains the
+  variable-setpoint **OverTemp ΔT / OverPower ΔT** trips. New **Min DNBR (W-3)** gauge on the reactor panel.
+
+關聯式：Tong-1967 西屋 W-3，英制原生單位，適用 1000–2300 psia。局部熱流＝功率×Fq(2.5)×平均熱流；熱通道質量流速
+＝流量分數×2.5×10⁶ lb/hr-ft²；局部含汽率由入口過冷度加 F_ΔH=1.65 焓升積分至約 2/3 高度 DNB 節點。安全限值 1.30
+（W-3 95/95），低餘裕警告 1.55，均在 15% 功率以上方生效。低功率／停滯流時封頂為 >10；額定約 1.7–2.5，甩流量或超功率
+時趨近 1.30。純儀表，不回饋物理或保護系統，輔助已有的超溫ΔT／超功率ΔT 防 DNB 跳脫。反應堆面板新增「最小 DNBR」表頭。
+
+---
+
 ## 2026-06-25 — Steam dump / turbine bypass control: 40% condenser dump rides out a load rejection or turbine/reactor trip without an RPS trip · 蒸汽旁路（凝汽器排汽）控制：40% 排汽容量令甩負荷或汽輪機／反應堆跳機都唔使反應堆跳脫
 
 **Commit:** [`ca0de37`](https://github.com/codingmachineedge/WinForge/commit/ca0de37) on `feature/reactor-hyper`.
