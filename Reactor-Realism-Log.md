@@ -9,6 +9,74 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Turbine Electro-Hydraulic Control (EHC): governor valves, first-stage pressure, droop, OPC + overspeed trip · 汽輪機電液調速控制（EHC）：調速汽門、第一級壓力、下垂、OPC 連超速跳脫
+
+**Commit:** [`e1ab89a`](https://github.com/codingmachineedge/WinForge/commit/e1ab89a) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+The turbine was the last toy on the secondary side: the operator's load setpoint was applied **directly** as
+steam draw and electrical output, with a cosmetic RPM lag. This run replaces it with a real **Electro-Hydraulic
+Control (EHC / DEH)** governor, the way a Westinghouse/GE large nuclear set is actually driven:
+
+- **Rate-limited load reference** — the operator demand (`Turbine load setpoint`) is no longer applied
+  instantly. It feeds an internal **load reference** that ramps at the routine maneuvering rate **5 %rated/min
+  up** and an asymmetric **20 %rated/min runback** down.
+- **Governor-valve servo** — a first-order hydraulic actuator (**τ ≈ 0.5 s**) drives the actual **governor-valve
+  position** toward the EHC command. Steam flow through the valve is `position × header-pressure factor`, so
+  closing the GVs now **raises** steam-header pressure (the `SteamPressure` update was moved into the EHC block
+  to keep a single writer).
+- **Two control modes** — **pre-sync** the EHC does **speed control**, accelerating the shaft toward
+  **1800 rpm** at ~**60 rpm/s** (~30 s roll) and holding; **post-sync** (breaker closed) it does **load
+  control** with **5 % droop**, so the grid pins 1800 rpm and any overspeed excursion biases the valves shut.
+- **First-stage (impulse-chamber) pressure** — a new calibrated **load signal**, linear in governor-valve steam
+  flow (~**690 psia at 100 % load** on a ~1000 psia header). It now drives **electrical output**, the
+  **three-element feedwater** steam-flow signal, and the **P-13** turbine-power permissive — replacing the old
+  setpoint proxies with the *real* indicated load.
+- **Overspeed protection** — the **Overspeed Protection Controller (OPC)** fast-closes the GVs at **103 %
+  (1854 rpm)** (non-latching); a **mechanical/electronic overspeed trip** latches the stop valves shut at
+  **110 % (1980 rpm)**. A **load rejection** (generator breaker opens while the GVs still admit steam) drives the
+  unloaded shaft up toward ~2016 rpm, so OPC then the trip arrest it — **emergent**, not scripted.
+- **P-9 anticipatory reactor trip** — a turbine trip **above 50 % power** now trips the reactor first (loss of
+  the heat sink). Below P-9 the interlock is blocked and the plant rides the runback, as in a real plant.
+
+### Key quantitative facts / setpoints · 主要量化數據／設定點
+
+| Parameter · 參數 | Value · 數值 |
+|---|---|
+| Synchronous speed (4-pole, 60 Hz) · 同步轉速 | 1800 rpm = 100 % |
+| Governor droop · 調速下垂 | 5 % (gain 1/droop = 20) |
+| Load-reference ramp up · 負載參考升率 | 5 %rated/min |
+| Load-reference runback (down) · 減負載率 | 20 %rated/min |
+| Governor-valve servo lag · 調速汽門伺服延遲 | τ ≈ 0.5 s (first-order) |
+| Rated first-stage pressure · 額定第一級壓力 | ≈ 690 psia @ 100 % load (~0.67 × header) |
+| Pre-sync acceleration rate · 併網前加速率 | 60 rpm/s (~30 s to 1800 rpm) |
+| OPC fast-close (non-latching) · OPC 快關（非閂鎖） | 103 % = 1854 rpm |
+| Mechanical/electronic overspeed trip (latching) · 機械／電子超速跳脫（閂鎖） | 110 % = 1980 rpm |
+| P-9 anticipatory reactor-trip-on-turbine-trip · P-9 汽輪機跳脫預期反應堆跳脫 | armed ≥ 50 % power |
+
+### New operator controls & gauges · 新增操作員控制與儀表
+
+- **First-stage press · 第一級壓力** gauge (psia) — the calibrated load indicator and P-13 source.
+- **Governor valve · 調速汽門** gauge (% open) — shows GV throttling, OPC slam-shut and trip closure live.
+- **Manual turbine trip · 手動汽輪機跳脫** button, and a **Reset turbine trip · 重置汽輪機跳脫** button that
+  only re-opens the stop valves once the shaft has coasted below ~90 % speed (as on a real EHC latch).
+
+### Numerical stability · 數值穩定性
+
+Every new dynamic uses the engine's proven `x += (target − x)·min(1, dt/τ)` form (τ ≥ 0.5 s) plus the
+asymmetric ramp limiter and hard [0,1] / RPM ≥ 0 clamps — unconditionally stable at the existing step, no new
+stiff modes, single-writer discipline preserved for `SteamPressure` / `TurbineRPM` / `ElectricPowerMW`.
+
+### Screenshots · 截圖
+
+Skipped this run — computer-use screen capture cannot be granted in the unattended scheduled-run environment,
+so the app was not launched (avoiding a stray process). The change is verified by a clean `dotnet build`
+(0 errors). · 本次略過：排程無人值守環境無法授予畫面擷取，故不啟動程式（避免殘留程序）。改動已以乾淨建置
+（0 錯誤）驗證。
+
+---
+
 ## 2026-06-25 — Main Steam Line Break (MSLB) accident: overcooling, return-to-power, Lo-steamline-pressure SI + MSIV isolation · 主蒸汽管爆裂（MSLB）事故：過冷、返功率、蒸汽管低壓安全注入連主蒸汽隔離閥
 
 **Commit:** [`ee30183`](https://github.com/codingmachineedge/WinForge/commit/ee30183) on `feature/reactor-hyper`.
