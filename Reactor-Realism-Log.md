@@ -9,6 +9,93 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Main Steam Line Break (MSLB) accident: overcooling, return-to-power, Lo-steamline-pressure SI + MSIV isolation · 主蒸汽管爆裂（MSLB）事故：過冷、返功率、蒸汽管低壓安全注入連主蒸汽隔離閥
+
+**Commit:** [`ee30183`](https://github.com/codingmachineedge/WinForge/commit/ee30183) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+The MSLB is the classic Westinghouse 4-loop design-basis accident that the sim was still missing — the
+**thermodynamic inverse of the SGTR** already modelled. A rupture *downstream* of a steam generator vents
+the secondary to atmosphere, so steam pressure crashes. Because the secondary **saturation temperature**
+falls with it, the SG suddenly pulls heat from the primary far faster than the turbine ever did and the RCS
+**overcools**. With the strongly-negative end-of-cycle **moderator temperature coefficient**, that cooldown
+inserts **positive reactivity** — the design-basis **return-to-power** concern: a *tripped* core can be
+driven back toward criticality. The plant's defence, also modelled, is the **Engineered Safety Features
+Actuation System (ESFAS)**:
+
+- **Faulted-SG blowdown** — a choked-flow surrogate (mass flux ∝ √P) relaxes the faulted-SG pressure toward
+  a near-atmospheric floor with a severity-scaled time constant (~11 s at the default 0.7 severity). The
+  collapsing `SecondarySatTemp()` widens the existing SG heat-removal term, plus a small **direct
+  break-energy term** so the primary still overcools even with feedwater gone — the cooldown is **emergent**,
+  not scripted.
+- **Return-to-power is emergent** — no reactivity is hard-coded. The Tavg crash feeds the *existing*
+  moderator-feedback term (≈ +20 pcm/°C); a ~100 °C cooldown is worth roughly **+2000 pcm**, enough to
+  challenge shutdown margin on a tripped core.
+- **Low-Steamline-Pressure Safety Injection** — a new **2-of-4** RPS/ESFAS function trips at **600 psia
+  (4.14 MPa)**. It trips the reactor *and* actuates SI. It is **blocked by a P-11-style RCS-pressure
+  permissive** (armed only above ~10 MPa) so the naturally-low secondary pressure during cold shutdown /
+  heat-up cannot spuriously inject — exactly the manual low-pressure SI block operators insert for cooldown.
+- **MSIV closure + borated SI** — on the SI signal the **main steam isolation valves auto-close**,
+  terminating the blowdown (steam pressure then recovers through the existing lag and the overcooling
+  stops), and **borated safety injection** ramps RCS boron toward **~2000 ppm** so the negative boron worth
+  swamps the positive moderator reactivity. An operator **“Close MSIVs”** control lets you isolate manually,
+  and **STEAMLINE BREAK** + **SAFETY INJECTION** annunciators were added.
+
+MSLB 係模擬一直欠缺、屬經典西屋四環路設計基準事故——亦即已建模 SGTR 的**熱力學相反**。蒸發器**下游**破口令二
+次側向大氣洩壓，蒸汽壓力急跌；二次側**飽和溫度**隨之下降，蒸發器從一次側抽熱遠快於汽輪機，一次側因而**過冷**。
+配合壽期末強負**慢化劑溫度係數**，此過冷注入**正反應性**——即設計基準的**返功率**隱患：已**停堆**的爐心可被推
+回臨界。電廠的防護（亦已建模）為**工程安全設施驅動系統（ESFAS）**：受損蒸發器以阻塞流近似（質量流量 ∝ √P）按
+隨嚴重度縮放的時間常數（預設 0.7 時約 11 秒）洩向近大氣下限；`SecondarySatTemp()` 崩塌擴大原有蒸發器除熱項，
+加細小**直接破口能量項**，即使失去給水仍過冷——過冷係**自然湧現**而非腳本。返功率亦**自然湧現**，無硬編碼反應
+性：Tavg 急跌餵入**原有**慢化劑反饋（約 +20 pcm/°C），約 100 °C 過冷值約 **+2000 pcm**。新增**四取二**蒸汽管
+低壓安全注入功能於 **600 psia（4.14 MPa）**跳脫，同時跳堆並啟動 SI，並受 **P-11 式一次側壓力允許訊號**封鎖（僅
+約 10 MPa 以上解除），避免冷停機誤注入。SI 訊號令**主蒸汽隔離閥自動關閉**終止洩壓（蒸汽壓力隨延遲恢復、過冷停
+止），並**含硼安注**將一次側硼濃度升至約 **2000 ppm**，負硼價壓過正慢化劑反應性。新增操作員**「關閉 MSIV」**控制
+及 **STEAMLINE BREAK** 連 **SAFETY INJECTION** 警報。
+
+### Key quantitative facts / setpoints · 關鍵量化數據／設定點
+
+| Parameter · 參數 | Value · 數值 |
+|---|---|
+| Lo-Steamline-Pressure SI setpoint · 蒸汽管低壓安全注入設定點 | **600 psia = 4.14 MPa**, 2-of-4 |
+| SI permissive (P-11-style block) · 安注允許（P-11 式封鎖） | armed only when RCS ≥ 10 MPa |
+| Faulted-SG blowdown time constant · 受損蒸發器洩壓時常數 | τ = 8.0 / severity s (≈11 s @ 0.7) |
+| Blowdown pressure floor · 洩壓下限 | ~0.2 MPa (≈29 psia) |
+| Break flow surrogate · 破口流量近似 | mass flux ∝ √P (choked) |
+| Default break severity · 預設破口嚴重度 | 0.7 (0.3 small … 1.0 double-ended) |
+| Moderator return-to-power worth · 慢化劑返功率價值 | ≈ +20 pcm/°C → ~+2000 pcm per 100 °C |
+| Borated-SI boron target · 含硼安注硼濃度目標 | ~2000 ppm (ramps at 4 ppm/s) |
+| Direct break-energy removal gain · 直接破口除熱增益 | 0.6 · W_break · max(0, Tavg − T_sat) |
+
+### Emergent vs explicitly added · 自然湧現 vs 明確加入
+
+- **Emergent** (no scripted physics): primary overcooling, the Tavg/Tcold crash, return-to-power via the
+  existing moderator feedback, faulted-SG dryout, and the reactor scram itself. · **自然湧現**（無腳本物理）：
+  一次側過冷、Tavg／Tcold 急跌、經原有慢化劑反饋的返功率、受損蒸發器枯乾、以及跳堆本身。
+- **Explicitly added** (boundary conditions / actuation only): the break-severity latch and blowdown, the
+  small direct break-energy term, the Lo-Steamline-Pressure SI function, MSIV-isolate latch, and the SI
+  boron target. · **明確加入**（僅邊界條件／驅動）：破口嚴重度鎖存與洩壓、細小直接破口能量項、蒸汽管低壓安注
+  功能、MSIV 隔離鎖存、安注硼濃度目標。
+
+### New operator controls · 新增操作員控制
+
+- **Scenario → “MSLB — main steam line break” · 情景 → 主蒸汽管爆裂**.
+- **“Close MSIVs (isolate break)” · 「關閉主蒸汽隔離閥（隔離破口）」** toggle — manually isolate the break;
+  SI also closes the MSIVs automatically.
+
+### Screenshots · 截圖
+
+Skipped this run. The freshly-built `feature/reactor-hyper` binary **does** launch (verified — a process
+started and held a window), but the reactor panel could not be captured: this was an unattended scheduled
+run, so the computer-use approval dialog could not be answered, and the dev-built `WinForge.exe` is not a
+Start-menu-registered application the screenshot grant can resolve. The change is verified by a clean
+`dotnet build` (0 errors) and the commit above. · 本次略過。新建 `feature/reactor-hyper` 程式**可**啟動（已
+驗證——進程已啟動並持有視窗），但無法截取反應堆面板：本次為無人值守排程運行，電腦操作授權對話框無法回應，而
+開發建置的 `WinForge.exe` 並非開始選單註冊的應用程式，截圖授權無法解析。改動已以乾淨建置（0 錯誤）及上述提交驗證。
+
+---
+
 ## 2026-06-25 — Asymmetric Westinghouse f₁(ΔI) OTΔT penalty + CAOC out-of-band alarm · 非對稱西屋 f₁(ΔI) 超溫ΔT懲罰連 CAOC 超限警報
 
 **Commit:** [`a4849aa`](https://github.com/codingmachineedge/WinForge/commit/a4849aa) on `feature/reactor-hyper` — refines the axial-flux work in [`bcac7a9`](https://github.com/codingmachineedge/WinForge/commit/bcac7a9) below.
