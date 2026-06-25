@@ -9,6 +9,89 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Control-board annunciator sequence (ISA-18.1 "R-F"): first-out latch + ringback + acknowledge/silence/reset · 控制盤警報序列（ISA-18.1「R-F」）：首發鎖存連回響同確認／靜音／重置
+
+**Commit:** [`d4a23a5`](https://github.com/codingmachineedge/WinForge/commit/d4a23a5) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+The reactor's ~90 alarms were previously plain on/off lamps. A real main-control-board annunciator
+window does **not** behave like a boolean — it follows an **ISA-18.1-1979 (R2004)** *sequence*. This run
+replaces the boolean tiles with a deterministic **sequence "R-F" (Ringback + First-out)** state machine
+layered directly over the existing alarm flags. It is a pure HMI / state-machine layer: it touches **no
+physics, no reactivity, no energy balance**, and the meltdown / real-shutdown ARM path is untouched.
+
+Each window now lives in one of four logic states (plus a first-out variant):
+
+- **New alarm** → window **FAST-FLASHES at 120 fpm (2 Hz)** and the **horn** sounds.
+- **ACKNOWLEDGE** → flash converts to **STEADY ON** and the horn is silenced (the window stays lit while
+  the condition persists). The first-out latch is *held* through acknowledge.
+- **Process clears (before RESET)** → the window does **not** go dark; it enters **RINGBACK — SLOW-FLASH
+  at 60 fpm (1 Hz)** with a soft, tonally-distinct **988 Hz chime** until the operator presses **RESET**.
+- **RESET** → ringback windows extinguish; a still-live alarm **cannot** be reset away (it demotes to
+  steady acknowledged), so an operator can never clear a real condition.
+- **First-out**: the **first** window to come in after a quiescent panel latches as a distinct **magenta
+  fast-flash** marker, so on a reactor-trip cascade (dozens of windows light within ~1–2 s) the **trip
+  initiator** stays identifiable — exactly what a Westinghouse first-out panel is for.
+- **SILENCE** kills the horn **without** acknowledging (lamps keep fast-flashing); **LAMP TEST** asserts
+  every tile for ~700 ms without mutating any latched state. SILENCE auto-cancels on the next new alarm
+  (reflash), so a fresh excursion always re-sounds the horn.
+
+控制盤上嘅警報視窗唔係單純開／關，而係跟從 **ISA-18.1-1979（R2004）** 嘅序列。今次將約 90 個布林警報磚換成
+確定性嘅 **「R-F」（回響＋首發）** 狀態機，直接疊喺現有警報旗標之上：純人機界面層，**唔掂任何物理、反應性或
+能量平衡**，熔毀／真實停堆武裝路徑不受影響。新警報以 **120 fpm（2 Hz）快閃**並響喇叭；按**確認**轉為**長亮**並靜
+喇叭（首發鎖存保留）；工況回復正常但未重置時，視窗唔會熄，而係進入 **回響——60 fpm（1 Hz）慢閃**並響柔和、音色
+有別嘅 **988 Hz 鐘聲**，直至按**重置**；仍然有效嘅警報唔可以被重置清除（會降為長亮已確認）。**首發**：警報盤靜止
+後首個入嘅警報鎖存為**洋紅快閃**標記，喺停堆連鎖警報（1–2 秒內幾十個視窗同時亮）中辨識**觸發源**。**靜音**只熄
+喇叭而唔確認；**燈測**點亮全部磚而唔改狀態；靜音會喺下一個新警報自動取消（重閃）。
+
+### Key quantitative facts / setpoints · 關鍵量化數據／設定點
+
+| Parameter · 參數 | Value · 數值 |
+|---|---|
+| Standard · 標準 | **ISA-18.1-1979 (R2004)** "Annunciator Sequences and Specifications", sequence **R-F** |
+| Successor · 後繼標準 | ANSI/ISA-18.2 (2009/2016) — defines alarm *states/lifecycle* rather than flash rates |
+| Fast (new-alarm) flash · 新警報快閃 | **120 fpm = 2.0 Hz** (period 0.5 s, 50 % duty); typical range 60–150 fpm |
+| Slow (ringback) flash · 回響慢閃 | **60 fpm = 1.0 Hz** (period 1.0 s, 50 % duty); typical range 30–60 fpm |
+| Spec relationship · 規範關係 | slow ≈ ½ fast (the *distinction* is mandated; absolute fpm is vendor/plant-specific) |
+| Logic states · 邏輯狀態 | Normal / FastFlash / FastFlash-FirstOut / Acked / Ringback |
+| First-out per burst · 每次爆發首發數 | exactly **1** (later string members inhibited; latch held through ACK, cleared on RESET or quiescent) |
+| Alarm horn · 警報喇叭 | 660 Hz square (existing buzzer voice) |
+| Ringback chime · 回響鐘聲 | **988 Hz** two-tone bell, ~0.45 s pulse per 1 s gate, softer than the horn |
+| Shared flash phase · 共用閃爍相位 | one `dt`-accumulated accumulator, LCM period 1.0 s — identical at 30/60/144 fps, zero per-frame alloc |
+
+### New operator-visible elements · 新增可見元素
+
+- **Four ACK / SILENCE / RESET / LAMP-TEST pushbuttons** are now wired to true ISA-18.1 semantics (they
+  were previously crude global booleans).
+- **Magenta first-out tile** with a thick white border identifies the trip initiator in a cascade.
+- **Teal slow-flashing ringback tiles** mark cleared-but-not-reset windows awaiting RESET.
+- **Bilingual panel legend** above the annunciator grid explaining the flash/colour code.
+- A new **`Ringback()` synthesized voice** in `ReactorAudioEngine` (no bundled audio assets).
+
+### How to see it · 點睇
+
+Open the **Reactor** module → trip the plant (or drive any parameter past a setpoint). Watch the windows
+fast-flash with the horn; the first one in turns magenta (first-out). Press **ACK** → they go steady and
+the horn stops. Let the condition clear → the window slow-flashes teal with the ringback chime. Press
+**RESET** → it clears. **SILENCE** quiets the horn while leaving the lamps flashing; **LAMP TEST** lights
+every tile.
+
+### Research · 研究
+
+ultracode multi-agent pass: three parallel research agents (ISA-18.1/18.2 standards & flash rates; NPP
+control-room first-out/ringback practice; a deterministic managed-C# state-machine design) → one
+synthesis producing the implementation-ready spec (state enum, transition table, 120/60 fpm rates,
+first-out latch rules, audio derivation).
+
+### Screenshots · 截圖
+
+_Skipped this run._ Capturing the sequence requires interactively navigating to the reactor module and
+driving an alarm cascade, which needs control-grants unavailable in the unattended scheduled environment;
+a blind capture would show only the dashboard. To be added on an interactive run.
+
+---
+
 ## 2026-06-25 — Fuel pellet radial conduction + pellet-clad gap conductance: centerline/surface temps, burnup & FGR-dependent h_gap, kW/ft and fuel-centerline-melt margin · 燃料芯塊徑向導熱連芯塊–包殼間隙熱導：中心／表面溫度、隨燃耗及裂變氣體釋放變化嘅 h_gap、線功率密度同中心熔化裕度
 
 **Commit:** [`11cab45`](https://github.com/codingmachineedge/WinForge/commit/11cab45) on `feature/reactor-hyper`.
