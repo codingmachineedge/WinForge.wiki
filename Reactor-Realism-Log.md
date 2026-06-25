@@ -9,6 +9,97 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Class 1E electrical: offsite/EDG/sequencer + 125 VDC SBO battery + TDAFW · 1E 級廠用電：廠外電源／應急柴油機／負載排序＋125 VDC 斷電撐持電池＋汽動輔助給水
+
+**Commit:** [`903220e`](https://github.com/codingmachineedge/WinForge/commit/903220e) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+The **Station Blackout (SBO)** scenario used to be a one-liner: it just zeroed the pumps, feedwater and ECCS.
+There was **no electrical plant at all** — no offsite power, no emergency diesels, no station battery — so an
+SBO was instantly unsurvivable and none of the real coping equipment existed. This run adds a deterministic,
+pure-managed-C# **Class 1E AC/DC distribution model** (`Services/ReactorElectrical.cs`) and wires the rest of
+the plant to it.
+
+- **Offsite (preferred) power + two 4.16 kV safety trains (A/B).** Normally both buses ride on the grid. A
+  **Loss of Offsite Power (LOOP)** strips both buses dead.
+- **Two Emergency Diesel Generators (the "10-second diesel").** On a LOOP (or a Safety Injection signal) each
+  EDG auto-starts and reaches rated voltage/frequency in **10 s**, then its breaker closes onto the dead bus.
+- **Load sequencer.** Safeguards loads are re-applied in **5-second blocks** (HHSI → RHR/LPSI → CCW → SW →
+  containment fan coolers/spray) so each motor-start inrush decays before the next block — the reason real
+  plants sequence rather than energize everything at once.
+- **125 VDC vital station battery.** State-of-charge depletes **only while no AC source is available**, over a
+  **4-hour coping time** (10 CFR 50.63). The charger recovers it the instant offsite or an EDG returns. A
+  **DC load-shed** control multiplies coping by ~1.67×. Below SOC 0 the vital DC bus dies (instruments, RPS,
+  TDAFW control).
+- **SBO = LOOP + both EDGs failed.** The scenario now injects both faults, so the buses stay dead and the
+  battery is the only thing keeping the plant instrumented.
+- **The buses gate real equipment.** RCPs are large **non-1E** motors — they drop on a LOOP and cannot restart
+  on diesel power (they coast down on their flywheels). Motor-driven **ECCS/SI** needs a live AC bus. **AFW**
+  now splits into **motor-driven** (needs AC) versus the **turbine-driven AFW pump (TDAFW)** — steam-driven,
+  needing only 125 VDC for its governor — which becomes the **sole decay-heat-removal path in a blackout**
+  until the battery dies or steam pressure falls below the turbine's ~100 psig motive-steam band.
+
+舊有的「全廠斷電」情景只是一行程式：把泵、給水同應急堆芯冷卻清零，**根本沒有電力系統**——無廠外電源、無應急
+柴油機、無蓄電池，斷電即時無法挽救。本次新增確定性、純託管 C# 的 **1E 級交流／直流配電模型**
+（`Services/ReactorElectrical.cs`），並把全廠接上去：廠外電源加兩列 4.16 kV 安全母線；兩部**「10 秒柴油機」**
+（喪失廠外電源或安注訊號時 10 秒達額定電壓／頻率，斷路器合至失電母線）；**5 秒一組的負載排序**（高壓安注→
+餘熱排出→設備冷卻水→廠用水→安全殼風冷／噴淋）；**125 VDC 蓄電池**，僅於喪失全部交流電時按 **4 小時撐持時間**
+放電（10 CFR 50.63），任何交流電恢復即由充電器回充，**卸除直流負載**可延長約 1.67 倍。**全廠斷電＝喪失廠外
+電源＋兩部柴油機皆失效**。母線閘控設備：主泵屬**非 1E**，喪失廠外電源即跳脫且無法以柴油電重啟；電動式
+**應急堆芯冷卻／安注**需帶電交流母線；**輔助給水**分為**電動式**（需交流）與**汽動式（TDAFW）**——蒸汽驅動、
+僅需 125 VDC 調速——後者於斷電時成為**唯一衰變熱排出途徑**，直至電池耗盡或蒸汽壓低於汽輪機約 100 psig 的
+動力蒸汽下限。
+
+### Key quantitative facts / setpoints · 關鍵量化數據／設定點
+
+| Parameter · 參數 | Value · 數值 |
+|---|---|
+| Class 1E bus voltage · 1E 級母線電壓 | 4.16 kV (4160 V, 3-phase) |
+| EDG start time (design basis) · 柴油機起動時間（設計基準） | ≤ 10 s to rated V/f |
+| Load-sequencer block interval · 負載排序組距 | ~5 s per block (5 blocks) |
+| Sequence order · 排序次序 | HHSI → RHR/LPSI → CCW → SW → Ctmt fan coolers/spray |
+| Vital DC bus · 直流匯流排 | 125 VDC nominal (60-cell lead-acid) |
+| Battery float / end-of-discharge · 浮充／放電終止 | ~132 V (SOC 1) / 105 V (1.75 V/cell) |
+| SBO coping time · 斷電撐持時間 | 4 h (10 CFR 50.63 category; real-time) |
+| DC load-shed factor · 卸載係數 | ×0.6 discharge (≈ ×1.67 coping) |
+| TDAFW motive-steam floor · 汽動輔助給水動力蒸汽下限 | ~100 psig (design band 80–150) |
+| LOV / degraded-voltage relays · 喪壓／降壓繼電器 | ~70 % / ~90 % nominal (modelled via LOOP strip) |
+
+### Availability logic · 供電可用邏輯
+
+| Equipment · 設備 | Available iff · 可用條件 |
+|---|---|
+| RCPs (non-1E) · 主泵（非 1E） | Offsite power present (lost on LOOP) |
+| Motor-driven ECCS/SI · 電動應急堆芯冷卻／安注 | Any AC bus energized |
+| Motor-driven AFW · 電動輔助給水 | AC bus + DC present |
+| **TDAFW** · **汽動輔助給水** | **DC present AND SG steam > 100 psig** |
+
+*The 10 s diesel start, 5 s sequencer blocks and 4 h coping are representative Westinghouse/NRC design-basis
+figures; exact relay setpoints, block kW and battery Ah are plant-licensed. SBO coping here is modelled in
+**real time** — the battery barely moves over a screenshot, exactly as a real 4-hour battery would.*
+
+### New operator controls / indications · 新增操作員控制／指示
+
+- **Vital DC battery** gauge — SOC % and terminal voltage, with a danger band below the 20 % end-of-discharge floor.
+- **Shed non-vital DC loads** toggle — stretches the SBO coping time.
+- Five new annunciators: **LOSS OF OFFSITE PWR · STATION BLACKOUT · EDG ON BUS · TURBINE-DRIVEN AFW · DC BUS DEPLETED**.
+
+### Files · 檔案
+
+`Services/ReactorElectrical.cs` (new model), `Services/ReactorSimService.cs` (`UpdateElectrical`, RCP/ECCS/AFW
+gates, alarms), `Services/ReactorScenarios.cs` (`"battery"` gauge spec), `Pages/ReactorModule.xaml.cs`
+(battery gauge, alarm tiles, DC load-shed control).
+
+### Screenshots · 截圖
+
+Skipped this run — the worktree builds to `net11.0-windows10.0.26100.0` and the scheduled-run environment
+cannot grant the computer-use screenshot permission needed to capture the WinUI panel. The change is verified
+by a clean `dotnet build` (0 errors). · 本次略過：建置目標為 `net11.0-windows10.0.26100.0`，排程環境無法授予
+擷取 WinUI 面板所需的電腦操作截圖權限。改動已以乾淨建置（0 錯誤）驗證。
+
+---
+
 ## 2026-06-25 — Containment pressure response + Hi-1/Hi-2/Hi-3 ESFAS · 安全殼壓力響應＋Hi-1／Hi-2／Hi-3 工程安全設施驅動
 
 **Commit:** [`c03c20e`](https://github.com/codingmachineedge/WinForge/commit/c03c20e) on `feature/reactor-hyper`.

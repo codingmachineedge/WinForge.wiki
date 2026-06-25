@@ -182,8 +182,11 @@ shrink/swell, a staged pressurizer overpressure ladder (spray → PORV → three
 valves), a turbine Electro-Hydraulic Control (EHC) governor (load-rate limiting, first-stage pressure,
 5 % droop, OPC + overspeed trip, P-9 anticipatory reactor trip), per-loop RCP flow with hyperbolic flywheel
 coastdown and a cube-root (W ∝ Q^⅓) buoyancy natural-circulation floor, a lumped containment-pressure model
-with Hi-1/Hi-2/Hi-3 ESFAS (SI + isolation, main-steam isolation, containment spray), and design-basis
-accident scenarios (LOCA, SBO, LOFW, ATWS, xenon restart, SGTR, MSLB). See the [[Reactor-Realism-Log]] for the per-run changelog.
+with Hi-1/Hi-2/Hi-3 ESFAS (SI + isolation, main-steam isolation, containment spray), a Class 1E electrical
+distribution model (offsite power, two emergency diesel generators with the 10-second start + load sequencer,
+a 125 VDC station battery with 10 CFR 50.63 SBO coping time, and the turbine-driven AFW pump as the blackout
+heat-removal path), and design-basis accident scenarios (LOCA, SBO, LOFW, ATWS, xenon restart, SGTR, MSLB).
+See the [[Reactor-Realism-Log]] for the per-run changelog.
 
 在 `feature/reactor-hyper` 分支，WinForge 內含逐步建構、貼近物理的**西屋四迴路壓水式反應堆**模擬。逐次改進
 記錄見 [[Reactor-Realism-Log]]。
