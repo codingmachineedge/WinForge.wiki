@@ -9,6 +9,62 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Main condenser vacuum / backpressure model · 主凝汽器真空／背壓模型
+
+**Commit:** [`b93248a`](https://github.com/codingmachineedge/WinForge/commit/b93248a) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+The **main condenser** is the cold end of the Rankine cycle — the heat sink the turbine exhausts into. Its
+absolute pressure (the **backpressure** / **vacuum**) sets how much enthalpy the LP turbine can extract: a
+deeper vacuum means more output, a degrading vacuum costs output and, if it collapses, trips the turbine.
+Until this run the sim treated electrical output as a fixed `min(power×0.33, first-stage)×1150 MWe` map and
+modelled the condenser only as an infinite steam-dump sink. This run adds a lumped condenser heat-sink
+(`UpdateCondenser`, `Services/ReactorSimService.cs`) whose backpressure emerges from the circulating-water
+inlet temperature, the turbine load, and the air-removal system — and feeds back into output, alarms, the
+steam-dump interlock and the turbine trip.
+
+主凝汽器係朗肯循環嘅冷端——汽輪機排汽嘅熱阱。其絕對壓力（**背壓**／**真空**）決定低壓缸可抽取幾多焓：真空越
+深，出力越多；真空惡化會損失出力，若真空崩潰更會令汽輪機跳脫。本次之前模擬將電功率當作固定映射，凝汽器只當
+作無限蒸汽旁路熱阱。今次新增集總式凝汽器熱阱，背壓由循環水入口溫度、汽輪機負荷同抽氣系統決定，並回饋到出力、
+警報、蒸汽旁路閉鎖同汽輪機跳脫。
+
+### Key quantitative facts · 主要量化事實
+
+- **Condensing temperature:** `Tcond = CW_inlet + CW_rise·loadFrac + TTD·loadFrac`, with full-load CW rise
+  **10 °C**, terminal ΔT **4 °C**, first-order lagged **τ = 20 s**. Design point: 25 °C inlet → **39 °C** condensing.
+- **Backpressure:** Magnus/Arden-Buck water saturation `Psat = 0.6112·exp(17.62T/(243.12+T))` kPa **+** a
+  non-condensable **air partial pressure** (Dalton). Full load @ 25 °C CW inlet → **~6.77 kPa = 2.0 inHgA**, the
+  design point where the output correction is exactly **1.000** (present 1150 MWe unchanged).
+- **Output correction:** exhaust-pressure curve `factor = 1 − 0.0045·(P_kPa − 6.77)` (≈ **−1.5 %/inHg**), clamped
+  to **0.80–1.04**, with a **1.0 inHgA (3.39 kPa) LP last-stage choking floor** below which deeper vacuum gives no
+  further gain. Validation: 1.5 inHgA → ×1.008; 3.0 inHgA → ×0.985; 5.0 inHgA → ×0.954.
+- **Setpoint band (ordered):** **CONDENSER VACUUM LOW** annunciator @ **5.0 inHgA** (clears 4.5, hysteresis);
+  **condenser-available steam-dump interlock** drops out @ **7.0 inHgA** (re-arms 6.0) so the 40 % dump is blocked
+  and relief shifts to the MSSV path; **low-vacuum turbine trip** @ **8.0 inHgA** latches `TurbineTripped`, which the
+  existing **P-9** interlock cascades into a reactor trip above 50 % power (rides the runback below it).
+- **Air-removal dynamics:** baseline in-leakage **0.02 kPa/s** balanced by an ejector removal authority of
+  **0.10 kPa/s** (settles ~0.2 kPa, recovery τ ≈ 10 s). `AirEjectorLost` lets it rise unbounded over minutes;
+  `CircWaterLost` adds **0.08 kPa/s** for a faster ~1–3 min path to the trip.
+- **Inputs / display:** settable **`CirculatingWaterInletC`** boundary input (clamped 1–40 °C) plus `AirEjectorLost`
+  / `CircWaterLost` event toggles; a new **Condenser vacuum** gauge shows inHgA / kPa / the output factor.
+- **Architecture:** single-writer, runs after the secondary and before the steam dump. It only **scales an output
+  term** (already `min`-capped) and **blocks a cooling bypass** — it never adds heat to the primary, so the
+  meltdown-arm cooling-only safety path is unaffected. All integrators use `Min(1, dt/τ)` and clamp, stable at the
+  50 ms substep.
+
+單一寫入者，於二次側之後、蒸汽旁路之前運行。只**縮放輸出項**（已受 `min` 上限約束）同**閉鎖一條冷卻旁路**，從不向
+一回路加熱，故熔毀解除（只冷卻）安全路徑不受影響。所有積分器用 `Min(1, dt/τ)` 並設限，50 毫秒子步穩定。
+
+### Research · 研究
+
+Researched via an ultracode multi-agent pass: three parallel agents (condenser thermodynamics; backpressure-vs-output
+turbine performance; low-vacuum protection / interlocks) synthesised into one quantitative implementation spec.
+
+經 ultracode 多代理研究：三個並行代理（凝汽器熱力學、背壓對出力嘅汽輪機性能、真空低保護／閉鎖）綜合為一份量化實作規格。
+
+---
+
 ## 2026-06-25 — Real-time minimum DNBR via the Westinghouse W-3 critical-heat-flux correlation · 以西屋 W-3 臨界熱流關聯式即時計算最小偏離核態沸騰比 DNBR
 
 **Commit:** [`bdaf023`](https://github.com/codingmachineedge/WinForge/commit/bdaf023) on `feature/reactor-hyper`.
