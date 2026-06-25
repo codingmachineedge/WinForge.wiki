@@ -9,6 +9,66 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — RCP seal LOCA (loss of all seal cooling, WOG-2000) · 主泵軸封失水（喪失全部軸封冷卻，WOG-2000）
+
+**Commit:** [`cd6aa24`](https://github.com/codingmachineedge/WinForge/commit/cd6aa24) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+Each of the four reactor-coolant-pump shafts rides on a **3-stage film-riding face-seal package**. Normally
+the No. 1 seal takes the full ~2235 psia drop with a small **controlled bleed-off (~3 gpm/pump)** that the
+charging system makes up. The seal is kept cool two ways: **CCW** to the thermal-barrier heat exchanger, and
+high-head **charging seal-injection** down the shaft. Lose **both** — which is exactly the station-blackout
+condition (no AC bus to run a CCW pump or a charging pump) — and the stagnant seal water heats toward the
+hot-leg, the elastomer O-rings degrade, and per-pump leakoff escalates through the canonical **WOG-2000 bins**.
+At the gross-failure bin a 4-loop plant sheds **~1920 gpm — a ~2-inch small-break LOCA**. This makes the
+existing **SBO** consequential: a seal LOCA now develops *emergently* once the buses die, the classic SBO
+core-damage path. A dedicated **RCP seal LOCA** scenario injects loss-of-all-seal-cooling with AC still up.
+
+四部主泵軸轴各有**三級貼膜端面軸封組**。正常時 1 號軸封承受約 2235 psia 全壓降，伴隨小量**受控洩流（每泵約
+3 加侖/分）**由上充系統補回。軸封以兩條路徑冷卻：**CCW** 至熱障熱交換器，及高壓**上充軸封注入**。兩者同時喪
+失（即全廠斷電 SBO——無交流匯流排開動 CCW 泵或上充泵），滯留嘅軸封水即向熱腿升溫，彈性體 O 形圈劣化，每泵
+洩漏沿 **WOG-2000 檔位**遞升。全失效檔時四迴路電廠洩漏**約 1920 加侖/分——即約 2 吋小破口失水**。此舉令既有
+**SBO** 具實質後果：匯流排死亡後軸封失水**自然演變**而成，正是 SBO 典型堆芯損壞路徑。另設專用 **主泵軸封失水**
+情景，於交流電仍在時注入「喪失全部軸封冷卻」。
+
+### Key quantitative facts · 主要量化事實
+
+- **Seal package:** 3 film-riding face seals lumped to one cavity per pump; normal controlled bleed-off **3 gpm/pump**.
+- **WOG-2000 degraded leakoff bins (per pump):** **21 / 76 / 182 / 480 gpm** — i.e. 4-loop totals **84 / 304 / 728 / 1920 gpm**.
+  21 = intact-but-hot floor, 182 = NRC-assumed popped O-ring, **480 = gross failure (≈2-inch SBLOCA, bounding)**.
+- **Cavity-temperature bin breakpoints:** **93 °C (200 °F)** → 21 gpm; **200 °C (392 °F)** → 76 gpm; **260 °C (500 °F)** → 182 gpm; **320 °C (≈hot-leg)** → 480 gpm.
+- **Heat-up:** first-order toward `Thot`, **τ = 900 s**; from the 50 °C cooled datum the cavity crosses the
+  76 gpm bin at ≈ **13 min** — the canonical **WOG-2000 time-to-onset** of seal failure on loss of all cooling.
+- **Latched degradation:** seal integrity only ever decreases — an extruded O-ring does **not** reseat when
+  cooling returns, so restoring cooling **before** a higher bin is reached is the only thing that arrests the climb.
+- **Cooling gating:** `SealCoolingAvailable = MotorEccsSiAvailable (charging seal-injection) OR AnyAcBusEnergized
+  (CCW thermal barrier)`. Both lost ⇒ heat-up ⇒ exactly the no-AC-bus SBO condition.
+- **Inventory coupling:** net leak = `total · √(P/P_program) − one charging pump (132 gpm) while an AC bus lives`,
+  folded into the shared `PrimaryDeficitPct` accumulator at **0.0004 %/s per gpm** (calibrated so 1920 gpm ≈ a
+  0.6-area SBLOCA, while the 12 gpm normal bleed-off is fully made up → no deficit in normal operation). The
+  `√(P/Pnom)` factor self-limits the leak as the RCS depressurizes (like the SGTR dP term).
+
+### How it surfaces · 介面呈現
+
+- New **RCP seal leakoff** gauge (0–1920 gpm) showing total leak + hottest cavity temp + a `NO COOL` flag, with
+  WOG-2000 setpoint ticks at the 84 / 728 / 1920 gpm bin totals.
+- New **RCP SEAL LOCA · 主泵軸封失水** annunciator (lit when cooling is lost and the cavity has heated into a degraded bin).
+- New **RCP seal LOCA — loss of seal cooling · 主泵軸封失水 — 喪失軸封冷卻** entry in the scenario selector.
+
+### Files · 檔案
+
+`Services/ReactorSimService.cs` (seal fields/constants, `StepSeals`, `UpdateScenarios` deficit/pressure coupling,
+alarm, resets, scenario case), `Services/ReactorScenarios.cs` (`RcpSealLoca` enum + `sealLeak` gauge spec),
+`Pages/ReactorModule.xaml.cs` (scenario combo + switch, alarm label, gauge).
+
+### Sources · 來源
+
+WCAP-15603 Rev.1-A (Westinghouse RCP seal performance under SBO / WOG 2000 seal-leakage model);
+NUREG/CR-4550 & NUREG-1150 (Surry/Sequoyah SBO sequences); NUREG/CR-6890 (Reevaluation of Station Blackout Risk).
+
+---
+
 ## 2026-06-25 — Main condenser vacuum / backpressure model · 主凝汽器真空／背壓模型
 
 **Commit:** [`b93248a`](https://github.com/codingmachineedge/WinForge/commit/b93248a) on `feature/reactor-hyper`.

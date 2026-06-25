@@ -198,7 +198,7 @@ safety limits), a main-condenser vacuum / backpressure model (circulating-water-
 gross MWe via an exhaust-pressure curve, with a degrading-vacuum alarm @ 5 inHgA, a condenser-available
 steam-dump interlock @ 7 inHgA, and a low-vacuum turbine trip @ 8 inHgA → P-9 reactor trip), and
 design-basis accident scenarios (LOCA, SBO, LOFW, ATWS, xenon
-restart, SGTR, MSLB). See the [[Reactor-Realism-Log]] for the per-run changelog.
+restart, SGTR, MSLB, RCP seal LOCA). See the [[Reactor-Realism-Log]] for the per-run changelog.
 
 在 `feature/reactor-hyper` 分支，WinForge 內含逐步建構、貼近物理的**西屋四迴路壓水式反應堆**模擬。逐次改進
 記錄見 [[Reactor-Realism-Log]]。
