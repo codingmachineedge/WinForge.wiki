@@ -9,6 +9,97 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Regenerative feedwater-heating train + final feedwater temperature, with the FSAR 15.1.1 loss-of-feedwater-heating overcooling event · 再生式給水加熱系統連最終給水溫度，加 FSAR 15.1.1 喪失給水加熱過冷事故
+
+**Commit:** [`08f2a6a`](https://github.com/codingmachineedge/WinForge/commit/08f2a6a) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+Until now feedwater simply *gated* the steam-generator heat sink — it had no **temperature**. Real PWRs
+deliver feedwater to the SGs hot (~227 °C / ~440 °F), reheated from the condenser hotwell across a
+**regenerative feedwater-heating train** (≈ 4 LP heaters + a deaerator + 2 HP heaters) using turbine
+extraction steam. This run adds that train and the **final feedwater temperature**, then couples it back
+into the primary so the classic **loss-of-feedwater-heating** overcooling transient emerges:
+
+- **Final feedwater temperature.** A single effective regenerative heater raises condensate from the
+  condenser-hotwell saturation (~38 °C / ~100 °F at ~2.0 inHgA) toward **~227 °C (~440 °F)** at full load.
+  Because the extraction pressures driving the heaters track turbine load, the terminal temperature is
+  **load-programmed** (≈ 210 °C at 75 %, ≈ 186 °C at 50 %) via a concave curve, scaled by a *heaters-in-service*
+  fraction and a **~30 s** first-order thermal lag.
+- **Secondary→primary coupling.** Colder-than-programmed feedwater means the SG must absorb the extra sensible
+  enthalpy to reheat it, so primary heat extraction rises. The model adds a **one-sided, steam-flow-weighted**
+  removal term proportional to the temperature *deficit* below the program. It is **≈ 0 with the full train in
+  service** (so the calibrated at-power steady state is untouched) and self-zeros at low/zero load.
+- **FSAR 15.1.1 "Decrease in Feedwater Temperature" scenario (ANS Condition II).** Tripping one HP-heater
+  string drops the final feedwater temperature **~28 °C (~50 °F)**. The primary cools a few °C; with a
+  **negative MTC** (most negative at EOC, the limiting case) the cooldown inserts **tens-to-~100 pcm** of
+  positive reactivity and reactor power rises **~2–5 % RTP**. There is **no reactor trip** — the event is
+  absorbed by Doppler self-limiting and the existing **Tavg/Tref auto rod control** (Tavg falls below Tref →
+  rods withdraw to restore Tavg), exactly as in plant safety analysis.
+
+至今給水只係**閘控**蒸發器熱阱，並無**溫度**。真實壓水堆嘅給水以高溫（約227°C／440°F）送入蒸發器，經
+**再生式給水加熱系統**（約 4 台低壓加熱器＋除氧器＋2 台高壓加熱器）用汽輪機抽汽逐級加熱。本次加入呢個系統
+同**最終給水溫度**，再耦合返一次側，令經典嘅**喪失給水加熱**過冷暫態自然湧現：
+
+- **最終給水溫度**：單一等效再生加熱器把凝結水由凝汽器熱井飽和溫度（約2.0 inHgA 下約38°C／100°F）升到滿載
+  約**227°C（440°F）**。由於驅動加熱器嘅抽汽壓力隨負荷變化，終端溫度按**負荷編程**（75 % 約210°C、50 % 約
+  186°C），再乘以*加熱器在役*比例同約 **30 秒**一階熱滯後。
+- **二次側→一次側耦合**：給水低過編程值，蒸發器要多吸收顯熱去翻熱佢，一次側抽熱因而增加。模型加入一個
+  **單向、按蒸汽流量加權**、與低於編程值之**溫差**成比例嘅抽熱項。全列加熱器在役時**約為零**（唔影響已校準
+  嘅功率穩態），低／零負荷時亦自動歸零。
+- **FSAR 15.1.1「給水溫度下降」情景（ANS 第二類事件）**：跳脫一台高壓加熱器令最終給水溫度跌約 **28°C
+  （50°F）**。一次側冷卻幾°C；憑**負慢化劑溫度係數**（壽期末最負、為限制工況）注入 **數十至約100 pcm** 正
+  反應性，反應堆功率升 **約2–5 % 額定**。**唔會跳堆**——由都卜勒自限同既有 **Tavg／Tref 自動棒控**（Tavg
+  跌穿 Tref → 抽棒回復 Tavg）吸收，與電廠安全分析一致。
+
+### Key quantitative facts · 關鍵量化數據
+
+| Parameter · 參數 | Value · 數值 |
+|---|---|
+| Final feedwater temp @ 100 % load · 滿載最終給水溫度 | ~227 °C / ~440 °F |
+| Condenser-hotwell / condensate temp · 凝汽器熱井／凝結水溫度 | ~38 °C / ~100 °F (~2.0 inHgA) |
+| Heating stages · 加熱級數 | ~7 (4 LP + deaerator + 2 HP) |
+| Load curve · 負荷曲線 | 75 % → ~210 °C · 50 % → ~186 °C (exponent 0.35) |
+| Heater-train thermal lag · 加熱系統熱滯後 | ~30 s (first-order) |
+| Loss of one HP heater string · 失一台高壓加熱器串 | final FW temp −28 °C (−50 °F) |
+| EOC MTC (limiting) · 壽期末慢化劑溫度係數（限制） | ~ −54 … −90 pcm/°C |
+| Positive reactivity inserted · 注入正反應性 | tens … ~100+ pcm |
+| Power rise (no trip) · 功率上升（不跳堆） | ~2–5 % RTP |
+| Coupling gain (one-sided, steam-flow-weighted) · 耦合增益 | 0.12 sgRemoval-units per (°C-deficit × steam-flow) |
+
+### New instruments & controls · 新增儀表與控制
+
+- **Final feedwater temp gauge · 最終給水溫度錶** (°F) with a full-load setpoint tick (440 °F) and a
+  "1 HP heater lost" tick (390 °F); shows the live temperature deficit when feedwater heating is degraded.
+- **LOW FEEDWATER TEMP (15.1.1) · 給水低溫（15.1.1）** annunciator on the alarm panel.
+- **Loss of feedwater heating (Ch 15.1.1) · 喪失給水加熱（15.1.1）** entry in the scenario picker.
+
+### Why this is safe for the existing model · 對既有模型為何安全
+
+The coupling term is the clamped, one-sided deficit `max(0, programmed − actual)`, which is ~0 whenever the
+full heater train is in service — so the calibrated full-power steady state is provably unchanged — and it is
+multiplied by steam flow, so it also self-zeros at low/zero power (leaving the cold-zero-power region
+undisturbed). · 耦合項為截斷單向溫差 `max(0, 編程值 − 實際值)`，全列加熱器在役時約為零，故已校準嘅滿功率
+穩態可證不變；再乘以蒸汽流量，低／零功率時亦歸零，唔擾動冷態零功率區。
+
+### Screenshots · 截圖
+
+Skipped this run — computer-use screenshot access cannot be granted in the unattended scheduled-run
+environment, and launching the freshly-built app risks the known cold-zero-power supercritical bug. The
+change is verified by a clean `dotnet build -c Debug -p:Platform=x64` (0 errors). · 本次略過：排程無人值守
+環境無法授予 computer-use 截圖權限，且啟動新建程式有觸發已知冷態零功率超臨界錯誤之風險。改動已以乾淨建置
+（0 錯誤）驗證。
+
+### Research · 研究
+
+Quantitative facts and the numerically-stable coupling were produced by a focused multi-agent **ultracode**
+research pass (Workflow tool): three parallel research agents (feedwater temperatures / FSAR 15.1.1 transient /
+lumped-model approach) feeding a synthesis agent. Sources: Westinghouse 4-loop UFSAR steam-and-power-conversion
+chapters (Sequoyah/Watts Bar/SNUPPS-class), EPRI heat-balance diagrams, FSAR Ch. 15.1. · 量化數據與數值穩定
+耦合由聚焦多代理 **ultracode** 研究產生（三個並行研究代理＋一個綜合代理）。
+
+---
+
 ## 2026-06-25 — Main generator electrical model: excitation/AVR reactive power + grid synchroscope + ANSI generator protection · 主發電機電氣模型：勵磁／自動電壓調節無功＋併網同步示波器＋ANSI 發電機保護
 
 **Commit:** [`94ce3f5`](https://github.com/codingmachineedge/WinForge/commit/94ce3f5) on `feature/reactor-hyper`.

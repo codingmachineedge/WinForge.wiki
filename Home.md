@@ -181,7 +181,9 @@ three-range NIS, 2-of-4 RPS coincidence trips (incl. OTΔT/OPΔT with an axial-f
 penalty), a saturated-pressurizer pressure model, Westinghouse rod control (Tavg/Tref load-programmed reference with
 ±1.5 °F deadband and the 8–72 steps/min variable-speed program), a two-node axial power
 distribution (axial offset / ΔI with a CAOC operating band), three-element SG feedwater level control with
-shrink/swell, a staged pressurizer overpressure ladder (spray → PORV → three staggered ASME code safety
+shrink/swell, a regenerative **feedwater-heating train** with a load-programmed final feedwater temperature
+(~38 → ~227 °C across 4 LP + deaerator + 2 HP heaters) driving the FSAR 15.1.1 loss-of-feedwater-heating
+overcooling event, a staged pressurizer overpressure ladder (spray → PORV → three staggered ASME code safety
 valves), a turbine Electro-Hydraulic Control (EHC) governor (load-rate limiting, first-stage pressure,
 5 % droop, OPC + overspeed trip, P-9 anticipatory reactor trip), a synchronous **main generator electrical
 model** (excitation/AVR reactive power on a 1300 MVA / 24 kV / 0.90 PF capability curve — Constant-PF /
@@ -237,7 +239,7 @@ pressure-boundary none-allowed limits, with RG 1.45 / LCO 3.4.15 diverse detecti
 level/flow channel plus particulate-I-131 and gaseous-Xe-133 atmosphere radiation monitors scaled by the live
 coolant source term, and an SR 3.4.13.1 inventory-balance estimate),
 and design-basis accident scenarios
-(LOCA, SBO, LOFW, ATWS, xenon restart, SGTR, MSLB, RCP seal LOCA, rod ejection/RIA, boron dilution, complete loss of flow / RCP locked rotor — FSAR 15.3). See the [[Reactor-Realism-Log]] for the per-run changelog.
+(LOCA, SBO, LOFW, ATWS, xenon restart, SGTR, MSLB, RCP seal LOCA, rod ejection/RIA, boron dilution, complete loss of flow / RCP locked rotor — FSAR 15.3, loss of feedwater heating — FSAR 15.1.1). See the [[Reactor-Realism-Log]] for the per-run changelog.
 
 在 `feature/reactor-hyper` 分支，WinForge 內含逐步建構、貼近物理的**西屋四迴路壓水式反應堆**模擬。逐次改進
 記錄見 [[Reactor-Realism-Log]]。
