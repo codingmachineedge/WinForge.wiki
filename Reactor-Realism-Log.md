@@ -9,6 +9,97 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Post-LOCA boric-acid precipitation + hot-leg recirculation switchover (10 CFR 50.46(b)(5) long-term core cooling · Westinghouse ERG ES-1.4) · LOCA 後硼酸析出連熱段再循環切換（10 CFR 50.46(b)(5) 長期堆芯冷卻 · 西屋 ERG ES-1.4）
+
+**Commit:** [`a24c6d7`](https://github.com/codingmachineedge/WinForge/commit/a24c6d7) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+After a **loss-of-coolant accident**, the emergency core cooling system injects **highly borated** water
+(RWST, then the containment sump) to keep the core covered. Decay heat **boils that water off** in the core,
+but boric acid is **non-volatile** — it stays behind and **concentrates** in the core mixing region. If the
+local concentration reaches the **temperature-dependent solubility limit**, boric acid **precipitates** onto
+the fuel, plugging flow channels and defeating long-term cooling. This is the **10 CFR 50.46(b)(5)** long-term
+cooling concern (→ GDC 35 → NUREG-0800 SRP 6.3 → each plant's boric-acid-precipitation analysis). The operator
+prevents it by transferring to **hot-leg recirculation** (Westinghouse Emergency Response Guideline **ES-1.4**),
+establishing a through-core **flushing flow** that sweeps the concentrated borate out the hot legs.
+
+This run adds a physically-faithful **instrumentation-only** model of that concentration build-up, the moving
+solubility limit, the operator hot-leg-recirc action, and the **time-to-precipitation** operator-action window.
+
+失水事故（LOCA）之後，應急堆芯冷卻系統注入**高硼**水（先換料水箱，後安全殼集水坑）以保持堆芯淹沒。衰變熱在
+堆芯**將水蒸發**，但硼酸**不揮發**——留低並在堆芯混合區**濃縮**。若局部濃度達到**隨溫度變化嘅溶解度極限**，
+硼酸會在燃料上**析出結晶**，阻塞流道、令長期冷卻失效。此即 **10 CFR 50.46(b)(5)** 長期冷卻問題（→ GDC 35 →
+SRP 6.3 → 各廠硼酸析出分析）。操作員以切換至**熱段再循環**（西屋 ERG **ES-1.4**）防止之，建立穿堆**沖洗流**
+將濃縮硼酸由熱段沖走。本次新增該濃縮過程、移動溶解度極限、操作員熱段再循環行動，以及**距析出時間**操作裕度，
+為純儀表（不接後果路徑）模型。
+
+### Key quantitative facts / setpoints · 關鍵量化事實／設定點
+
+| Quantity · 量 | Value · 數值 |
+|---|---|
+| H₃BO₃ solubility @ 25 °C / ~100 °C · 硼酸溶解度 | ~50 g/L → ~275 g/L (steep, −ΔH of solution) |
+| Solubility limit `Cs` @ 100 °C · 溶解度極限 | ~275 g/L H₃BO₃ ≈ **48,000 ppm B** (NURETH-16) |
+| B mass fraction of H₃BO₃ · 硼質量分數 | 0.175 (10.81/61.83) |
+| ECCS injection boron (RWST) · 注入硼濃度 | ~2,300–2,700 ppm B → core must concentrate **~20×** |
+| Decay-heat boil-off @ 1 h · 1 小時衰變熱蒸發 | ~22 kg/s (~360 gpm); DH ~1.5 % RTP |
+| Time-to-precip w/o flush · 無沖洗距析出 | "a few hours" (set by core mixing volume ~10 m³) |
+| Hot-leg switchover (HLSO) credited time · 熱段切換認可時間 | typ. **~5.5 h** (W generic ~7 h; Watts Bar ~3 h) |
+| EOP step · 應急程序步驟 | Westinghouse ERG **ES-1.4** "Transfer to Hot Leg Recirculation" (ES-1.3 = cold leg) |
+
+**Concentration physics (closed-form, unconditionally stable):** the core-mixing-region concentration relaxes
+toward a quasi-steady ceiling by the exact exponential solution `C ← target + (C − target)·exp(−k_net·dt)` each
+tick — never overshoots or diverges at any timestep (the same single-writer discipline as the dilution model).
+Boil-off drives `k_conc = (BoiloffDeficitRate·DecayHeatFraction)/100` (1/s); a baseline core↔RCS turnover floor
+`CoreMixFloor = 1/600 s` caps concentration even without recirc; hot-leg recirc adds a `1/300 s` flush that
+collapses the ceiling to the injection concentration.
+
+**Temperature-dependent solubility limit** (linear-in-T fit to the handbook curve, B-ppm basis):
+
+```
+Cs(T) = max( 20000 , [50 + 3·(clamp(T,25,150) − 25)] · 0.175 · 1000 )  ppm B
+      → Cs(100 °C) = 275 g/L · 0.175 · 1000 = 48,125 ppm B
+```
+
+**Closed-form time-to-precipitation** from the same exp law (direct analog of the dilution time-to-criticality):
+
+```
+t_precip = −(1/k_net)·ln( (target − Cs) / (target − C) )
+```
+
+returning +∞ when the quasi-steady ceiling sits below `Cs` (recirc winning, or never precipitates) and 0 once
+already at the limit. New **Core boron (precip)** and **Time to precip** gauges show the concentration against
+the moving `Cs` marker and the hours-to-precipitation window; a `BORIC ACID PRECIP — GO ES-1.4` action alarm
+and a latched `BORIC ACID PRECIPITATED` alarm annunciate the event.
+
+### New operator action · 新增操作員動作
+
+- **Safety injection ▸ ES-1.4 hot-leg recirc · 熱段再循環** — a toggle (default **OFF**) that elects the
+  hot-leg-recirculation transfer. With it on, the concentration ceiling collapses to the injection
+  concentration and core boron flushes down with a ~5-min e-fold, holding below `Cs`. The model is gated to a
+  genuine LOCA long-term-cooling state only — an actual break (or latched inventory deficit past the uncovery
+  reserve) **with** borated injection actually feeding the core (SI actuated / ECCS injecting), the core at/near
+  **saturation**, and meaningful decay heat — so normal operation, ordinary trips and still-subcooled transients
+  never trigger it.
+
+### Single-writer / safety contract · 單一寫入／安全合約
+
+`StepBoricAcidPrecip` mirrors the `StepRvlis` / `StepCet` instrumentation contract: it reads post-tick state and
+writes **only** its own readouts and two advisory alarms — never `FuelTemp`, `PrimaryDeficitPct` or
+`MeltdownTriggered`. There is **no consequence path**, so the meltdown-ARM and ECCS logic are provably
+unaffected; the precipitation indication stays live even through a meltdown for diagnostic value. ·
+`StepBoricAcidPrecip` 仿 `StepRvlis`／`StepCet` 儀表合約：只讀後態、只寫自身讀數同兩個告警，絕不寫
+`FuelTemp`、缺水或熔毀旗標，無後果路徑，故熔毀武裝與 ECCS 邏輯不受影響。
+
+### Screenshots · 截圖
+
+Skipped this run — the scheduled, unattended environment cannot be granted interactive desktop / computer-use
+access to launch the WinUI app and capture the reactor panel. The change is verified by a clean `dotnet build`
+(0 errors). · 本次略過：排程無人值守環境無法取得互動桌面／computer-use 權限以啟動 WinUI 程式截取反應堆面板。
+改動已以乾淨建置（0 錯誤）驗證。
+
+---
+
 ## 2026-06-25 — Uncontrolled boron dilution accident (FSAR Ch 15.4.6 · SRP 15.4.6) — exponential CVCS dilution → time-to-criticality + 15-min operator-action window · 失控硼稀釋事故（FSAR 15.4.6 · SRP 15.4.6）——CVCS 指數稀釋連距臨界時間及15分鐘操作裕度
 
 **Commit:** [`79166df`](https://github.com/codingmachineedge/WinForge/commit/79166df) on `feature/reactor-hyper`.

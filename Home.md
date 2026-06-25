@@ -224,6 +224,10 @@ main-steam-line N-16 monitor and a CVCS letdown monitor, feeding the SGTR/MSLB s
 **uncontrolled boron dilution accident** (FSAR 15.4.6 — unborated CVCS makeup water washes boron out of the
 well-mixed RCS by the exact `C·exp(−(Q/V)t)` decay, with a closed-form time-to-criticality and the 15-min
 operator-action window as the licensing figure of merit, annunciated by a source-range count-rate-doubling alarm),
+**post-LOCA boric-acid precipitation + hot-leg recirculation switchover** (10 CFR 50.46(b)(5) long-term core
+cooling — borated ECCS makeup boils off and concentrates ~20× toward the temperature-dependent solubility limit
+Cs(T)≈48,000 ppm B; an operator transfer to hot-leg recirculation per Westinghouse ERG ES-1.4 flushes the core,
+with a closed-form time-to-precipitation operator-action window),
 and design-basis accident scenarios
 (LOCA, SBO, LOFW, ATWS, xenon restart, SGTR, MSLB, RCP seal LOCA, rod ejection/RIA, boron dilution). See the [[Reactor-Realism-Log]] for the per-run changelog.
 
