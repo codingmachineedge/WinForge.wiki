@@ -9,6 +9,73 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Pressurizer ASME code safety valves: three staggered pop valves above the PORV · 穩壓器 ASME 規範安全閥：PORV 之上三個錯位起跳彈簧閥
+
+**Commit:** [`eb06679`](https://github.com/codingmachineedge/WinForge/commit/eb06679) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+The sim already cycled a **PORV** (power-operated relief valve) at 2335 psig. Real Westinghouse 4-loop
+plants sit a second, independent layer above it: **three spring-loaded ASME Section III code safety
+valves** — self-actuated, *not* reclosable, the last-ditch RCS overpressure protection. This run adds them.
+
+- **Pop-action, not modulating.** Each valve latches **fully open** the instant pressure exceeds its own
+  set pressure (the simmer→pop→blowdown cycle of a real spring safety), and only **reseats** once pressure
+  has fallen a full **blowdown band (~5 %, 0.86 MPa)** below that set. That open-vs-reseat **hysteresis** is
+  what stops the valve chattering on/off at the fixed simulation timestep.
+- **Staggered within tolerance.** The three setpoints are spread across the ±1 % as-found tolerance of the
+  2485 psig nominal set (**17.18 / 17.24 / 17.30 MPa abs = 2477 / 2485 / 2494 psig**) so they don't all pop
+  on the same step — the way a real valve bank lifts in sequence.
+- **Choked-flow relief.** Once popped, combined relief scales with the **number of open valves** and a
+  lift fraction that ramps with overpressure up to **+3 % accumulation (2560 psig / 17.75 MPa)** — the
+  point of full lift, which keeps peak RCS pressure under the 110 %-design ASME service limit (2750 psia).
+- **Staged ladder, PORV first.** Evaluated **after** the PORV each step, so the smaller, reclosable PORV
+  stays the first responder; every safety **reseat point stays above PORV-close (16.06 MPa)** so the two
+  layers never fight. Ideally the code safeties **never lift** in a well-controlled transient — they are
+  not designed for frequent cycling, and a **stuck-open code safety behaves as a small-break LOCA** (the
+  TMI-2 analog).
+
+模擬原本已有一個 **PORV（電動釋壓閥）** 在 2335 psig 循環。真實西屋四迴路電廠在其之上設有第二、獨立的一層：
+**三個彈簧式 ASME 第三章規範安全閥**——自驅動、**不可重關**，係 RCS 最後一道超壓保護。本次將其加入。
+閥門為**彈跳式**（非調節式）：壓力一超過各自整定值即**全開**並鎖定，須待壓力跌落一個完整**洩放壓差（約 5 %，
+0.86 MPa）**才**重座**，此開啟對重座**遲滯**避免在固定步長下抖動。三個整定點在 2485 psig 標稱值的 ±1 % 容差
+內**錯位**（17.18／17.24／17.30 MPa 絕對），令其不會同一步起跳。起跳後總洩放量隨**開啟閥數**及隨超壓上升至
+**+3 % 累積（2560 psig／17.75 MPa）** 的起跳分率而增。每步在 PORV **之後**評估，令較細、可重關的 PORV 維持
+第一反應；所有重座點高於 PORV 關閉值（16.06 MPa），兩層互不干擾。理想情況下規範安全閥**永不起跳**——它們
+並非為頻繁循環而設，而一個**卡開的規範安全閥等同小破口失水事故（LOCA）**（即 TMI-2 的類比）。
+
+### Key quantitative facts / setpoints · 關鍵量化數據／設定點
+
+Conversion: `MPa_abs = (psig + 14.7) / 145.038`.
+
+| Parameter · 參數 | Value · 數值 |
+|---|---|
+| Number of code safety valves · 規範安全閥數目 | 3 (separate from the PORV) |
+| Nominal set · 標稱整定 | 2485 psig ≈ 2500 psia = **17.24 MPa** (= RCS design pressure) |
+| Valve #1 / #2 / #3 set · 各閥整定 | 17.18 / 17.24 / 17.30 MPa (2477 / 2485 / 2494 psig, ±1 % stagger) |
+| Full lift (+3 % accumulation) · 全開（+3% 累積） | 2560 psig = **17.75 MPa** |
+| Blowdown / reseat hysteresis · 洩放／重座遲滯 | ~5 % of set = **0.86 MPa** below each valve's own set |
+| Per-valve relief rate at full lift · 各閥全開洩放率 | 4.0 MPa/s (> PORV's 2.5 MPa/s) |
+| ASME service limit (peak transient) · ASME 使用限值 | 110 % design = 2750 psia |
+| Overpressure ladder · 超壓階梯 (MPa abs) | spray 15.68 → PORV 16.20/close 16.06 → safeties 17.18/17.24/17.30 → full lift 17.75 |
+
+### New API / annunciation · 新增介面／警示
+
+- `PzrCodeSafetiesOpen` (int 0–3) and `AnyPzrCodeSafetyOpen` (bool) — live valve-lift state.
+- `PzrCodeSafetyLifted` — a **rising-edge event** that fires once per individual pop; wired to an audible
+  **relay-click "pop" cue** in the reactor page.
+- **PZR SAFETY OPEN · 穩壓器安全閥起跳** annunciator tile lights whenever any safety is open.
+- A sim **reset re-seats all three valves**.
+
+### Screenshots · 截圖
+
+Skipped this run — the scheduled-run environment cannot grant the computer-use screenshot capability, and
+launching the freshly-built app unattended risks a stray process, so no panel capture was taken. The change
+is verified by a clean `dotnet build` (0 errors). · 本次略過：排程環境無法授予 computer-use 截圖權限，且無人值守
+下啟動程式有遺留行程風險，故未截取面板。改動已以乾淨建置（0 錯誤）驗證。
+
+---
+
 ## 2026-06-25 — Turbine Electro-Hydraulic Control (EHC): governor valves, first-stage pressure, droop, OPC + overspeed trip · 汽輪機電液調速控制（EHC）：調速汽門、第一級壓力、下垂、OPC 連超速跳脫
 
 **Commit:** [`e1ab89a`](https://github.com/codingmachineedge/WinForge/commit/e1ab89a) on `feature/reactor-hyper`.

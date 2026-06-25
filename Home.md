@@ -178,7 +178,8 @@ On the `feature/reactor-hyper` branch, WinForge includes an incrementally-built,
 three-range NIS, 2-of-4 RPS coincidence trips (incl. OTΔT/OPΔT with an axial-flux-difference f₁(ΔI)
 penalty), a saturated-pressurizer pressure model, Westinghouse rod control, a two-node axial power
 distribution (axial offset / ΔI with a CAOC operating band), three-element SG feedwater level control with
-shrink/swell, a turbine Electro-Hydraulic Control (EHC) governor (load-rate limiting, first-stage pressure,
+shrink/swell, a staged pressurizer overpressure ladder (spray → PORV → three staggered ASME code safety
+valves), a turbine Electro-Hydraulic Control (EHC) governor (load-rate limiting, first-stage pressure,
 5 % droop, OPC + overspeed trip, P-9 anticipatory reactor trip), and design-basis accident scenarios (LOCA,
 SBO, LOFW, ATWS, xenon restart, SGTR, MSLB). See the [[Reactor-Realism-Log]] for the per-run changelog.
 
