@@ -9,6 +9,91 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — AMSAC: diverse ATWS mitigation (10 CFR 50.62) · AMSAC：多樣性 ATWS 緩解（10 CFR 50.62）
+
+**Commit:** [`f5b61ce`](https://github.com/codingmachineedge/WinForge/commit/f5b61ce) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+An **Anticipated Transient Without Scram (ATWS)** is an expected upset (e.g. loss of feedwater, turbine trip)
+*combined with* a failure of the Reactor Protection System (RPS) to insert the rods. To bound this, the NRC's
+**ATWS rule (10 CFR 50.62)** requires **AMSAC — ATWS Mitigating System Actuation Circuitry**: equipment that is
+**diverse and independent from the RPS** and that, on its own logic, **trips the turbine and starts auxiliary
+feedwater (AFW)**. This run adds a faithful AMSAC to the sim, layered on the existing ATWS flag (rods fail to
+insert), AFW auto-start, EHC turbine trip, and the saturated-pressurizer / PORV / ASME-code-safety pressure model.
+
+The key design principle is **diversity**: AMSAC reads **only process signals** — reactor power, steam-generator
+narrow-range level, and main-feedwater state — and **never** reads `IsScrammed` or any RPS state, and **never
+inserts rods**. Because of that, it still actuates when the reactor trip itself fails — exactly the ATWS case.
+For a Westinghouse PWR no diverse *rod* insertion is needed: the strongly **negative moderator temperature
+coefficient (MTC)** inherently rolls power back as the RCS heats, so **turbine-trip + AFW alone** (restoring the
+secondary heat sink) keep peak RCS pressure below the **ASME Service Level C** limit. (Contrast B&W's *ARTS*,
+which adds a diverse reactor trip because once-through SGs hold a smaller heat-sink inventory.)
+
+An operator **"Defeat AMSAC"** demo toggle (default **OFF**, shown only for the ATWS scenario) lets you contrast
+the **mitigated** transient (AMSAC trips the turbine, AFW restores the heat sink, pressure stays bounded) against
+the **unmitigated** one (the pressurizer PORV and the three ASME code safety valves lift and peak pressure climbs
+toward the ~3200 psia Level C limit).
+
+**未能緊急停堆之預期暫態（ATWS）** 是一個預期的擾動（如喪失給水、汽輪機跳脫）**疊加**反應堆保護系統（RPS）未能
+插棒。為設限，NRC 的 **ATWS 規則（10 CFR 50.62）** 要求設 **AMSAC——ATWS 緩解系統致動電路**：一套**與 RPS 多樣
+且獨立**的設備，依自身邏輯**跳脫汽輪機並啟動輔助給水（AFW）**。本次為模擬加入忠實的 AMSAC，疊於既有的 ATWS 旗
+標（控制棒未能插入）、輔助給水自動啟動、EHC 汽輪機跳脫，以及飽和穩壓器／PORV／ASME 規範安全閥壓力模型之上。
+
+核心設計原則是**多樣性**：AMSAC **只**讀取製程訊號——反應堆功率、蒸發器窄量程水位、主給水狀態——**絕不**讀取
+`IsScrammed` 或任何 RPS 狀態，且**絕不插棒**。正因如此，當反應堆跳脫本身失效時它仍會致動——正是 ATWS 情況。對
+西屋壓水堆而言無需多樣性*插棒*：強烈的**負慢化劑溫度係數（MTC）** 會隨 RCS 升溫固有地壓回功率，故**單靠跳汽輪機
+＋輔助給水**（恢復二次側熱阱）即可令一次側峰值壓力維持在 **ASME C 級**限值以下。（對比 B&W 的 *ARTS*，因直流式
+蒸發器熱阱存量較小而加設多樣性反應堆跳脫。）
+
+操作員的 **「停用 AMSAC」** 示範開關（預設**關閉**，僅 ATWS 情景顯示）可對比**已緩解**暫態（AMSAC 跳汽輪機、輔
+助給水恢復熱阱、壓力受限）與**未緩解**暫態（穩壓器 PORV 與三個 ASME 規範安全閥起跳，峰值壓力攀向約 3200 psia 的
+C 級限值）。
+
+### Key quantitative facts · 主要量化事實
+
+- **C-20 arming permissive = 40 % RTP** (first-stage-pressure power signal), with **5 % disarm hysteresis**
+  (re-blocks below 35 %) — AMSAC is bypassed at low power where there is no challenge.
+- **Initiating signal:** SG **low-low narrow-range level = 18 %** *OR* **loss of all main feedwater**
+  (`FeedwaterFlow < 0.02` at power) — loss of the secondary heat sink.
+- **Deliberate actuation delay = 25 s** so the RPS acts first on a normal trip the protection set already handles
+  (the AMSAC time delay differentiates a real ATWS from an ordinary, successfully-tripped transient).
+- **Output vector = { turbine trip = 1, AFW initiation = 1, rod insertion = 0 }.** AFW starts **immediately on
+  actuation, bypassing the normal 60 s loss-of-MFW timer** (pumps still need a live AC bus for MDAFW or SG steam
+  for TDAFW).
+- **Figure of merit: ASME Service Level C peak-pressure limit = 22.06 MPa = 3200 psia** (≈ 1.2 × the 2500 psig
+  RCS design pressure). The sim tracks the running **peak primary pressure** and exposes `AmsacMitigationOk`
+  (peak stayed below Level C). The existing code safeties (`PzrSafetyAccum = 17.75 MPa`) lift well below Level C,
+  so the *defeated*-AMSAC run visibly relieves through them while the mitigated run does not.
+- **Diversity contract:** `StepAmsac(dt)` reads only `_power`, `IndicatedSgLevel`, `FeedwaterFlow`,
+  `PrimaryPressure`; it **never** reads `IsScrammed` / `_rps` and **never** calls `Scram()`.
+
+### Where it lives · 程式位置
+
+- `Services/ReactorSimService.cs` — new `ReactorAlarm.AmsacActuated`; the AMSAC constants (C-20 40 %, 18 % SG
+  lo-lo, 25 s delay, 22.06 MPa Level C); public `AmsacArmed` / `AmsacActuated` / `AmsacDefeated` /
+  `PeakPrimaryPressureMpa` / `PeakPrimaryPressurePsig` / `AmsacMitigationOk`; `StepAmsac(double dt)` called from
+  `UpdateProtection` **after** the RPS evaluation and P-9 turbine trip (so it is provably diverse); the AFW line
+  in `UpdateScenarios` now honours the AMSAC latch; reset wiring in `ResetTrip`, `TriggerScenario` and `Reset`.
+- `Pages/ReactorModule.xaml(.cs)` — the **AMSAC ACTUATED** alarm tile and the **"Defeat AMSAC (unmitigated
+  ATWS)"** operator toggle (bilingual, default OFF, visible only for the ATWS scenario).
+
+### How to see it · 如何觀察
+
+Run the plant up past **40 %** power, then select the **ATWS (no scram)** scenario and induce a loss of heat sink
+(e.g. **loss of feedwater**). The RPS demand latches but the rods stay put (**ATWS — RODS STUCK**); ~25 s after
+SG level falls to lo-lo, **AMSAC ACTUATED** lights, the turbine trips and AFW starts — the heat sink returns and
+peak pressure stays bounded. Now flip **Defeat AMSAC** ON and repeat: with no diverse mitigation the pressurizer
+PORV and the ASME code safeties lift (**PZR SAFETY OPEN**) and the peak pressure climbs toward the 3200 psia
+Level C limit — the licensing basis for why AMSAC exists.
+
+把機組升至 **40%** 功率以上，選 **ATWS（未能停堆）** 情景並引致熱阱喪失（如**喪失給水**）。RPS 跳脫指令閂鎖但
+控制棒不動（**ATWS 控制棒卡住**）；蒸發器水位跌至低低約 25 秒後，**AMSAC 致動**亮起，汽輪機跳脫、輔助給水啟
+動——熱阱恢復，峰值壓力受限。再將 **停用 AMSAC** 開啟重做：無多樣性緩解下，穩壓器 PORV 與 ASME 規範安全閥起跳
+（**穩壓器安全閥起跳**），峰值壓力攀向 3200 psia C 級限值——正是 AMSAC 存在的法規依據。
+
+---
+
 ## 2026-06-25 — RVLIS reactor-vessel level instrumentation (post-TMI, NUREG-0737 II.F.2) · RVLIS 反應堆壓力容器水位儀表系統（TMI 後，NUREG-0737 II.F.2）
 
 **Commit:** [`5fe9986`](https://github.com/codingmachineedge/WinForge/commit/5fe9986) on `feature/reactor-hyper`.
