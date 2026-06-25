@@ -9,6 +9,40 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Main Steam Safety Valves (MSSV): discrete 5-stage staggered ASME Section III secondary-overpressure bank · 主蒸汽安全閥：離散 5 級錯開整定 ASME 第三章二次側超壓保護閥組
+
+**Commit:** [`751a8a9`](https://github.com/codingmachineedge/WinForge/commit/751a8a9) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+The secondary side had no real overpressure protection — steam-header pressure was simply held under a **hard `Math.Clamp(SteamPressure, 0.3, 8.5)` MPa wall**. That clamp is a fiction: a real plant caps the steam header with **Main Steam Safety Valves**, the steam-line analog of the pressurizer code safeties this sim already models. A Westinghouse 4-loop unit carries **5 MSSVs per steam generator (20 total)** with **staggered lift setpoints** so they pop one stage at a time, and the bank is sized to **~109 % of full-power steam flow** (≈16.47 ×10⁶ lbm/hr vs 15.1 ×10⁶) so it can relieve the worst secondary overpressure transient within the **110 %-of-design ASME limit**.
+
+This run replaces the clamp with a **lumped bank of 5 discrete, latched, pop-action safety valves** on the header (each lumped stage = the 4 same-setpoint valves across the 4 SGs combined):
+
+- **Staggered lift ladder.** Canonical Tech-Spec Table 3.7.1-2 setpoints are **1185 / 1195 / 1207.5 / 1218.5 / 1230 psig** (= 8.272 / 8.341 / 8.427 / 8.503 / 8.582 MPa abs via `MPa_abs = (psig+14.7)/145.038`). The in-sim ladder is shifted into the engine's existing `0.5 + 6.5×` pTarget drive band as **7.60 / 7.80 / 8.00 / 8.20 / 8.40 MPa**, with the clamp raised **8.5 → 9.0 MPa** so the *valves*, not a wall, cap the header.
+- **Blowdown / reseat hysteresis.** Each stage latches OPEN at its setpoint and reseats only after a full **0.30 MPa blowdown band** (reseat at 7.30 / 7.50 / 7.70 / 7.90 / 8.10 MPa). The band exceeds the worst single-step pressure swing, so the bank is **chatter-free** at the fixed timestep — the same latch+blowdown pattern as the pressurizer code safeties.
+- **Per-stage relief capacity** (fraction of nominal steam flow): **0.16 / 0.20 / 0.22 / 0.22 / 0.20**, summing to **≈1.0** (the certified 109 % oversize, normalized). Relief per open stage scales with overpressure above the lowest open seat (`liftFrac`, a choked-flow surrogate) toward full lift at the **8.6 MPa accumulation** pressure.
+- **Folds into the steam balance.** Total relief enters the existing `pTarget` additively — exactly like the condenser steam dump (`−SdPressReliefK·mssvRelief`). So on a **turbine-trip-without-dump / loss-of-load / ATWS**, the header walks **UP** the ladder one stage at a time (1→5 valves) and equilibrates just above the highest open seat (peak < 8.6 MPa, well under the 9.0 backstop), then walks back **DOWN** through the blowdown bands as decay-heat steaming falls. It never gets pinned at a clamp.
+- **Cooling/relief ONLY.** The relief term can only *subtract* from the steam balance — it never adds heat — so the meltdown-arm path is untouched.
+
+New telemetry: **`MssvOpenCount`** (0–5), **`MssvReliefFlow`** (normalized), **`MssvLifted`** (bool), a **`MssvValveLifted`** rising-edge event wired to an audible pop cue, and a bilingual **MAIN STEAM SAFETY OPEN / 主蒸汽安全閥起跳** annunciator.
+
+二次側原本冇真正嘅超壓保護——蒸汽母管壓力只係俾一個 `Math.Clamp(SteamPressure, 0.3, 8.5)` MPa 硬鉗位頂住。真實機組係用**主蒸汽安全閥**封頂，即穩壓器規範安全閥喺蒸汽管路上嘅對應件。西屋四環路機組每台蒸汽發生器 **5 個、全廠 20 個**，整定**錯開**令佢逐級跳脫，閥組容量約為**滿功率蒸汽流嘅 109%**，可喺 **110% 設計 ASME 限值**內洩放最惡劣二次側超壓事故。本次將硬鉗位換成母管上 **5 個離散、閂鎖、跳脫式安全閥**（每個合併級＝四台蒸汽發生器同整定嘅 4 個閥合併）。技術規格表 3.7.1-2 整定為 **1185／1195／1207.5／1218.5／1230 psig**，本模型將梯級移入引擎現有 pTarget 驅動帶為 **7.60／7.80／8.00／8.20／8.40 MPa**，鉗位由 8.5 升至 **9.0 MPa**，令**閥門**而非硬牆封頂。各級於本身整定閂鎖開啟，要回落足 **0.30 MPa 壓差帶**先回座（無顫振）；各級釋放容量 **0.16／0.20／0.22／0.22／0.20**，合計 **≈1.0**；釋放量似凝汽器排汽咁加進 `pTarget`。汽輪機跳機無旁路／甩負荷／ATWS 時母管逐級上行（1→5 個閥），喺最高開啟整定之上少少平衡（峰值 < 8.6 MPa），再經壓差帶逐級落番——唔再俾鉗位釘住。只屬冷卻／洩放，唔影響熔毀解鎖路徑。新增 `MssvOpenCount`／`MssvReliefFlow`／`MssvLifted` 遙測、`MssvValveLifted` 上升沿事件（起跳音效）同雙語「主蒸汽安全閥起跳」報警。
+
+### Key quantitative facts · 關鍵定量數據
+
+| Stage 級 | Lift setpoint 整定 (psig / MPa abs) | In-sim lift 模型整定 (MPa) | Reseat 回座 (MPa) | Relief cap 釋放容量 (frac) |
+|---|---|---|---|---|
+| 1 (lead) | 1185 / 8.272 | 7.60 | 7.30 | 0.16 |
+| 2 | 1195 / 8.341 | 7.80 | 7.50 | 0.20 |
+| 3 | 1207.5 / 8.427 | 8.00 | 7.70 | 0.22 |
+| 4 | 1218.5 / 8.503 | 8.20 | 7.90 | 0.22 |
+| 5 (high) | 1230 / 8.582 | 8.40 | 8.10 | 0.20 |
+
+- Bank: **20 valves** (5/SG × 4 SG), **≈109 %** of full steam flow (16.47 vs 15.1 ×10⁶ lbm/hr); blowdown **0.30 MPa**; accumulation **8.6 MPa**; ASME 110 %-design limit **8.444 MPa** (1210 psia). `Math.Clamp` ceiling raised **8.5 → 9.0 MPa** (backstop only). Files: `Services/ReactorSimService.cs`, `Pages/ReactorModule.xaml.cs`.
+
+---
+
 ## 2026-06-25 — Tech-Spec OPERATIONAL MODES 1–6 (NUREG-1431 Table 1.1-1): Keff / Tavg / %RTP classification with Schmitt-trigger hysteresis · 技術規格運轉模式 1–6（NUREG-1431 表 1.1-1）：按 Keff／Tavg／額定功率分類連施密特觸發遲滯
 
 **Commit:** [`d5682c1`](https://github.com/codingmachineedge/WinForge/commit/d5682c1) on `feature/reactor-hyper`.
