@@ -9,6 +9,62 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Asymmetric Westinghouse f₁(ΔI) OTΔT penalty + CAOC out-of-band alarm · 非對稱西屋 f₁(ΔI) 超溫ΔT懲罰連 CAOC 超限警報
+
+**Commit:** [`a4849aa`](https://github.com/codingmachineedge/WinForge/commit/a4849aa) on `feature/reactor-hyper` — refines the axial-flux work in [`bcac7a9`](https://github.com/codingmachineedge/WinForge/commit/bcac7a9) below.
+
+### What it models · 模擬內容
+
+The axial-flux entry below introduced the two-node ΔI/AO model and hooked an f₁(ΔI) penalty into the OTΔT
+trip, but with a **symmetric ±5 % deadband placeholder** (the code comment flagged it as a stand-in). The
+real Westinghouse **f₁(ΔI) is strongly asymmetric**, and the plant Technical Specifications constrain ΔI to
+a power-dependent **CAOC target band**, not a fixed ±5 %. This run makes both real:
+
+- **Asymmetric f₁(ΔI)** — the penalty deadband is now **−29 … +5 % ΔI**. A **bottom-peaked** core (negative
+  ΔI) is tolerated over a wide range because the boiling margin is worst at the cooler core **inlet**; a
+  **top-peaked** core (positive ΔI) is penalised with a **tight, steeper** leg because it pushes the
+  DNB-limiting hot spot toward the saturated core **outlet**. Slopes: **0.015 ΔT₀ per %ΔI** on the negative
+  leg, **0.025** on the positive leg (capped at 0.40 ΔT₀). This is the classic legacy 4-loop f₁ shape.
+- **CAOC Technical-Specification target band (LCO 3.2.1 surrogate)** — ΔI is held near the all-rods-out
+  equilibrium target **−5 % RTP**. The allowed half-width is **±5 % above 90 % power**, widening
+  trapezoidally to **±15 % at 50 %** (axial xenon is easier to control at low flux), and the LCO is
+  **inactive below 50 % RTP**.
+- **`AFD OUT OF BAND` alarm · 軸向通量差超限** — a new annunciator asserts whenever, above 50 % power, ΔI
+  leaves the power-dependent target band — the cue for the operator to restore axial shape before accruing
+  Tech-Spec penalty minutes.
+
+下方軸向通量條目已引入雙節點 ΔI/AO 模型並把 f₁(ΔI) 懲罰接入 OTΔT 跳脫，但只用**對稱 ±5 % 死區佔位**（代碼
+註釋已標明屬暫代）。真實西屋 **f₁(ΔI) 高度非對稱**，技術規格亦以隨功率變化的 **CAOC 目標帶**約束 ΔI，而非固定
+±5 %。本次將兩者做實：**非對稱 f₁(ΔI)** 死區改為 **−29 … +5 % ΔI**——下半尖峰（負 ΔI）因沸騰裕度最差處在較冷
+的堆芯**入口**而可較大範圍容忍；上半尖峰（正 ΔI）因把偏離核沸騰熱點推向飽和的堆芯**出口**而以**又窄又陡**的支
+懲罰；斜率負側 **0.015 ΔT₀／%ΔI**、正側 **0.025**（上限 0.40）。**CAOC 目標帶（LCO 3.2.1 代理）**：ΔI 維持於全
+棒抽出平衡目標 **−5 % RTP**，90 % 功率以上半寬 **±5 %**，降到 50 % 時梯形擴至 **±15 %**，50 % 以下停用。新增
+**AFD OUT OF BAND · 軸向通量差超限**警報：功率 50 % 以上 ΔI 一旦離開目標帶即報警，提示操作員恢復軸向形狀。
+
+### Key quantitative facts / setpoints · 關鍵量化數據／設定點
+
+| Parameter · 參數 | Value · 數值 |
+|---|---|
+| f₁(ΔI) deadband · f₁(ΔI) 死區 | **−29 … +5 % ΔI** (asymmetric · 非對稱) |
+| f₁ negative-leg slope · 負側斜率 | 0.015 ΔT₀ per %ΔI |
+| f₁ positive-leg slope · 正側斜率 | 0.025 ΔT₀ per %ΔI |
+| f₁ penalty cap · 懲罰上限 | 0.40 ΔT₀ |
+| CAOC target ΔI · CAOC 目標 ΔI | −5 % RTP |
+| Band half-width ≥ 90 % power · ≥90% 功率半寬 | ±5 % RTP |
+| Band half-width at 50 % power · 50% 功率半寬 | ±15 % RTP (trapezoidal · 梯形) |
+| LCO active above · LCO 生效功率 | 50 % RTP |
+| New annunciator · 新增警報 | `AFD OUT OF BAND` · 軸向通量差超限 |
+
+### Screenshots · 截圖
+
+Skipped this run — as in prior runs the scheduled environment cannot launch the WinForge GUI (no matching
+.NET runtime installed), and the f₁(ΔI) penalty / CAOC alarm only manifest when ΔI is driven out of band.
+Verified instead by a clean `dotnet build WinForge.sln -c Debug -p:Platform=x64` (0 errors). · 本次略過：排程
+環境無法啟動 GUI（未安裝對應 .NET 執行階段），且 f₁(ΔI) 懲罰／CAOC 警報只在 ΔI 超出目標帶時顯現。改以乾淨建置
+（0 錯誤）驗證。
+
+---
+
 ## 2026-06-25 — Axial flux difference (ΔI / axial offset) + CAOC band + f₁(ΔI) OTΔT penalty · 軸向通量差（ΔI／軸向偏移）連 CAOC 目標帶及 OTΔT 之 f₁(ΔI) 懲罰
 
 **Commit:** [`bcac7a9`](https://github.com/codingmachineedge/WinForge/commit/bcac7a9) on `feature/reactor-hyper`
