@@ -9,6 +9,84 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Quadrant Power Tilt Ratio (QPTR, LCO 3.2.4) + dropped-RCCA fault · 象限功率傾斜比（QPTR，LCO 3.2.4）連落棒故障
+
+**Commit:** [`180b80a`](https://github.com/codingmachineedge/WinForge/commit/180b80a) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+A PWR's ex-core nuclear instrumentation has **four power-range channels — N-41, N-42, N-43, N-44 (NI-41…44)** —
+one in each core quadrant, each a stacked **upper + lower uncompensated ion chamber** that also feeds the axial
+flux difference (ΔI / AFD). The **Quadrant Power Tilt Ratio (QPTR)** is the ratio of the **maximum** quadrant
+detector reading to the **average** of the four, taking the larger of the upper-section and lower-section ratios.
+A symmetric core reads **1.00**; **Tech-Spec LCO 3.2.4** limits QPTR to **1.02** (≤2% azimuthal tilt) in **MODE 1
+above 50% RTP**. QPTR guards the *radial* power distribution — it keeps the enthalpy-rise hot-channel factor
+F<sub>ΔH</sub> and the peak-kW/ft factor F<sub>Q</sub> within the values the DNBR and linear-heat-rate safety
+analyses assume.
+
+The dominant abnormal cause of a tilt is a **dropped full-length RCCA**: a single control rod free-falls into the
+core on loss of its gripper current. The rod is a strong local absorber, so **its quadrant is power-depressed**
+(that ex-core detector reads **LOW**) and flux redistributes to the other three quadrants (they read **HIGH**),
+driving QPTR to ~**1.03–1.10**. The run adds an operator fault that drops a rod into any chosen quadrant. The
+tilt is modelled with **exact average conservation** — depressed quadrant `= 1 − 3k·r`, the other three
+`= 1 + k·r` (so the four always sum to 4), with `k = 0.08` giving **QPTR ≈ 1.08** fully dropped. The rod inserts
+**≈ −200 pcm** of single-rod worth through a **1.5 s** free-fall ramp, and the **QPTR peaking augmentation
+multiplies F<sub>ΔH</sub> and F<sub>Q</sub> in the W-3 DNBR calculation**, so anti-DNB margin erodes exactly as it
+does on the plant. QPTR = 1.00 is a **no-op**, so a symmetric core leaves the existing kinetics / thermal / DNBR
+baselines unchanged.
+
+壓水堆堆外核儀有**四個功率量程通道——N-41、N-42、N-43、N-44（NI-41…44）**，每個堆芯象限一個，各由上下兩支
+**未補償電離室**疊置組成，亦供軸向通量差（ΔI／AFD）。**象限功率傾斜比（QPTR）**＝最大象限探測器讀數 ÷ 四者
+平均，取上段與下段比值之較大者。對稱堆芯讀數 **1.00**；**技術規格 LCO 3.2.4** 限 QPTR ≤ **1.02**（方位傾斜
+≤2%），適用於**模式一、功率高於 50% 額定**。QPTR 守護*徑向*功率分佈——令焓升熱通道因子 F<sub>ΔH</sub> 與
+峰值線功率因子 F<sub>Q</sub> 保持在 DNBR 及線功率安全分析所假設嘅範圍內。
+
+傾斜最主要嘅異常成因係**落棒（全長 RCCA 落底）**：單支控制棒因失去夾持電流而自由落入堆芯。該棒為強局部
+吸收體，故**其象限功率受抑**（該堆外探測器讀數**偏低**），通量重新分佈至其餘三個象限（讀數**偏高**），令
+QPTR 升至約 **1.03–1.10**。本次新增操作故障，可將控制棒落入任一象限。傾斜採用**精確保持平均值**模型——受抑
+象限 `= 1 − 3k·r`、其餘三個 `= 1 + k·r`（四者恆和為 4），`k = 0.08`，全落時 **QPTR ≈ 1.08**。落棒經 **1.5
+秒**自由落體斜坡插入約 **−200 pcm** 單棒棒價，而 **QPTR 峰值放大會乘以 W-3 DNBR 計算中嘅 F<sub>ΔH</sub> 與
+F<sub>Q</sub>**，令偏離核態沸騰餘裕如實下降。QPTR = 1.00 為**無作用**，對稱堆芯不改變現有動力學／熱工／DNBR
+基線。
+
+### Key quantitative facts / setpoints · 主要量化數據／設定點
+
+| Item · 項目 | Value · 數值 | Source · 來源 |
+|---|---|---|
+| QPTR normal / limit · 正常／限值 | **1.00** flat · **1.02** limit (≤2% tilt) | Tech-Spec **LCO 3.2.4** |
+| Applicability · 適用範圍 | MODE 1, **> 50% RTP** · 模式一、>50% 額定 | LCO 3.2.4 Applicability |
+| Action A.1 power cut · 行動 A.1 降功率 | **≥ 3% RTP per 1%** QPTR over 1.00 (CT 2 h) · 每超 1% 降 ≥3% | LCO 3.2.4 Required Action A.1 |
+| Ex-core channels · 堆外通道 | **4** power-range, N-41…N-44, upper+lower ion chambers · 4 通道 | NIS power-range |
+| Dropped-RCCA QPTR · 落棒 QPTR | ~**1.03–1.10** single full-length rod · 單棒約 1.03–1.10 | core-physics typical |
+| Single-rod worth · 單棒棒價 | **≈ 200 pcm** (range 100–800) inserted over **1.5 s** · 約 200 pcm | HFP RCCA worth |
+| Tilt coefficient · 傾斜係數 | **k = 0.08** → depressed 0.76 / others 1.08 (Σ = 4) · 受抑 0.76／其餘 1.08 | model (avg-conserving) |
+| DNBR coupling · DNBR 耦合 | F<sub>ΔH</sub> 1.65 → 1.78, F<sub>Q</sub> 2.5 → 2.70 at QPTR 1.08 · 峰值因子放大 | W-3 hot-channel penalty |
+
+### How it surfaces in the UI · 介面呈現
+
+- New **Quad tilt (QPTR)** gauge (range 0.95–1.15) with a green ≤1.02 / amber / red band and a **1.02 limit**
+  setpoint tick; label shows the live QPTR, the depressed quadrant (`Q1…Q4 rod`), and — when over limit — the
+  LCO 3.2.4 **required power reduction** (`REDUCE −n%`). · 新增 **象限傾斜 QPTR** 儀表，含限值帶與 1.02 設定點。
+- Annunciators **`QPTR > 1.02 (LCO 3.2.4)`** and **`DROPPED RCCA — ROD BOTTOM`**. · 新增警報。
+- Operator controls **Drop Q1–Q4** and **Retrieve rod** under the rod-bank section (fully reversible). ·
+  控制棒組區下新增 **落棒 Q1–Q4** 與 **復位落棒**（可逆）。
+
+### Implementation notes · 實作備註
+
+Pure managed C#, no new dependencies. State: `_qpd[4]` quadrant signals, `_droppedRodQuad`, `_dropRamp`; stepped
+once per tick in `StepQptr(dt)` using the existing `Math.Min(1, dt/τ)` first-order-lag idiom (fall τ = 1.5 s,
+tilt-settle τ = 3.0 s) with a per-tick renormalize so the average is exactly 1. The dropped-rod reactivity is
+read from `_dropRamp` inside the kinetics sub-step (`StepKineticsAndThermal`); the peaking penalty multiplies
+`F_dH`/`Fq_Total` inside `ComputeDnbr`. Files: `Services/ReactorSimService.cs`, `Services/ReactorScenarios.cs`
+(gauge spec), `Pages/ReactorModule.xaml.cs`. Researched via the ultracode multi-agent loop. · 純託管 C#，無新依賴。
+
+### Screenshots · 截圖
+
+_None this run — screenshots are skipped in the unattended scheduled environment (computer-use capture cannot be
+granted). · 本次無截圖：無人值守排程環境無法授予擷取權限。_
+
+---
+
 ## 2026-06-25 — Core Exit Thermocouples + Subcooling Margin Monitor (post-TMI ICC, NUREG-0737 II.F.2) · 堆芯出口熱電偶連過冷度監測（TMI 後堆芯冷卻不足儀表，NUREG-0737 II.F.2）
 
 **Commit:** [`cacf2f7`](https://github.com/codingmachineedge/WinForge/commit/cacf2f7) on `feature/reactor-hyper`.

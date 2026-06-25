@@ -207,8 +207,11 @@ turbine trip + AFW, no rod insertion, peak pressure bounded below the ~3200 psia
 with a "defeat AMSAC" demo toggle), **Appendix-G P/T limits + LTOP/COMS** (10 CFR 50 App G reactor-vessel
 brittle-fracture Pressure–Temperature curve from the ASME XI K_IC relation, a signed heatup/cooldown-rate
 monitor against the ±100 °F/hr limit, and Low-Temperature Overpressure Protection that re-ranges the PORV to
-a low cold setpoint below the enable temperature), and design-basis accident scenarios (LOCA, SBO, LOFW, ATWS,
-xenon restart, SGTR, MSLB, RCP seal LOCA). See the [[Reactor-Realism-Log]] for the per-run changelog.
+a low cold setpoint below the enable temperature), **Quadrant Power Tilt Ratio** (QPTR, Tech-Spec LCO 3.2.4 —
+four ex-core power-range channels N-41…N-44, max/avg azimuthal tilt with a 1.02 limit above 50% RTP, a
+dropped-RCCA fault that depresses one quadrant and inserts ~−200 pcm, the QPTR peaking penalty eroding W-3 DNBR
+margin, and an LCO 3.2.4 required-power-reduction advisory), and design-basis accident scenarios (LOCA, SBO, LOFW,
+ATWS, xenon restart, SGTR, MSLB, RCP seal LOCA). See the [[Reactor-Realism-Log]] for the per-run changelog.
 
 在 `feature/reactor-hyper` 分支，WinForge 內含逐步建構、貼近物理的**西屋四迴路壓水式反應堆**模擬。逐次改進
 記錄見 [[Reactor-Realism-Log]]。
