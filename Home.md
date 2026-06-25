@@ -240,8 +240,13 @@ with a closed-form time-to-precipitation operator-action window),
 pressure-boundary none-allowed limits, with RG 1.45 / LCO 3.4.15 diverse detection: a containment normal-sump
 level/flow channel plus particulate-I-131 and gaseous-Xe-133 atmosphere radiation monitors scaled by the live
 coolant source term, and an SR 3.4.13.1 inventory-balance estimate),
+a **Component Cooling Water + Service Water / Ultimate Heat Sink support-cooling chain** (Tech Spec LCO 3.7.7 /
+3.7.8 / 3.7.9 — a lumped two-node CCW thermal cascade UHS→CCW-cold→CCW-hot driven by a served load of base +
+per-running-RCP coolers + a decay-scaled RHR-HX load active only in shutdown-cooling alignment, with a real
+`CcwThermalBarrierCoolingOk` signal that replaces the seal model's old AC-bus proxy so loss of CCW heats the RCP
+thermal barriers into the WOG-2000 seal-LOCA bins, plus a 137 °F non-regen-HX auto letdown isolation),
 and design-basis accident scenarios
-(LOCA, SBO, LOFW, ATWS, xenon restart, SGTR, MSLB, RCP seal LOCA, rod ejection/RIA, boron dilution, complete loss of flow / RCP locked rotor — FSAR 15.3, loss of feedwater heating — FSAR 15.1.1). See the [[Reactor-Realism-Log]] for the per-run changelog.
+(LOCA, SBO, LOFW, ATWS, xenon restart, SGTR, MSLB, RCP seal LOCA, rod ejection/RIA, boron dilution, complete loss of flow / RCP locked rotor — FSAR 15.3, loss of feedwater heating — FSAR 15.1.1, loss of component cooling water — LCO 3.7.7). See the [[Reactor-Realism-Log]] for the per-run changelog.
 
 在 `feature/reactor-hyper` 分支，WinForge 內含逐步建構、貼近物理的**西屋四迴路壓水式反應堆**模擬。逐次改進
 記錄見 [[Reactor-Realism-Log]]。

@@ -9,6 +9,77 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Component Cooling Water (CCW) + Service Water / Ultimate Heat Sink support-cooling chain · 設備冷卻水連廠用海水／最終熱阱支援冷卻系統
+
+**Commit:** [`5a0c783`](https://github.com/codingmachineedge/WinForge/commit/5a0c783) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+The RCP seal-LOCA model already escalated through the **WOG-2000 leakoff bins** whenever seal cooling was
+lost — but "thermal-barrier cooling available" was a **proxy**: it was simply `AnyAcBusEnergized`. There was
+no actual cooling-water system behind it. This run builds that missing **support-cooling chain** — the
+intermediate, closed-loop **Component Cooling Water (CCW)** system and the **Essential Service Water (ESW) /
+Ultimate Heat Sink (UHS)** it rejects to — and rewires the seal model to read the *real* signal.
+
+- **Lumped two-node thermal cascade.** The UHS supply temperature is a boundary input; ESW cools the **CCW
+  heat exchangers**, whose outlet is the CCW **cold leg** feeding the served loads; the components return heat
+  to the CCW **hot leg** (HX inlet). Both nodes integrate with the engine's standard **clamped first-order
+  relaxation** (`Math.Min(1, dt/τ)`, no stiff exponentials).
+- **Served heat load = base + RCP + RHR.** A base load (letdown / non-regenerative HX + seal-water HX + misc),
+  plus a **per-running-RCP** term (motor air/oil/bearing + thermal-barrier coolers), plus a **dominant RHR-HX**
+  term that is active *only* in shutdown-cooling alignment (RCS below ~177 °C / 350 °F) and **scaled by the
+  decay-heat fraction**. At power the RHR term is zero, so the calibrated full-power steady state is untouched.
+- **Real thermal-barrier signal.** New `CcwThermalBarrierCoolingOk` (CCW pumps on a vital AC bus ∧ flow ∧ UHS
+  within limit ∧ supply leg cold enough) now feeds `StepSeals`' `barrierOk` in place of the old AC-bus proxy.
+  So **loss of CCW** (new scenario), a **containment-isolation Phase-B CCW dump**, a **station blackout**, or a
+  **UHS over-temperature** all heat the RCP thermal barriers — and, if seal injection is also gone, drive the
+  seal cavities up the existing WOG-2000 bins toward a seal LOCA. The classic loss-of-CCW pathway, emergent.
+- **Auto letdown isolation.** When the non-regenerative-HX outlet (CCW hot leg) reaches the high-temperature
+  setpoint, letdown auto-isolates (latched, protecting the purification demineraliser resins).
+
+反應堆主泵軸封失水模型本已能依 **WOG-2000 洩漏分箱**逐級惡化，但「熱障冷卻是否可用」一直只是用
+`AnyAcBusEnergized` **代替**，背後並無真正冷卻水系統。本次補上呢條缺失嘅**支援冷卻鏈**——中間閉式
+**設備冷卻水（CCW）**系統，連佢排熱去嘅**廠用海水（ESW）／最終熱阱（UHS）**——並將軸封模型改為讀取*真實*訊號：
+集總兩節點熱級聯（最終熱阱供水→CCW 冷段→CCW 熱段，沿用夾持一階弛豫）；被冷卻熱負荷＝基本＋每台運行主泵＋
+僅停堆冷卻對齊（RCS 低於約 177 °C）時生效且以衰變熱比例縮放嘅 RHR 主負荷（滿功率時為零，穩態不變）；新嘅
+`CcwThermalBarrierCoolingOk` 取代舊代替判據去餵軸封 `barrierOk`，故喪失 CCW、Phase-B CCW 切除、全廠斷電或
+最終熱阱超溫，都會令主泵熱障升溫，若軸封注入亦喪失則沿既有 WOG-2000 分箱走向軸封失水；非再生熱交換器出口高溫
+時淨化下泄自動隔離（鎖存，保護除鹽樹脂）。
+
+### Key quantitative facts / setpoints · 關鍵量化數據／設定點
+
+| Parameter · 參數 | Value · 數值 |
+|---|---|
+| CCW cold (supply) nominal · CCW 冷段標稱 | 35 °C (95 °F) |
+| CCW design-max temperature · CCW 設計上限 | 48.9 °C (120 °F) |
+| CCW header-hi alarm · CCW 母管高溫報警 | 46.1 °C (115 °F) |
+| Non-regen-HX letdown-isolation temp · 非再生熱交換器下泄隔離溫度 | 58.3 °C (137 °F) |
+| UHS / service-water Tech-Spec max · 最終熱阱技術規格上限 | 35 °C (95 °F), SR 3.7.9.1 |
+| CCW low-flow alarm · CCW 低流量報警 | < 50 % design flow |
+| Surge-tank lo / hi alarm · 穩壓缸低／高水位報警 | 25 % / 88 % |
+| HX rated duty · 熱交換器額定換熱量 | 22.6 MWth (≈77.2×10⁶ BTU/hr) |
+| RHR-HX load at full decay heat · 滿衰變熱 RHR 負荷 | 30 MWth (shutdown cooling only) |
+| Per-RCP CCW load · 每台主泵 CCW 負荷 | 1.2 MWth |
+| RHR cut-in temperature · RHR 投入溫度 | 177 °C (350 °F) |
+| Tech-Spec basis · 技術規格依據 | LCO 3.7.7 (CCW) / 3.7.8 (ESW) / 3.7.9 (UHS) |
+
+### New operator-visible elements · 新增可見元素
+
+- **Scenario:** *Loss of component cooling water (LCO 3.7.7)* — collapses CCW flow; the header soaks toward a
+  hot stagnation datum, arming the high-temp alarm, letdown isolation and (with seal injection lost) a seal LOCA.
+- **Gauge:** *Component cooling water* — CCW supply temp, with a readout of cold/hot legs, served flow %, load
+  (MW), and `NO CCW` / `LTDN ISO` flags.
+- **Alarms (5):** CCW header temp hi, CCW low flow, CCW surge-tank abnormal, UHS temp hi, letdown isolated (CCW).
+
+### Screenshots · 截圖
+
+Skipped this run — per the scheduled-run environment, the reactor GUI cannot be granted screen-capture access
+unattended, so the panel was not launched (to avoid a stray process). The change is verified by a clean
+`dotnet build` (**0 errors**). · 本次略過：排程環境無法在無人值守下授予截圖權限，故未啟動反應堆面板（以免遺留
+程序）。改動已以乾淨建置（**0 錯誤**）驗證。
+
+---
+
 ## 2026-06-25 — Pressurizer Relief Tank (PRT) — quench-tank mass/energy model + 100-psig rupture disc venting to containment · 穩壓器釋壓缸——急冷缸質能模型連 100 psig 爆破片洩往安全殼
 
 **Commit:** [`3b2a39c`](https://github.com/codingmachineedge/WinForge/commit/3b2a39c) on `feature/reactor-hyper`.
