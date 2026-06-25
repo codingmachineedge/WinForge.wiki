@@ -9,6 +9,81 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Uncontrolled RCCA bank withdrawal accident (FSAR 15.4.1 HZP / 15.4.2 at-power) · 失控提棒事故（FSAR 15.4.1 熱零功率／15.4.2 滿載）
+
+**Commit:** [`4374795`](https://github.com/codingmachineedge/WinForge/commit/4374795) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+The classic **control-rod reactivity-insertion** design-basis accident, completing the reactivity-fault
+family alongside the existing **rod ejection (15.4.8)** and **uncontrolled boron dilution (15.4.6)**. A
+rod-control-system or CRDM malfunction drives a regulating bank **continuously outward** at the
+drive-mechanism maximum, inserting positive reactivity until the reactor protection system trips the plant.
+
+This is implemented **purely emergently**, true to the engine's rule that *a scenario only changes a
+boundary condition — physics does the rest*. Triggering the scenario does exactly two things: it forces
+**manual rod control** and then, each tick, advances the **group-demand counter** outward at the commanded
+drive speed (the existing 8–72 spm rod-control program, here pinned at the 72 spm maximum). Everything
+downstream is unscripted:
+
+- **Reactivity** appears only through the existing rod term `ρ_rod = −TotalRodWorth·ΣworthFrac(bank)` and
+  its S-curve differential worth — the scenario injects **no reactivity of its own**.
+- **Doppler** (prompt fuel-temperature feedback) turns the excursion over, exactly as in the point kinetics.
+- **The trip is not coded.** Which protection function scrams depends solely on the operator's initial
+  power: from **HFP/at-power** the 2-of-4 **Power-Range High-Flux** (fast rates), **OverTemperature ΔT** or
+  **OverPower ΔT** (intermediate/slow rates) act; from **HZP/subcritical** the **Intermediate-Range
+  High-Flux + short-period** and **Source-Range High-Flux** trips act. They emerge from the same
+  `UpdateProtection` RPS used by every other event.
+
+While active, the scenario is the **sole writer** of the rod-demand counter (auto rod control is forced off),
+mirroring how the boron-dilution event is the sole writer of `BoronPpm`. Once a trip seats the rods the
+counter stops advancing and is **not** reset, so post-trip rod telemetry stays honest. A dedicated
+**RCCA WITHDRAWAL (15.4.1/2)** annunciator lights while the bank is being driven out.
+
+此為經典**控制棒反應性插入**設計基準事故，與現有**彈棒（15.4.8）**及**失控硼稀釋（15.4.6）**共同構成反應性
+故障家族。棒控系統或控制棒驅動機構失效，令調節棒組以驅動機構上限**持續向外提升**，插入正反應性直至反應堆
+保護系統跳機。本次以**完全湧現**方式實作，貫徹引擎「情景只改邊界條件，物理自行演化」嘅原則：觸發只做兩件
+事——強制**手動棒控**，再每個時步以指令速度（現有 8–72 步/分鐘棒控程式，此處鎖定 72 步/分鐘上限）將**群組
+需求計數器**向外推。其餘全部非腳本化：反應性只經現有棒項 `ρ_rod = −TotalRodWorth·ΣworthFrac` 及其 S 曲線
+微分價值產生（情景本身**不注入任何反應性**）；**都卜勒**反饋扭轉功率脈衝；**跳機並非編碼**——視乎操作員初始
+功率，由滿載嘅高通量／OTΔT／OPΔT，或熱零功率嘅中量程高通量＋短週期、源量程高通量等保護自行動作，全部源自
+同一套 `UpdateProtection` 反應堆保護系統。活躍期間情景為棒需求計數器**唯一寫入者**（強制關閉自動棒控），
+與硼稀釋事件為 `BoronPpm` 唯一寫入者一致；跳機座棒後計數器停止推進且**不**重置，跳機後遙測保持真實。專用
+**失控提棒（15.4.1/2）**警報於提棒期間亮起。
+
+### Key quantitative facts / setpoints · 關鍵量化數據／設定點
+
+| Parameter · 參數 | Value · 數值 |
+|---|---|
+| Commanded withdrawal speed · 指令提棒速度 | 72 steps/min (drive-mechanism max; 45 in/min) · 72 步/分鐘（驅動機構上限） |
+| Rod-control speed program · 棒控速度程式 | 8–72 spm variable (existing) · 8–72 步/分鐘可變（沿用） |
+| Bank span / overlap · 棒組行程／重疊 | 228 steps/bank, 128-step overlap, 0–528 demand counter · 每組 228 步、重疊 128 步、需求計數 0–528 |
+| Engine peak insertion rate · 引擎峰值插入率 | ≈ 15–25 pcm/s at mid-stroke (computed live) · 行程中段約 15–25 pcm/s（即時計算） |
+| FSAR licensing envelope · FSAR 許可包絡 | ≤ 75 pcm/s (worst-case two-bank) · ≤ 75 pcm/s（最壞雙棒組） |
+| Terminating trip (at-power) · 終止跳機（滿載） | Power-Range Hi-Flux ~109% / OTΔT / OPΔT |
+| Terminating trip (HZP) · 終止跳機（熱零功率） | IR Hi-Flux + short-period / SR Hi-Flux |
+| Min-DNBR acceptance limit · 最小 DNBR 接受限值 | ≥ 1.30 (W-3 95/95) |
+| Peak-RCS-pressure limit · 一次側峰值壓力限值 | ≤ 2750 psia (110% of design) · ≤ 2750 psia（設計值 110%） |
+| ANS condition · ANS 事件類別 | Condition II (moderate frequency) · 第二類（中等頻率） |
+
+### New telemetry · 新增遙測
+
+- **`RodInsertionRatePcmPerSec`** — live reactivity insertion rate (pcm/s), differenced from the *clean*
+  rod-bank worth (control-bank only; dropped/ejected worth excluded) so it reflects only the bank motion.
+  The FSAR 15.4.1/2 figure of merit. · 反應性插入率，由純控制棒組價值差分得出（剔除落棒／彈棒），FSAR 判據。
+- **`RccaWithdrawSpm`** — commanded outward drive speed (steps/min), 0 when inactive. · 指令提棒速度。
+- **`RccaWithdrawalActive`** — true while a bank is being driven out under the scenario. · 事故進行中旗標。
+
+### Screenshots · 截圖
+
+Skipped this run — computer-use screenshot access cannot be granted in the unattended scheduled-run
+environment (and the build targets a `net11.0` TFM whose runtime is not present here), so the reactor panel
+could not be captured. The change is verified by a clean `dotnet build` (0 errors). · 本次略過：無人值守排程
+環境無法授予 computer-use 截圖權限（且建置目標 `net11.0` TFM 對應執行階段未安裝），無法截取面板。改動以乾淨
+建置（0 錯誤）驗證。
+
+---
+
 ## 2026-06-25 — Concentration-dependent differential boron worth (DBW curve) · 隨硼濃度變化嘅硼微分價值（DBW）曲線
 
 **Commit:** [`77ee0ee`](https://github.com/codingmachineedge/WinForge/commit/77ee0ee) on `feature/reactor-hyper`.
