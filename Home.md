@@ -217,7 +217,11 @@ ignition system, and a TMI-2-calibrated AICC deflagration pressure spike), a **R
 FSAR 15.4.8 — a CRDM failure ejects an RCCA over 0.1 s inserting ~750 pcm at HZP, a super-prompt-critical pulse
 turned over by a prompt-Doppler hot-pellet-enthalpy node rather than the scram, with the peak radial-average fuel
 enthalpy as the figure of merit against the RG 1.236 230 cal/g / RG 1.77 280 cal/g coolability and PCMI / DNB
-cladding-failure limits), and design-basis accident scenarios
+cladding-failure limits), an **RCS coolant radiochemistry source term** (Tech Spec LCO 3.4.16 / ANSI/ANS-18.1 /
+RG 1.183 — five iodine isotopes + two noble-gas groups as first-order µCi/g activity ODEs, Dose-Equivalent I-131 and
+Xe-133 rollups, an 8-hour 335×/500× concurrent iodine spike on trip or depressurization, a power-proportional
+main-steam-line N-16 monitor and a CVCS letdown monitor, feeding the SGTR/MSLB secondary-dose pathway), and
+design-basis accident scenarios
 (LOCA, SBO, LOFW, ATWS, xenon restart, SGTR, MSLB, RCP seal LOCA, rod ejection/RIA). See the [[Reactor-Realism-Log]] for the per-run changelog.
 
 在 `feature/reactor-hyper` 分支，WinForge 內含逐步建構、貼近物理的**西屋四迴路壓水式反應堆**模擬。逐次改進

@@ -9,6 +9,96 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — RCS coolant radiochemistry source term — Dose-Equivalent I-131 / Xe-133 + concurrent iodine spike (Tech Spec LCO 3.4.16 · ANSI/ANS-18.1 · RG 1.183) · 反應堆冷卻劑放射化學源項——碘-131／氙-133劑量當量比活度連同步碘尖峰（技術規範 LCO 3.4.16 · ANSI/ANS-18.1 · RG 1.183）
+
+**Commit:** [`719ff4f`](https://github.com/codingmachineedge/WinForge/commit/719ff4f) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+Until now the reactor coolant's radioactivity was a single crude scalar (`CoolantActivity = 0.02 + …`) that only
+existed to give a steam-generator-tube-rupture a number to leak. This run replaces it with a **real radiochemical
+source term**: the actual fission-product activity dissolved in the reactor coolant, tracked as concentration in
+**µCi/g** and governed by genuine first-order balance equations.
+
+A new `StepRadiochemistry()` carries **five iodine isotopes** (I-131…I-135) and **two noble-gas groups**
+(Xe-133, Xe-135) as independent activity states, each obeying
+
+```
+A ← A + ( S·defect·spike − (λ_decay + k_removal)·A )·dt
+```
+
+where `S` is the gap-to-coolant **appearance rate**, `λ_decay = ln2/T½` the radioactive decay, and `k_removal` the
+**letdown/purification** (iodine, ~1/35 h) or **degasifier** (noble gas, ~1/7 h) cleanup. A single **fuel-defect
+multiplier**, driven by the core's accumulated damage, scales every source term from a clean intact-fuel baseline up
+to the **design-basis 1 % failed-fuel** condition — so one knob moves the whole source term, exactly as ANSI/ANS-18.1
+treats it.
+
+The headline output is **Dose-Equivalent I-131 (DEI-131)** — each iodine isotope weighted by its thyroid committed-dose
+factor and summed — directly comparable to the **Tech Spec LCO 3.4.16** limits. A companion **Dose-Equivalent Xe-133**
+rolls up the noble gases.
+
+**Iodine spiking** (the licensing phenomenon): on a **reactor-trip rising edge** *or* a **rapid RCS depressurization**
+(|dP/dt| > 0.10 MPa/s), the iodine appearance rate is multiplied by a **spike factor** sustained for **8 hours** —
+**335×** for a generic trip / SGTR (RG 1.183 App. E) and **500×** for a main-steam-line break (App. F). DEI-131 then
+climbs sharply (toward tens of µCi/g, tripping the 60 µCi/g alarm) and **decays back toward equilibrium on its own**
+through the same decay+removal terms once the timer expires — short-lived I-132/I-134 dominate the spike's shape.
+
+The DEI-131 value (normalized so **1.0 = the LCO limit**) now feeds the **existing** SGTR/MSLB secondary-side transport,
+so a steam-generator-tube-rupture's secondary radiation and atmospheric release now scale with the **real** coolant
+activity — a *spiked, fuel-damaged* SGTR is radiologically far worse than a clean one, emergently, with no extra script.
+
+Two **radiation monitors** were added: a **main-steam-line N-16 monitor** (N-16 is bred in-core, 7.13 s half-life,
+6.13 MeV γ — power-proportional and near-instant, the real plant's fastest primary-to-secondary leak detector) and a
+**CVCS letdown / process monitor** tracking total RCS specific activity.
+
+至今反應堆冷卻劑的放射性只係一個粗略標量（`CoolantActivity = 0.02 + …`），純粹為蒸發器爆管提供一個洩漏數值。
+本次以**真正放射化學源項**取代之：冷卻劑中實際溶解的裂變產物活度，以 **µCi/g** 比活度追蹤，並由真正的一階平衡方程
+支配。新 `StepRadiochemistry()` 將**五種碘同位素**（I-131 至 I-135）連**兩組惰性氣體**（Xe-133、Xe-135）作為獨立活度
+狀態演進，每個服從 `A ← A + (S·破損·尖峰 − (λ衰變 + k去除)·A)·dt`，其中 `S` 為包殼間隙至冷卻劑的**釋出率**，`λ衰變`
+為放射衰變，`k去除` 為**淨化排水**（碘，約 1/35 小時）或**除氣器**（惰性氣體，約 1/7 小時）淨化。單一**燃料破損
+係數**（由爐心累積損傷驅動）把所有源項由清潔完整燃料基線縮放至**設計基準 1% 破損燃料**——一個旋鈕帶動整個源項，
+正如 ANSI/ANS-18.1 處理方式。主要輸出為**碘-131 劑量當量（DEI-131）**：各碘同位素按其甲狀腺待積劑量因子加權求和，
+可直接對比 **技術規範 LCO 3.4.16** 限值；另有**氙-133 劑量當量**統合惰性氣體。**碘尖峰**（執照分析現象）：反應堆
+跳脫上升沿**或**一迴路快速洩壓（|dP/dt| > 0.10 MPa/s）時，碘釋出率乘以**尖峰係數**並維持 **8 小時**——一般跳脫／
+SGTR 為 **335 倍**（RG 1.183 附錄 E），主蒸汽管爆裂為 **500 倍**（附錄 F）。DEI-131 隨即急升（至數十 µCi/g，觸發
+60 µCi/g 警報），計時器到期後憑同一衰變＋去除項**自行衰減回平衡**；短壽命 I-132／I-134 主導尖峰形狀。DEI-131
+（歸一化為 **1.0 = LCO 限值**）現驅動**既有** SGTR／MSLB 二次側輸送，故爆管的二次側輻射同大氣排放隨**真實**冷卻劑
+活度變化——*已尖峰、燃料受損*的 SGTR 在放射上遠比清潔者嚴重，且係湧現、無需額外腳本。另新增兩個**輻射監測**：
+**主蒸汽管 N-16 監測**（N-16 於堆芯生成、半衰期 7.13 秒、6.13 MeV γ，與功率成正比且近乎即時，為真實機組最快的
+一二次側洩漏偵測）連 **CVCS 淨化排水／製程監測**，追蹤一次側總比活度。
+
+### Key quantitative facts · 關鍵量化資料
+
+| Quantity 量 | Value 數值 | Source 來源 |
+|---|---|---|
+| DEI-131 steady-state limit 穩態限值 | **1.0 µCi/g** | STS LCO 3.4.16 (NUREG-1431) |
+| DEI-131 transient / spike limit 暫態尖峰限值 | **60 µCi/g** | STS LCO 3.4.16 |
+| Dose-Equiv Xe-133 noble-gas limit 氙當量限值 | **280 µCi/g** | STS LCO 3.4.16 |
+| Clean intact-fuel DEI-131 清潔完整燃料 | **~0.07 µCi/g** (≈14× below LCO) | typical / ANS-18.1 |
+| Failed-fuel design basis 破損燃料設計基準 | **1 %** rods | source-term/dose convention |
+| SGTR / generic-trip spike factor 尖峰係數 | **335×**, 8 h | RG 1.183 App. E |
+| MSLB spike factor 主蒸汽管爆裂尖峰係數 | **500×**, 8 h | RG 1.183 App. F |
+| I-131 / I-132 / I-133 / I-134 / I-135 half-lives 半衰期 | 8.02 d / 2.30 h / 20.8 h / 52.5 min / 6.57 h | nuclear data |
+| Xe-133 / Xe-135 half-lives 半衰期 | 5.24 d / 9.14 h | nuclear data |
+| N-16 half-life / γ energy 半衰期／γ能量 | 7.13 s / 6.13 MeV | O-16(n,p)N-16 |
+| Iodine purification / noble-gas degas removal 去除常數 | ~1/35 h / ~1/7 h | letdown + degasifier |
+
+### How it stays benign · 維持良性
+
+The activity states are **seeded at their analytic clean-fuel equilibrium** `A_eq = S/(λ+k)` on construction and on
+reset, so the plant launches already at steady state — DEI-131 ≈ 0.07 µCi/g, Xe-133 ≈ 30 µCi/g, **no cold-start
+transient and no spurious alarm**. The model is purely additive; nothing trips until a real trip, depressurization, or
+fuel-damage event drives the chemistry. New alarms: **DEI-131 > 1.0** (LCO), **DEI-131 > 60** (spike), **DEX-133 > 280**
+(noble gas), and **iodine-spike-in-progress**. Four new gauges expose DEI-131, DEX-133, the N-16 monitor and the
+letdown monitor; all strings are bilingual (EN + 繁體中文／粵語). No bundled assets — pure managed C#.
+
+各活度狀態於建構及重設時以解析清潔平衡 `A_eq = S/(λ+k)` **播種**，故機組啟動即處穩態：DEI-131 約 0.07 µCi/g、
+Xe-133 約 30 µCi/g，**無冷啟暫態、無誤報**。模型純屬加性；直至真實跳脫、洩壓或燃料損傷事件方驅動化學變化。新警報：
+**DEI-131 > 1.0**（LCO）、**DEI-131 > 60**（尖峰）、**DEX-133 > 280**（惰性氣體）連**碘尖峰進行中**。四個新儀表顯示
+DEI-131、DEX-133、N-16 監測同淨化排水監測；所有字串雙語（英文＋繁體中文／粵語）。無捆綁資產——純託管 C#。
+
+---
+
 ## 2026-06-25 — Rod Ejection Accident (RIA / REA, FSAR Ch 15.4.8) — super-prompt-critical excursion, prompt-Doppler self-limiting, peak fuel-enthalpy figure of merit · 彈棒事故（RIA／REA，FSAR 15.4.8）——超瞬發臨界功率脈衝、瞬發都卜勒自限、峰值燃料焓判據
 
 **Commit:** [`b5e771c`](https://github.com/codingmachineedge/WinForge/commit/b5e771c) on `feature/reactor-hyper`.
