@@ -9,6 +9,78 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Digital inverse-point-kinetics reactivity computer (reactimeter) · 數位反向點動力學反應性計算機（反應性計）
+
+**Commit:** [`cdf7761`](https://github.com/codingmachineedge/WinForge/commit/cdf7761) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+A real plant **reactivity computer** (reactimeter) — the instrument used in startup physics testing to
+**measure** control-rod worth, soluble-boron worth and moderator/isothermal temperature coefficients
+(MTC/ITC), and in rod-drop / rod-swap / Dynamic Rod Worth Measurement. Crucially it reconstructs the net
+core reactivity **purely from the measured neutron-flux signal n(t) alone**, by **inverting** the six-group
+point-kinetics equations:
+
+> ρ(t) = β_eff + (Λ\*/n)·(dn/dt − Σ_i λ_i C_i)
+
+It **never reads the engine's internally-computed reactivity**. Instead it integrates its **own**
+delayed-neutron precursor bank C_i from the flux history, using an analytic exponential integrator
+(piecewise-linear source, L-stable and non-negative for any step) and a low-pass-filtered flux derivative
+for the small prompt-jump term. Because it solves the kinetics independently, it **tracks but does not
+exactly echo** the true ρ — a small, authentic dynamic lag during fast transients, exactly as a field
+reactimeter behaves. That independence is the entire point: only a flux-driven instrument can *measure* an
+unknown rod/boron worth, whereas an ρ-echo would merely replay the known input. It is seeded at the
+assumed-critical steady state (C_i = β_i/(Λ\*·λ_i)·n) so it reads **ρ ≈ 0 at any equilibrium power**.
+
+真實電廠嘅**反應性計算機**（反應性計）——起動物理試驗用嚟**量度**控制棒價值、可溶硼價值、慢化劑／等溫溫度
+係數（MTC／ITC），以及落棒／換棒／動態棒價值量度嘅儀器。關鍵在於佢淨係由量到嘅中子通量訊號 n(t)，**反轉**
+六羣點動力學方程式去重建堆芯淨反應性：ρ(t) = β_eff + (Λ\*/n)·(dn/dt − Σ λ_i C_i)。佢**完全唔讀引擎內部
+已知嘅反應性**，而係由通量歷史自己積分一套緩發中子先驅核 C_i，用解析指數積分器（分段線性源、L-穩定、任何
+步長都非負）連低通濾波嘅通量導數處理細小嘅瞬跳項。因為佢獨立解動力學，所以會**跟住但唔會完全等於**真 ρ
+——喺快暫態有少少真實嘅動態滯後，同現場反應性計一樣。正因獨立，先可以淨靠通量響應**量度**未知棒／硼價值；
+若只係回放引擎 ρ 就毫無意義。佢以假設臨界穩態（C_i = β_i/(Λ\*·λ_i)·n）作初始播種，所以喺任何平衡功率都讀
+到 **ρ ≈ 0**。
+
+### Key quantitative facts / setpoints · 關鍵量化數據／設定點
+
+| Parameter · 參數 | Value · 數值 |
+|---|---|
+| Inverse-kinetics relation · 反向動力學關係 | ρ = β_eff + (Λ\*/n)(dn/dt − Σλ_i C_i) |
+| Kinetics parameters (engine-matched) · 動力學參數（與引擎一致） | 6-group β = {215,1424,1274,2568,748,273} pcm; λ = {0.0124,0.0305,0.111,0.301,1.14,3.01}/s; Λ\* = 2.0×10⁻⁵ s |
+| β_eff (cycle-scaled) · β_eff（隨壽期縮放） | 650.2 pcm BOL → ~585 pcm EOL (= $1.00) · 壽期初 650.2 pcm → 壽期末約 585 pcm |
+| Precursor update · 先驅核更新 | analytic C_i = C_i·e^(−λΔt) + (β_i/Λ\*λ_i)·[n₁ − (n₁−n₀)(1−e)/(λΔt)] |
+| Unit conversions · 單位換算 | pcm = ρ·10⁵; dollars = ρ/β_eff |
+| Asymptotic period · 漸近週期 | T = 1/(d ln n/dt), signed (+ rising, − falling) · 帶號（+升 −降） |
+| Startup Rate · 起動率 | SUR = 60/(T·ln10) = 26.06/T DPM (decades/min) |
+| Reference point · 參考點 | ρ = +50 pcm → T ≈ +200 s → SUR ≈ +0.13 DPM |
+| Flux-filter / ρ-display time constants · 通量濾波／顯示時間常數 | τ_flux ≈ 0.8 s, τ_ρ ≈ 0.5 s (smoothing on display only) |
+| Positive-rate advisory · 正速率警示 | SUR > +1.0 DPM |
+| n floor (division guard) · n 下限（除法保護） | 1×10⁻⁹ of rated (≈ source level) |
+
+### New telemetry · 新增遙測
+
+`MeasuredReactivityPcm`, `MeasuredReactivityDollars`, `MeasuredPeriodSeconds` (signed),
+`MeasuredStartupRateDpm` (signed), `ReactimeterPositiveRateAlarm`, plus a **Mark/Clear worth accumulator**
+(`MeasuredWorthPcm` / `MeasuredWorthDollars`, `ReactimeterHasMark`). A bilingual **Reactivity computer ·
+反應性計算機** panel is added to the NIS instrument row, showing live ρ (pcm and $), signed period and SUR,
+and the measured worth, with **Mark / Clear** buttons for rod/boron worth measurements.
+
+新增遙測：`MeasuredReactivityPcm`、`MeasuredReactivityDollars`、`MeasuredPeriodSeconds`（帶號）、
+`MeasuredStartupRateDpm`（帶號）、`ReactimeterPositiveRateAlarm`，連 **Mark/Clear 價值累加器**
+（`MeasuredWorthPcm`／`MeasuredWorthDollars`、`ReactimeterHasMark`）。NIS 儀表列新增雙語**反應性計算機**
+面板，即時顯示 ρ（pcm 同元）、帶號週期同起動率、量度價值，連**標記／清除**掣供棒／硼價值量度。
+
+### How to use · 點用
+
+To **measure** a rod or boron worth: click **Mark** to capture the reference ρ, make the maneuver (withdraw
+a bank, dilute boron), and read the integrated **Worth** field — the instrument arrives at the answer from
+the flux response alone, with no knowledge of the rod position or boron concentration that caused it.
+
+要**量度**棒或硼價值：撳 **Mark** 記低參考 ρ，做動作（提棒、稀釋硼），再睇積分嘅 **Worth** 欄——儀器淨靠
+通量響應得出答案，完全唔知道造成變化嘅棒位或硼濃度。
+
+---
+
 ## 2026-06-25 — Uncontrolled RCCA bank withdrawal accident (FSAR 15.4.1 HZP / 15.4.2 at-power) · 失控提棒事故（FSAR 15.4.1 熱零功率／15.4.2 滿載）
 
 **Commit:** [`4374795`](https://github.com/codingmachineedge/WinForge/commit/4374795) on `feature/reactor-hyper`.

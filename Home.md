@@ -209,7 +209,10 @@ steam-dump interlock @ 7 inHgA, and a low-vacuum turbine trip @ 8 inHgA → P-9 
 pump-ΔP ranges, validity flipping on RCP state, advisory below-top-of-fuel & LO-LO alarms), the matching
 post-TMI **Core Exit Thermocouples + Subcooling Margin Monitor** (NUREG-0737 II.F.2 — Type-K CETs to a
 1260 °C/2300 °F ceiling, SMM = Tsat − max(Thot, CET), WOG ERG FR-C ICC ORANGE @ 700 °F / RED @ 1200 °F
-driving the core-cooling CSF tile, advisory only), the full **Critical Safety Function Status Trees**
+driving the core-cooling CSF tile, advisory only), a **digital inverse-kinetics reactivity computer**
+(reactimeter — reconstructs net reactivity ρ from the measured neutron flux alone via inverse 6-group point
+kinetics, independent of the engine's internal ρ; reads ρ in pcm and dollars, signed asymptotic period and
+Startup Rate, with a Mark/Clear worth accumulator for measuring rod/boron worth from the flux response), the full **Critical Safety Function Status Trees**
 (Westinghouse ERG / SPDS — six functions S/C/H/P/Z/I graded GREEN→YELLOW→ORANGE→RED+invalid, each naming
 its entry Function Restoration Guideline, with a worst-of panel annunciator and highest-priority-tree
 callout), **AMSAC**
