@@ -184,7 +184,9 @@ distribution (axial offset / ΔI with a CAOC operating band), three-element SG f
 shrink/swell, a regenerative **feedwater-heating train** with a load-programmed final feedwater temperature
 (~38 → ~227 °C across 4 LP + deaerator + 2 HP heaters) driving the FSAR 15.1.1 loss-of-feedwater-heating
 overcooling event, a staged pressurizer overpressure ladder (spray → PORV → three staggered ASME code safety
-valves), a turbine Electro-Hydraulic Control (EHC) governor (load-rate limiting, first-stage pressure,
+valves) discharging into a **Pressurizer Relief Tank** (N₂-blanketed quench tank that heats/pressurizes/fills
+as reliefs lift, with a 100-psig rupture disc that vents to containment — the TMI-2 stuck-open-PORV cue),
+a turbine Electro-Hydraulic Control (EHC) governor (load-rate limiting, first-stage pressure,
 5 % droop, OPC + overspeed trip, P-9 anticipatory reactor trip), a synchronous **main generator electrical
 model** (excitation/AVR reactive power on a 1300 MVA / 24 kV / 0.90 PF capability curve — Constant-PF /
 Auto-voltage / Constant-MVAR / Manual-field modes giving MVAR, power factor, terminal voltage, field & stator

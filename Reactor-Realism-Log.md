@@ -9,6 +9,100 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Pressurizer Relief Tank (PRT) — quench-tank mass/energy model + 100-psig rupture disc venting to containment · 穩壓器釋壓缸——急冷缸質能模型連 100 psig 爆破片洩往安全殼
+
+**Commit:** [`3b2a39c`](https://github.com/codingmachineedge/WinForge/commit/3b2a39c) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+The sim already modelled the pressurizer **PORV** and three **ASME code safety valves**, but their
+discharge simply vanished — pressure was decremented into a void. Real Westinghouse plants route every one
+of those reliefs, through a sparger, into the **Pressurizer Relief Tank (PRT)** — a passive quench tank of
+subcooled water under a **nitrogen cover gas** that condenses the discharged steam. This run adds that tank
+as a lumped mass/energy node, so the PRT now **heats up, pressurizes and fills** whenever a relief path is
+open — and bursts its **rupture disc** if a relief sticks open:
+
+- **Water pool — first-law open-system balance.** The discharge the PORV/safety logic already produces
+  (tracked as an equivalent primary-pressure decrement) is converted to a steam mass flow (~**30 kg/s** for a
+  stuck-open PORV) carrying saturated-steam enthalpy **≈ 2.595 MJ/kg** (at the ~16.2 MPa relief setpoint). The
+  pool mass and temperature integrate that incoming enthalpy minus the pool's own, so the water **warms** as
+  it quenches the steam.
+- **Cover-gas pressure.** PRT total pressure = **N₂ partial pressure** (ideal gas, fixed mass, compressed as
+  the condensate raises the water level and shrinks the gas space) **+ the water-vapour partial pressure** of
+  the warming pool (Buck saturation equation). Both rise together, so a hot PRT is also a high-pressure PRT.
+- **Rupture disc → containment.** A latching, non-reclosing **rupture disc bursts at ~100 psig** and vents the
+  tank to containment, adding a pressurization drive and dumping the inventory toward the **sump** — exactly
+  the path by which a stuck-open PORV floods a containment basement.
+- **Why it matters (the TMI-2 lesson).** A **rising, hot PRT** (temperature, pressure and level all climbing
+  with no relief *commanded*) is the canonical diagnostic that a PORV or code safety is **leaking or stuck
+  open**. At Three Mile Island Unit 2 (1979) the open-PORV indication was a valve-*command* light, not
+  valve-*position*; the genuinely-hot relief tank was the real cue the valve had stuck open. Modelling the PRT
+  turns that into a readable instrument.
+
+模擬本來已經有穩壓器 **PORV** 同三個 **ASME 規範安全閥**，但佢哋嘅排放憑空消失——壓力只係扣去虛空。真實西屋
+電廠會將每一路釋壓，經噴灑器送入**穩壓器釋壓缸（PRT）**——一個氮氣覆蓋下嘅過冷水急冷缸，將排出嘅蒸汽凝結。
+本次將呢個缸加入做集總質能節點，所以一有釋壓閥開，釋壓缸就會**升溫、升壓、上水**；若釋壓閥卡開，**爆破片**就爆：
+
+- **水池——開放系統第一定律平衡**：將閥邏輯已產生嘅排放（以等效一次側壓降追蹤）換算成蒸汽質量流量（卡開
+  PORV 約 **30 kg/s**），帶飽和蒸汽焓 **約 2.595 MJ/kg**（約 16.2 MPa 釋壓整定）。水池質量同溫度積分入口焓減
+  去水池本身焓，所以水池一邊急冷蒸汽一邊**升溫**。
+- **覆蓋氣壓力**：釋壓缸總壓 = **氮氣分壓**（理想氣體、固定質量，凝結水抬升水位、壓縮氣空間）**＋升溫水池嘅
+  水蒸氣分壓**（Buck 飽和方程）。兩者齊升，所以熱嘅釋壓缸亦係高壓嘅釋壓缸。
+- **爆破片 → 安全殼**：閂鎖、不回座嘅**爆破片喺約 100 psig 爆裂**，將缸洩往安全殼，產生升壓驅動並將存量倒入
+  **集水坑**——正正係卡開 PORV 淹浸安全殼底層嘅途徑。
+- **點解重要（三哩島教訓）**：**升溫又上壓嘅釋壓缸**（溫度、壓力、水位齊升而無人指令釋壓）係 PORV 或規範安全閥
+  **洩漏或卡開**嘅典型徵兆。1979 年三哩島二號機，PORV「開」指示其實係閥**指令**燈而非閥**位置**；真正變熱嘅
+  釋壓缸先係閥卡開嘅真實線索。模擬釋壓缸令呢個徵兆變成可讀儀表。
+
+### Key quantitative facts / parameters · 關鍵數據／參數
+
+| Parameter · 參數 | Value · 數值 |
+|---|---|
+| Tank volume · 缸容積 | 51 m³ (~1800 ft³), Westinghouse 4-loop |
+| Normal water inventory · 正常水量 | ~33 000 kg (~65 % full) |
+| Normal pool temperature · 正常水溫 | 49 °C / 120 °F |
+| N₂ cover-gas blanket · 氮氣覆蓋壓力 | ~1.2 bar abs (~3 psig) |
+| Incoming steam enthalpy · 入口蒸汽焓 | ≈ 2.595 MJ/kg (sat. steam at ~16.2 MPa) |
+| Stuck-open-PORV discharge · 卡開 PORV 排放 | ~30 kg/s |
+| **Rupture-disc burst setpoint · 爆破片爆裂整定** | **100 psig (0.79 MPa abs)** |
+| High-pressure alarm · 高壓警報 | 8 psig |
+| High-temperature alarm · 高溫警報 | 60 °C / 140 °F |
+| Level alarms (hi / lo) · 水位警報（高／低） | 92 % / 50 % |
+
+> Setpoint note · 整定備註: the **100 psig** burst is the Westinghouse 4-loop UFSAR figure. The ~200 psig
+> value sometimes quoted is the **TMI-2 (B&W)** disc and applies to a different plant class — used here only
+> as the diagnostic-training narrative, not as the constant.
+
+### Telemetry & alarms · 遙測與警報
+
+Three new gauges — **PRT pressure** (psig, with `discharging` / `DISC BURST` annotation), **PRT temp** (°F),
+**PRT level** (%) — plus four new bilingual annunciators: **PRT PRESS HI**, **PRT TEMP HI**,
+**PRT LEVEL ABNORMAL**, **PRT RUPTURE DISC BURST**.
+
+三個新錶——**釋壓缸壓力**（psig，附「排放中／爆破片爆」標註）、**釋壓缸溫度**（°F）、**釋壓缸水位**（%）——
+加四個新雙語警報：**釋壓缸壓力高**、**釋壓缸溫度高**、**釋壓缸水位異常**、**釋壓缸爆破片爆裂**。
+
+### Safety / non-destructiveness · 安全性／非破壞性
+
+The PRT is **one-way coupled**: it only *consumes* the relief decrement the existing valve logic already
+produces and **never writes RCS pressure**, so enabling it cannot destabilise the calibrated primary loop.
+The rupture disc and its containment/sump coupling stay **inert until a disc actually bursts** (an emergent
+consequence of a sustained stuck-open relief, not a toggle), and the alarms are read-only. No meltdown-arm
+or real-shutdown behaviour is touched.
+
+釋壓缸為**單向耦合**：只**消耗**現有閥邏輯產生嘅釋壓量，**絕不改寫 RCS 壓力**，所以啟用佢唔會擾亂已校準嘅
+一次側。爆破片同其安全殼／集水坑耦合，**喺爆破片真正爆裂之前一直惰性**（係持續卡開釋壓嘅湧現後果，並非開關），
+警報亦只讀。完全唔觸碰熔毀啟動或真實關機行為。
+
+### Screenshots · 截圖
+
+Skipped this run — per the scheduled-run environment, interactive computer-use screenshot access cannot be
+granted unattended, so the app was not launched (no stray process left behind). The change is verified by a
+clean `dotnet build -c Debug -p:Platform=x64` (0 errors). · 本次略過：排程環境無法在無人值守下取得互動式
+螢幕截圖權限，故未啟動程式（亦無遺留程序）。改動已以乾淨建置（0 錯誤）驗證。
+
+---
+
 ## 2026-06-25 — Regenerative feedwater-heating train + final feedwater temperature, with the FSAR 15.1.1 loss-of-feedwater-heating overcooling event · 再生式給水加熱系統連最終給水溫度，加 FSAR 15.1.1 喪失給水加熱過冷事故
 
 **Commit:** [`08f2a6a`](https://github.com/codingmachineedge/WinForge/commit/08f2a6a) on `feature/reactor-hyper`.
