@@ -9,6 +9,82 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Containment hydrogen combustion control (10 CFR 50.44) — PARs, glow-plug igniters, AICC deflagration · 安全殼可燃氣體控制（10 CFR 50.44）——被動複合器、輝光點火器、AICC 爆燃
+
+**Commit:** [`f13f46c`](https://github.com/codingmachineedge/WinForge/commit/f13f46c) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+The cladding model already generated **hydrogen mass** from the high-temperature **Zr + 2H₂O → ZrO₂ + 2H₂**
+oxidation (full-core ≈ **1141 kg**), but that H₂ vanished into a number. This run gives it somewhere to go: the
+**containment atmosphere**. The cumulative airborne H₂ is converted to a **volume-percent concentration** against
+the live atmosphere mole count (PV = nRT over the **73,624 m³ / 2.6×10⁶ ft³** large-dry free volume), using the
+*additive-mole* form `vol% = 100·n_H₂ / (n_atm + n_H₂)` — correct for a sealed fixed-volume building and bounded
+below 100 %. The full-core 1141 kg release reads **≈ 15 vol%**, deep in the detonable regime, matching reality.
+
+Two real mitigation paths act on it, per **10 CFR 50.44 "Combustible gas control"**:
+
+- **Passive Auto-catalytic Recombiners (PARs)** — always passive, no control. A **50-unit AREVA FR380-class**
+  bank, each removing **≈ 5 kg H₂/hr at 4 vol%**, modelled **first-order in H₂ concentration and ∝ pressure**,
+  starting at the **~1 vol%** catalytic onset and **O₂-limited** under starvation. The bank trickles hundreds of
+  kg out over hours.
+- **Distributed Ignition System (glow-plug igniters)** — **operator-armed, default OFF**. When armed *and*
+  powered (de-energized in a station blackout), the **~930 °C / 1700 °F** glow plugs deliberately burn H₂ down to
+  the **4.1 vol% lean limit** so it never reaches detonable concentrations. Arming **late, above ~13 vol%**, lights
+  it in the detonable band → **DDT/detonation** (doubled spike), the realistic late-actuation hazard.
+
+A **spontaneous deflagration** fires when a flammable, all-direction-propagating mixture (**≥ 9 vol%**) finds an
+ignition source, burning the whole airborne inventory in one shot and depositing a **one-shot AICC pressure +
+temperature spike** that the existing containment relaxation (passive sinks / fan coolers / spray) then bleeds
+down — the sharp-rise/minutes-decay shape of the **TMI-2** burn. A **steam-inerting** proxy (a hot, pressurized
+building is steam-rich) suppresses combustion during the blowdown phase and only lets it burn once sprays/fans
+condense the steam back down — exactly the TMI-2 sequencing (burn ≈ 10 h in). Every term is **zero with no H₂
+present**, so normal operation is provably unaffected.
+
+包殼模型本已由高溫 **Zr + 2H₂O → ZrO₂ + 2H₂** 氧化產生**氫氣質量**（全堆芯約 **1141 kg**），但氫氣只係一個
+數字。今次畀佢一個去處：**安全殼大氣**。累積飄散氫氣按即時大氣莫耳數換算成**體積百分比**（PV=nRT，**73,624
+立方米／2.6×10⁶ 立方呎**大型乾式自由容積），用*疊加莫耳*式 `體積% = 100·n_H₂ / (n_atm + n_H₂)`——適用於密封
+定容安全殼，且恆小於 100%。全堆芯 1141 kg 釋放讀數**約 15%**，深入可爆炸範圍，符合現實。
+
+按 **10 CFR 50.44「可燃氣體控制」**，兩條真實緩解路徑作用其上：
+
+- **被動自催化複合器（PARs）**——長期被動、無操作。**50 台 AREVA FR380 級**機組，每台 4% 時除氫**約 5 kg/h**，
+  按**對氫氣濃度一階、對壓力成正比**建模，**約 1%** 催化起始，缺氧時**受氧限制**。整組數小時內慢慢除走數百 kg。
+- **分佈式點火系統（輝光塞）**——**操作員備妥、預設關閉**。備妥且有電（全廠斷電時斷電）時，**約 930°C／1700°F**
+  輝光塞將氫氣燒到 **4.1% 貧燃下限**，使其永不達可爆炸濃度。**過 ~13% 先遲備妥**會喺可爆炸帶點燃 → **爆轟**
+  （尖峰加倍），即真實嘅遲動作風險。
+
+當可燃、全方向傳播嘅混合物（**≥ 9%**）遇到點火源時觸發**自發爆燃**，一次燒晒飄散存量，加一次性 **AICC 壓力＋
+溫度尖峰**，再由現有安全殼弛豫（被動熱阱／風機冷卻器／噴淋）衰減——即**三哩島二號**燃燒嘅急升／數分鐘衰減形態。
+**蒸汽惰化**代理（熱而加壓嘅安全殼蒸汽豐富）喺洩壓階段抑制燃燒，直至噴淋／風機把蒸汽凝結後先燃燒——正合三哩島二號
+時序（約 10 小時後燃燒）。**無氫氣時各項皆為零**，故正常運行可證不受影響。
+
+### Key quantitative facts · 關鍵量化數據
+
+| Parameter · 參數 | Value · 數值 |
+|---|---|
+| Containment free volume · 安全殼自由容積 | 73,624 m³ (2.6×10⁶ ft³), large-dry PWR |
+| Lower flammability limit (upward) · 可燃下限（向上） | **4.0 vol%** H₂ |
+| All-direction propagation · 全方向傳播 | **9.0 vol%** |
+| DDT / detonable band · 爆轟／可爆炸帶 | **13–65 vol%** (peak hazard ~29.5%) |
+| 10 CFR 50.44(c)(2) reg limit · 法規上限 | **10 vol%**, uniformly distributed |
+| Steam inerting · 蒸汽惰化 | ≥ **55 vol%** steam → non-flammable |
+| O₂ floor for combustion · 燃燒氧氣下限 | **5 vol%** O₂ |
+| PAR bank · 複合器組 | **50 units**, ~5 kg/h/unit at 4 vol% (~250 kg/h bank) |
+| Igniter surface temp · 點火器表面溫度 | **~930 °C / 1700 °F** |
+| AICC spike · AICC 尖峰 | ~**32 kPa** & ~**78 °C** per vol% burned; cap ~8 atm / ~2500 K |
+| Source stoichiometry · 源項化學計量 | Zr + 2H₂O → ZrO₂ + 2H₂ (0.0442 kg H₂/kg Zr) |
+| TMI-2 validation · 三哩島二號驗證 | ~8 vol% burn → ~28 psig spike, no containment failure |
+
+### New UI · 新介面
+
+Five gauges (**Containment H₂** 0–10 vol% wide-range monitor per RG 1.97, **Containment O₂**, **PAR recombiner
+rate**, **H₂ igniters** state, **last burn peak**), five alarms (H₂ FLAMMABLE / H₂ > 10% / H₂ DETONABLE / IGNITERS
+ON / DEFLAGRATION), and an **Arm H₂ igniters** toggle under *Combustible-gas control* (default OFF). · 五個儀錶、
+五個警報、一個*可燃氣體控制*下嘅**啟用氫氣點火器**開關（預設關閉）。
+
+---
+
 ## 2026-06-25 — Quadrant Power Tilt Ratio (QPTR, LCO 3.2.4) + dropped-RCCA fault · 象限功率傾斜比（QPTR，LCO 3.2.4）連落棒故障
 
 **Commit:** [`180b80a`](https://github.com/codingmachineedge/WinForge/commit/180b80a) on `feature/reactor-hyper`.

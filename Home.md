@@ -210,8 +210,11 @@ monitor against the ±100 °F/hr limit, and Low-Temperature Overpressure Protect
 a low cold setpoint below the enable temperature), **Quadrant Power Tilt Ratio** (QPTR, Tech-Spec LCO 3.2.4 —
 four ex-core power-range channels N-41…N-44, max/avg azimuthal tilt with a 1.02 limit above 50% RTP, a
 dropped-RCCA fault that depresses one quadrant and inserts ~−200 pcm, the QPTR peaking penalty eroding W-3 DNBR
-margin, and an LCO 3.2.4 required-power-reduction advisory), and design-basis accident scenarios (LOCA, SBO, LOFW,
-ATWS, xenon restart, SGTR, MSLB, RCP seal LOCA). See the [[Reactor-Realism-Log]] for the per-run changelog.
+margin, and an LCO 3.2.4 required-power-reduction advisory), **containment combustible-gas control** (10 CFR
+50.44 — Zr–steam hydrogen tracked into the containment atmosphere as a vol-% concentration, NUREG/CR-3468
+flammability/detonation limits, a passive auto-catalytic-recombiner bank and an operator-armed glow-plug
+ignition system, and a TMI-2-calibrated AICC deflagration pressure spike), and design-basis accident scenarios
+(LOCA, SBO, LOFW, ATWS, xenon restart, SGTR, MSLB, RCP seal LOCA). See the [[Reactor-Realism-Log]] for the per-run changelog.
 
 在 `feature/reactor-hyper` 分支，WinForge 內含逐步建構、貼近物理的**西屋四迴路壓水式反應堆**模擬。逐次改進
 記錄見 [[Reactor-Realism-Log]]。
