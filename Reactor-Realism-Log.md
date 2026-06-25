@@ -9,6 +9,87 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Core Exit Thermocouples + Subcooling Margin Monitor (post-TMI ICC, NUREG-0737 II.F.2) · 堆芯出口熱電偶連過冷度監測（TMI 後堆芯冷卻不足儀表，NUREG-0737 II.F.2）
+
+**Commit:** [`cacf2f7`](https://github.com/codingmachineedge/WinForge/commit/cacf2f7) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+After **Three Mile Island**, **NUREG-0737 Item II.F.2** required every PWR to add **Inadequate Core Cooling
+(ICC) instrumentation** — a three-part set that tells the crew *whether the core is actually being cooled*:
+**(1) RVLIS** reactor-vessel level (already in the sim), **(2) Core Exit Thermocouples (CETs)**, and **(3) a
+Subcooling Margin Monitor (SMM)**. This run adds the remaining two thirds, completing the triad.
+
+**Core Exit Thermocouples** are ~50–65 **Type-K (Chromel–Alumel)** thermocouples mounted at the *outlet* of
+fuel assemblies across the core. In normal subcooled operation a CET reads a few °C above the loop hot-leg RTD
+(`Thot`). But when the core **uncovers** (small-break LOCA, boil-off after loss of feed), the exposed fuel sits
+in **superheated steam**, and the CET — unlike a hot-leg RTD that stays in liquid — climbs rapidly toward the
+cladding temperature. That makes the **highest valid CET** the single best real-time indicator of core uncovery,
+and the entry signal for the Westinghouse ERG **FR-C (core-cooling) Critical Safety Function** function-restoration
+procedures. The model blends `CoreExitTempC` from `Thot` toward `max(Tsat, CladTempC)` by an
+exposure × decay-heat weight, through a 6 s thermowell lag, clamped to the qualified **1260 °C (2300 °F)** ceiling.
+
+The **Subcooling Margin Monitor** computes `SMM = Tsat(P) − max(Thot, CET)` — the conservative *higher-of*
+reference. Positive = sub-cooled liquid; zero = saturation; **negative = superheat**, a direct ICC indication.
+The monitor and the ICC RED/ORANGE status are **advisory/diagnostic only** — like RVLIS and the W-3 DNBR
+readout they are never read by the protection system and command **no automatic scram**; the response is
+operator/EOP-driven.
+
+繼**三哩島**事故後，**NUREG-0737 II.F.2** 要求每座壓水堆加裝**堆芯冷卻不足（ICC）儀表**——三件套，用以告知
+操作員*堆芯是否真正受到冷卻*：**(1) RVLIS** 壓力容器水位（模擬已有）、**(2) 堆芯出口熱電偶（CET）**、
+**(3) 過冷度監測（SMM）**。本次加入餘下兩件，完成三件套。
+
+**堆芯出口熱電偶**為約 50–65 支 **K 型（鎳鉻–鎳鋁）**熱電偶，裝於全堆芯燃料組件*出口*。正常過冷運行時 CET 讀
+數略高於迴路熱腿 RTD（`Thot`）。但堆芯**裸露**（小破口 LOCA、失水後沸乾）時，外露燃料處於**過熱蒸汽**中，CET
+（不似仍浸於液體嘅熱腿 RTD）會迅速向包殼溫攀升。故**最高有效 CET** 係堆芯裸露最佳即時指標，亦係西屋 ERG
+**FR-C（堆芯冷卻）安全功能**恢復程序嘅進入訊號。模型按裸露度 × 衰變熱權重，將 `CoreExitTempC` 由 `Thot` 混合
+向 `max(Tsat, 包殼溫)`，經 6 秒套管滯後，並限於合格上限 **1260 °C（2300 °F）**。
+
+**過冷度監測** 計算 `SMM = Tsat(P) − max(熱腿溫, CET)`——保守「取大者」基準。正值＝過冷液；零＝飽和；
+**負值＝過熱**，即直接嘅 ICC 指示。本監測連 ICC 紅／橙狀態僅屬**提示／診斷**——同 RVLIS、W-3 DNBR 一樣永不
+被保護系統讀取，亦**不觸發自動停堆**；響應由操作員／EOP 主導。
+
+### Key quantitative facts · 主要量化事實
+
+| Item · 項目 | Value · 數值 | Source · 來源 |
+|---|---|---|
+| Sensor type · 感測器類型 | Type-K (Chromel–Alumel), ~41 µV/°C · K 型（鎳鉻–鎳鋁） | R.G. 1.97 |
+| CET count · 熱電偶數量 | ~50–65 incore, ≥2 valid per quadrant · 約 50–65 支堆內 | NUREG-0737 II.F.2 |
+| Qualified range · 合格量程 | 200–2300 °F (93–1260 °C); ceiling 1260 °C · 上限 1260 °C | R.G. 1.97 Cat 1 |
+| Normal full-power CET · 滿功率正常值 | ≈ `Thot` + ~3 °C (321–327 °C) | — |
+| SMM definition · 過冷度定義 | `Tsat(P) − max(Thot, CET)` (higher-of) · 取大者 | WOG ERG |
+| **ICC RED (FR-C.1)** · 紅燈 | CET ≥ **1200 °F (649 °C)** — core damage imminent · 堆芯受損在即 | WOG ERG FR-C |
+| **ICC ORANGE (FR-C.2)** · 橙燈 | CET ≥ **700 °F (371 °C)** *or* subcooling ≤ 0 · 或失去過冷 | WOG ERG FR-C |
+| Thermowell response lag · 套管響應滯後 | 6 s (first-order) · 一階 | tuning |
+| Actuation · 致動 | **Advisory only — no auto scram/ESF** · 僅提示，不自動停堆 | — |
+
+### How it surfaces in the UI · 介面呈現
+
+- **Core exit TC (CET) · 堆芯出口熱電偶** gauge — 200–2300 °F dial; reads °F + °C and appends `ICC ORG` / `ICC RED`.
+- **Subcooling margin (SMM) · 過冷度監測** gauge — −30…+120 °C; shows `subcooled` (過冷) or `SUPERHEAT` (過熱) below zero.
+- The existing **FR-C "C Cooling" Critical-Safety-Function tile** now turns ORANGE/RED off the CET/SMM ICC flags.
+- Two new annunciator windows (`ICC ORANGE (FR-C.2)`, `ICC RED — CET >1200°F`) and a `CET` line on the compact status widget.
+
+To watch it: trip the reactor and run a small-break LOCA / loss-of-feed scenario so the core boils down — the
+CET separates from `Thot`, SMM crosses into superheat, and the FR-C tile escalates ORANGE → RED.
+
+### Implementation notes · 實作備註
+
+`Services/ReactorSimService.cs` — new `StepCet(double dt)` instrument (mirrors `StepRvlis`): **purely additive,
+display-only**. It reads post-tick `Thot` / `PrimaryPressure` / `CladTempC` / `CollapsedLevelFrac` /
+`CoreExposedFrac` / `DecayHeatFraction` and writes **only** `CoreExitTempC`, `CetSubcoolingMarginC` and two
+advisory alarms — never kinetics/thermal/inventory/damage, so the meltdown/ECCS path is provably unaffected.
+Called after `StepCladding` on both the normal and meltdown tick paths. UI in `Pages/ReactorModule.xaml.cs`
+and `Pages/ReactorWindows.cs`. All new strings bilingual (EN + 繁體/粵語). Build clean, **0 errors**.
+
+### Screenshots · 截圖
+
+Skipped this run — computer-use screen capture cannot be granted in the unattended scheduled-run environment,
+so the app was not launched (no stray process left). The change is verified by a clean `dotnet build` (0 errors).
+· 本次略過：排程無人值守環境無法授予螢幕擷取權限，故未啟動程式（亦無遺留程序）。改動已以乾淨建置（0 錯誤）驗證。
+
+---
+
 ## 2026-06-25 — RCS Pressure–Temperature limits (10 CFR 50 App G) + LTOP/COMS · 反應堆壓力容器 P/T 操作限值（10 CFR 50 附錄G）連低溫超壓保護 LTOP/COMS
 
 **Commit:** [`3daf7e1`](https://github.com/codingmachineedge/WinForge/commit/3daf7e1) on `feature/reactor-hyper`.

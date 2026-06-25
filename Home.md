@@ -198,7 +198,10 @@ safety limits), a main-condenser vacuum / backpressure model (circulating-water-
 gross MWe via an exhaust-pressure curve, with a degrading-vacuum alarm @ 5 inHgA, a condenser-available
 steam-dump interlock @ 7 inHgA, and a low-vacuum turbine trip @ 8 inHgA → P-9 reactor trip), a post-TMI
 **RVLIS** reactor-vessel level instrument (NUREG-0737 II.F.2 — full/upper collapsed-level + dynamic-head
-pump-ΔP ranges, validity flipping on RCP state, advisory below-top-of-fuel & LO-LO alarms), **AMSAC**
+pump-ΔP ranges, validity flipping on RCP state, advisory below-top-of-fuel & LO-LO alarms), the matching
+post-TMI **Core Exit Thermocouples + Subcooling Margin Monitor** (NUREG-0737 II.F.2 — Type-K CETs to a
+1260 °C/2300 °F ceiling, SMM = Tsat − max(Thot, CET), WOG ERG FR-C ICC ORANGE @ 700 °F / RED @ 1200 °F
+driving the core-cooling CSF tile, advisory only), **AMSAC**
 diverse ATWS mitigation (10 CFR 50.62 — C-20 40 % arming, SG lo-lo / loss-of-MFW logic, 25 s delay →
 turbine trip + AFW, no rod insertion, peak pressure bounded below the ~3200 psia ASME Level C limit,
 with a "defeat AMSAC" demo toggle), **Appendix-G P/T limits + LTOP/COMS** (10 CFR 50 App G reactor-vessel
