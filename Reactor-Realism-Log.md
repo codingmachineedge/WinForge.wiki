@@ -9,6 +9,102 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Main generator electrical model: excitation/AVR reactive power + grid synchroscope + ANSI generator protection · 主發電機電氣模型：勵磁／自動電壓調節無功＋併網同步示波器＋ANSI 發電機保護
+
+**Commit:** [`94ce3f5`](https://github.com/codingmachineedge/WinForge/commit/94ce3f5) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+Until now the turbine produced only **real power** (MWe) — the generator's *electrical* side was missing.
+This run adds the synchronous **main generator** as a proper electrical machine on top of the existing EHC.
+The governor sets real power **P**; the **excitation / AVR** now sets reactive power **Q**, and from those two
+the model derives the full control-room electrical picture, plus grid synchronization and protective relaying:
+
+- **Excitation / AVR (reactive power).** Four selectable modes, all clamped to the reactive-**capability
+  (D-) curve** (+567 MVAR overexcited rotor/field-heating limit, −350 MVAR underexcited end-core/stability
+  limit): **Constant-PF** (default, 0.90 lagging → Q = P·tan(acos PF), ~557 MVAR at full load), **Auto-voltage**
+  (droop-compensated terminal-voltage regulator), **Constant-MVAR**, and **Manual field**. A first-order
+  exciter lag (τ ≈ 0.5 s) tracks Q to demand. Terminal voltage (24 kV), power factor (lead/lag), field current
+  (~1.0 p.u. at rated), and stator ammeter current all fall out algebraically.
+- **Grid frequency & synchroscope.** Frequency is locked to **60.0 Hz** when synchronized, otherwise derived
+  from shaft speed. While the breaker is open a phase-angle integrator (∫ slip dt) drives a synchroscope, and
+  an **ANSI-25 sync-check** asserts only inside the close window (≤ 0.067 Hz slip, ± 10°, ± 5 % volts). An
+  optional **sync interlock** (default **OFF**, so the existing breaker toggle is unchanged) gates closing.
+- **Generator protective relays (ANSI device numbers).** **32** reverse-power (sequential anti-motoring),
+  **40** loss-of-field (two MVAR/impedance zones), **24** volts-per-hertz overexcitation, **27/59** under/over-
+  voltage, **81O/81U** over/under-frequency. Each uses a definite-time accumulated-time-above-pickup timer and
+  fires a single **86 lockout** `GeneratorTrip()` that opens the breaker and calls the existing `TripTurbine()`;
+  the **pre-existing anticipatory reactor-trip permissive** (armed on an open generator breaker at power) does
+  the rest. Hand-reset, like the turbine trip.
+
+至今汽輪機只產生**實功率**（MWe），缺少發電機的**電氣**側。本次在既有電液調速之上，把同步**主發電機**加為
+完整電氣機械：調速器設實功率 **P**，**勵磁／自動電壓調節（AVR）**現設無功 **Q**，再導出整個控制室電氣畫面，
+連同併網與保護繼電。**勵磁／AVR（無功）**：四種模式，全部受無功**能力曲線**箝位（過勵 +567 MVAR 轉子加熱
+限值、欠勵 −350 MVAR 定子端鐵心／穩定限值）——**固定功率因數**（預設 0.90 滯後，Q = P·tan(acos PF)，滿載約
+557 MVAR）、**自動電壓**（含下垂補償）、**固定無功**、**手動勵磁**；勵磁機一階滯後（τ ≈ 0.5 s）。機端電壓
+（24 kV）、功率因數（超前／滯後）、勵磁電流（額定約 1.0 pu）、定子電流皆代數導出。**電網頻率與同步示波器**：
+併網時鎖定 **60.0 Hz**，否則按軸轉速；斷路器打開時相角積分器驅動示波器，**ANSI-25 同步檢查**僅於合閘窗口內
+成立（轉差 ≤ 0.067 Hz、± 10°、電壓 ± 5 %）；可選**同步聯鎖**（預設**關**，故既有合閘鍵不變）。**保護繼電器**
+（ANSI）：**32** 逆功率（順序防電動化）、**40** 失磁（兩區）、**24** V/Hz 過勵、**27/59** 低／過電壓、**81O/81U**
+過／低頻；各用定時計時器，觸發單一 **86 閉鎖** `GeneratorTrip()`，打開斷路器並呼叫既有 `TripTurbine()`，其餘
+由既有預期反應堆跳脫許可完成；與汽輪機跳脫一樣手動重置。
+
+### Key quantitative facts / setpoints · 關鍵量化數據／設定點
+
+| Parameter · 參數 | Value · 數值 |
+|---|---|
+| Nameplate · 銘牌 | 1300 MVA · 24 kV · 0.90 PF lag · 1800 rpm 4-pole · 60 Hz |
+| Rated operating point · 額定運轉點 | 1150 MW → S = 1277.8 MVA, **Q ≈ 557 MVAR** lagging |
+| Reactive capability · 無功能力 | overexcited +567 MVAR · underexcited −350 MVAR |
+| Field current · 勵磁電流 | ~1.0 p.u. at rated; ceiling ~2.6 p.u. |
+| Stator current (rated) · 定子電流（額定） | ~30,700 A at 24 kV |
+| AVR exciter lag / droop · 勵磁滯後／下垂 | τ ≈ 0.5 s · 5 % reactive droop |
+| Sync-check (25) window · 同步檢查窗口 | ≤ 0.067 Hz slip · ± 10° · ± 5 % volts |
+| 32 reverse power · 逆功率 | P < −1 % rated (−11.5 MW), 30 s (sequential) |
+| 40 loss of field · 失磁 | Q < −0.60 p.u. @ 0.75 s · Q < −1.00 p.u. @ 0.20 s |
+| 24 volts-per-hertz · 過勵 V/Hz | > 1.20 p.u. V/Hz, 2 s |
+| 27 / 59 voltage · 低／過電壓 | 27: < 0.80 p.u. @ 2 s · 59: > 1.10 @ 5 s / > 1.30 @ 0.2 s |
+| 81O / 81U frequency · 過／低頻 | 81O: > 62.0 Hz @ 2 s · 81U: < 57.5 Hz @ 10 s |
+
+### How to drive it · 操作方式
+
+- Run the plant to power and close the **generator breaker**. New gauges read **Reactive power** (~557 MVAR
+  lag), **Terminal voltage** (24 kV), **Power factor** (0.90), **Grid frequency** (60.0 Hz), **Field current**
+  (~1.0 pu). The schematic shows MVAR/PF/kV/Hz under the MWe readout and a `SYNCED` / synchroscope angle tag. ·
+  升至功率並合上**發電機開關**；新增錶頭顯示無功（約 557 MVAR 滯後）、機端電壓（24 kV）、功率因數（0.90）、
+  電網頻率（60.0 Hz）、勵磁電流（約 1.0 pu）；示意圖於 MWe 下方顯示 MVAR/PF/kV/Hz 及 `SYNCED`／同步角。
+- Switch the **Excitation / AVR mode** combo and drag the voltage / PF / MVAR / manual-field sliders to move
+  along the capability curve. Turn on the **Sync interlock** to require the 25 window before the breaker will
+  close. **Gen protection armed** (default ON) plus a **Reset gen lockout (86)** button. · 切換**勵磁／AVR
+  模式**並拖動電壓／功率因數／無功／手動勵磁滑桿沿能力曲線移動；開啟**同步聯鎖**後須滿足 25 窗口方可合閘；
+  **發電機保護啟用**（預設開）連**重置發電機閉鎖（86）**按鈕。
+- A loss-of-field, V/Hz, voltage or frequency excursion, or sustained motoring after a steam loss, trips the
+  **86 lockout** → breaker open → turbine trip → (at power) anticipatory reactor trip. · 失磁、V/Hz、電壓或
+  頻率越限，或失汽後持續電動化，會觸發 **86 閉鎖**→斷路器打開→汽輪機跳脫→（在功率時）預期反應堆跳脫。
+
+### Safety / single-writer contract · 安全／單一寫入合約
+
+Purely the electrical/turbine-trip path: `GeneratorTrip()` writes only `GeneratorBreakerClosed=false`, the trip
+label, and calls the existing non-destructive `TripTurbine()`. No new code touches the meltdown-arm,
+`Scram()`, or shutdown-countdown paths; the reactor scram that follows is the unchanged pre-existing
+anticipatory permissive. · 純電氣／汽輪機跳脫路徑：`GeneratorTrip()` 只寫 `GeneratorBreakerClosed=false`、
+跳脫標籤並呼叫既有非破壞性 `TripTurbine()`；不觸碰熔毀啟用、`Scram()` 或關機倒數路徑。
+
+### Research · 研究
+
+Multi-agent ultracode pass (3 parallel research agents → synthesis): synchronous-generator ratings &
+capability curve (IEEE/ANSI C50.13), AVR/excitation & sync-check practice (IEEE 421.5 · ANSI 25), and
+generator protective-relay setpoints/timers & unit-trip logic (IEEE C37.102 / C37.106), distilled into a
+build-ready managed-C# spec matching the existing single-writer `UpdateSecondary` integrator.
+
+### Screenshots · 截圖
+
+Skipped this run — computer-use screenshot access cannot be granted in the unattended scheduled-run
+environment. The change is verified by a clean `dotnet build` (0 errors). · 本次略過：無人值守排程環境無法授予
+computer-use 截圖權限。改動已以乾淨建置（0 錯誤）驗證。
+
+---
+
 ## 2026-06-25 — Loss-of-flow & RCP locked-rotor accidents (FSAR Ch 15.3.2 / 15.3.3 · SRP NUREG-0800 15.3) + rods-in-DNB figure of merit · 反應堆冷卻劑流量喪失及主泵卡軸事故（FSAR 15.3.2／15.3.3 · SRP NUREG-0800 15.3）連 DNB 燃料棒比例判據
 
 **Commit:** [`0c67068`](https://github.com/codingmachineedge/WinForge/commit/0c67068) on `feature/reactor-hyper`.
