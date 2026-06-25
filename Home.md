@@ -220,9 +220,12 @@ enthalpy as the figure of merit against the RG 1.236 230 cal/g / RG 1.77 280 cal
 cladding-failure limits), an **RCS coolant radiochemistry source term** (Tech Spec LCO 3.4.16 / ANSI/ANS-18.1 /
 RG 1.183 — five iodine isotopes + two noble-gas groups as first-order µCi/g activity ODEs, Dose-Equivalent I-131 and
 Xe-133 rollups, an 8-hour 335×/500× concurrent iodine spike on trip or depressurization, a power-proportional
-main-steam-line N-16 monitor and a CVCS letdown monitor, feeding the SGTR/MSLB secondary-dose pathway), and
-design-basis accident scenarios
-(LOCA, SBO, LOFW, ATWS, xenon restart, SGTR, MSLB, RCP seal LOCA, rod ejection/RIA). See the [[Reactor-Realism-Log]] for the per-run changelog.
+main-steam-line N-16 monitor and a CVCS letdown monitor, feeding the SGTR/MSLB secondary-dose pathway), an
+**uncontrolled boron dilution accident** (FSAR 15.4.6 — unborated CVCS makeup water washes boron out of the
+well-mixed RCS by the exact `C·exp(−(Q/V)t)` decay, with a closed-form time-to-criticality and the 15-min
+operator-action window as the licensing figure of merit, annunciated by a source-range count-rate-doubling alarm),
+and design-basis accident scenarios
+(LOCA, SBO, LOFW, ATWS, xenon restart, SGTR, MSLB, RCP seal LOCA, rod ejection/RIA, boron dilution). See the [[Reactor-Realism-Log]] for the per-run changelog.
 
 在 `feature/reactor-hyper` 分支，WinForge 內含逐步建構、貼近物理的**西屋四迴路壓水式反應堆**模擬。逐次改進
 記錄見 [[Reactor-Realism-Log]]。

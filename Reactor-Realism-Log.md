@@ -9,6 +9,70 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Uncontrolled boron dilution accident (FSAR Ch 15.4.6 · SRP 15.4.6) — exponential CVCS dilution → time-to-criticality + 15-min operator-action window · 失控硼稀釋事故（FSAR 15.4.6 · SRP 15.4.6）——CVCS 指數稀釋連距臨界時間及15分鐘操作裕度
+
+**Commit:** [`79166df`](https://github.com/codingmachineedge/WinForge/commit/79166df) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+An **uncontrolled boron dilution** is an ANS **Condition II** event (a fault of moderate frequency) and a
+classic licensing-basis transient in **FSAR Chapter 15.4.6**. A failure in the Chemical & Volume Control
+System (CVCS) makeup path — e.g. the makeup controller stuck in DILUTE with a failed-open reactor-makeup-water
+(RMW) valve — pumps **unborated** water into the reactor coolant. Because soluble boron is a strong negative
+reactivity poison, washing it out **adds positive reactivity**, eroding shutdown margin and driving the core
+toward an unwanted criticality.
+
+Until this run, boron was a simple linear ramp toward a target setpoint. This entry adds a physically-faithful
+**well-mixed dilution model** and the full licensing figure of merit: the **operator-action time window**.
+
+失控硼稀釋屬 ANS **第二類**（中頻率）事件，是 **FSAR 第 15.4.6 章** 的經典持照基準暫態。化學及容積控制系統
+（CVCS）補水路徑故障（例如補水控制器卡於稀釋檔、補水閥失效開啟）將**無硼**水泵入反應堆冷卻劑。由於可溶硼是
+強負反應性毒物，把硼沖走會**加入正反應性**，侵蝕停堆裕度，令堆芯趨向非預期臨界。本次以貼近物理的**混合稀釋
+模型**取代原本的線性硼斜坡，並加入完整持照判據——**操作員行動時間裕度**。
+
+### Key quantitative facts / setpoints · 關鍵量化事實／設定點
+
+| Quantity · 量 | Value · 數值 |
+|---|---|
+| RCS active mixing volume `V` · 一迴路有效混合體積 | 80,000 US gal (≈ 303 m³) |
+| Max unborated RMW dilution flow `Q` · 最大無硼補水稀釋流量 | 150 gpm (single charging pump) |
+| Dilution time constant `τ = V/Q` · 稀釋時常數 | ≈ 533 min (≈ 8.9 hr) |
+| Differential boron worth `α_B` · 微分硼價 | −9.5 pcm/ppm (reuses `BoronWorth = −9.5e-6`) |
+| Tech-Spec minimum shutdown margin · 技術規範最小停堆裕度 | 1300 pcm (1.3 % Δk/k) |
+| Operator-action criterion (Modes 1–5) · 操作員行動準則（模式1-5） | ≥ **15 min** alarm → loss of SDM |
+| Operator-action criterion (Mode 6, refueling) · （模式6 換料） | ≥ **30 min** |
+| Credited detection · 認可偵測 | Source-range count-rate **doubling** while subcritical |
+
+**Dilution physics (exact, unconditionally stable):** boron obeys `dC/dt = −(Q/V)·C`, integrated by the
+closed-form solution `C ← C·exp(−(Q/V)·dt)` each tick — so it is stable for any timestep and is the *single
+writer* of `BoronPpm` during the event (the normal ±4 ppm/s charging ramp is gated off).
+
+**Closed-form time-to-criticality** from the **live** total reactivity margin `ρ_now` (so Doppler, MTC and
+xenon feedback fold in automatically):
+
+```
+t_crit = −(1/k)·ln( 1 + ρ_now / (−α_B · C) ) ,   k = (Q/V)
+```
+
+returning +∞ when the remaining boron inventory can never reach criticality, and 0 once already critical. A
+new **Dilution window** gauge shows minutes-to-criticality with 15-min (danger) / 30-min (warn) bands, and a
+`BORON DILUTION` source-range alarm plus a `DILUTION < 15-MIN WINDOW` action-window alarm annunciate the event.
+
+### New operator scenario · 新增操作員情景
+
+- **Scenario ▸ Boron dilution (Ch 15.4.6) · 失控硼稀釋（15.4.6）** — injects unborated RMW at 150 gpm; watch
+  the Boron gauge fall, the source-range flux climb, and the Dilution-window gauge count down. Recover by
+  selecting **Normal** (isolates the dilution) and re-borating toward the target via the boron slider.
+
+### Screenshots · 截圖
+
+Skipped this run — the scheduled, unattended environment cannot be granted interactive desktop / computer-use
+access to launch the WinUI app and capture the reactor panel. The change is verified by a clean `dotnet build`
+(0 errors). · 本次略過：排程無人值守環境無法取得互動桌面／computer-use 權限以啟動 WinUI 程式截取反應堆面板。
+改動已以乾淨建置（0 錯誤）驗證。
+
+---
+
 ## 2026-06-25 — RCS coolant radiochemistry source term — Dose-Equivalent I-131 / Xe-133 + concurrent iodine spike (Tech Spec LCO 3.4.16 · ANSI/ANS-18.1 · RG 1.183) · 反應堆冷卻劑放射化學源項——碘-131／氙-133劑量當量比活度連同步碘尖峰（技術規範 LCO 3.4.16 · ANSI/ANS-18.1 · RG 1.183）
 
 **Commit:** [`719ff4f`](https://github.com/codingmachineedge/WinForge/commit/719ff4f) on `feature/reactor-hyper`.
