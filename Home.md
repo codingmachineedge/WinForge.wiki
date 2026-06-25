@@ -201,8 +201,11 @@ steam-dump interlock @ 7 inHgA, and a low-vacuum turbine trip @ 8 inHgA → P-9 
 pump-ΔP ranges, validity flipping on RCP state, advisory below-top-of-fuel & LO-LO alarms), **AMSAC**
 diverse ATWS mitigation (10 CFR 50.62 — C-20 40 % arming, SG lo-lo / loss-of-MFW logic, 25 s delay →
 turbine trip + AFW, no rod insertion, peak pressure bounded below the ~3200 psia ASME Level C limit,
-with a "defeat AMSAC" demo toggle), and design-basis accident scenarios (LOCA, SBO, LOFW, ATWS, xenon
-restart, SGTR, MSLB, RCP seal LOCA). See the [[Reactor-Realism-Log]] for the per-run changelog.
+with a "defeat AMSAC" demo toggle), **Appendix-G P/T limits + LTOP/COMS** (10 CFR 50 App G reactor-vessel
+brittle-fracture Pressure–Temperature curve from the ASME XI K_IC relation, a signed heatup/cooldown-rate
+monitor against the ±100 °F/hr limit, and Low-Temperature Overpressure Protection that re-ranges the PORV to
+a low cold setpoint below the enable temperature), and design-basis accident scenarios (LOCA, SBO, LOFW, ATWS,
+xenon restart, SGTR, MSLB, RCP seal LOCA). See the [[Reactor-Realism-Log]] for the per-run changelog.
 
 在 `feature/reactor-hyper` 分支，WinForge 內含逐步建構、貼近物理的**西屋四迴路壓水式反應堆**模擬。逐次改進
 記錄見 [[Reactor-Realism-Log]]。

@@ -9,6 +9,88 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — RCS Pressure–Temperature limits (10 CFR 50 App G) + LTOP/COMS · 反應堆壓力容器 P/T 操作限值（10 CFR 50 附錄G）連低溫超壓保護 LTOP/COMS
+
+**Commit:** [`3daf7e1`](https://github.com/codingmachineedge/WinForge/commit/3daf7e1) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+An irradiated **reactor pressure vessel (RPV)** beltline is **brittle when cold**: a flaw can propagate by fast
+fracture if pressure (membrane stress) is applied below the steel's ductile-to-brittle transition. **10 CFR 50
+Appendix G** (via **ASME Section XI, Appendix G**) bounds the **allowable RCS pressure as a function of the
+indicated coolant temperature**, building the plant's **Pressure–Temperature (P/T) limit curves**. This run adds
+a faithful P/T-limit monitor plus **Low-Temperature Overpressure Protection (LTOP / COMS)** to the sim.
+
+The allowable-pressure curve comes from the reference fracture-toughness relation
+
+> **K_IC = 33.2 + 20.734·exp(0.02·(T − RT_NDT))**  (ksi·√in, T & RT_NDT in °F) — ASME XI App G eq. G-2210
+
+with a **safety factor of 2.0** on the pressure (membrane) stress for normal heatup/cooldown (Service Level A/B)
+and **1.5** for an inservice leak/hydrotest. As the vessel embrittles over life, the **adjusted reference
+temperature** (ART = RT_NDT + ΔRT_NDT + margin, per **Reg. Guide 1.99 Rev. 2**) shifts the whole curve right.
+For real-time robustness the sim stores a representative, monotone composite **heatup** limit as a (°C → MPa)
+table (aged vessel, **~82 °C / 180 °F ART**) and interpolates it each tick into `MaxAllowablePressureMPa`;
+`PtMargin`/`PtViolation` then track the brittle-fracture margin.
+
+Below the **LTOP enable temperature (~135 °C / 275 °F Tcold)** the allowable pressure is low, so an inadvertent
+**mass-input** (SI/charging) or **heat-input** (starting an RCP with the SG hotter than the primary) transient
+can breach the limit in seconds. **LTOP/COMS** arms below that temperature (with hysteresis) and **re-ranges the
+existing pressurizer PORV** to a low cold setpoint so it relieves *well below* the App G limit — no new relief
+math, just a substituted setpoint into the existing PORV latch. A single-pole-filtered **signed RCS
+heatup/cooldown rate** drives the Appendix-G **±100 °F/hr (±55.6 °C/hr)** rate alarm.
+
+受過輻照嘅**反應堆壓力容器（RPV）**腰帶區喺**低溫時呈脆性**：若喺鋼材韌–脆轉變溫度以下加壓（薄膜應力），裂紋
+可發生快速斷裂。**10 CFR 50 附錄 G**（經 **ASME 第XI卷 附錄 G**）按**指示冷卻劑溫度**限定**容許 RCS 壓力**，
+構成電廠嘅**壓力–溫度（P/T）限值曲線**。本次為模擬加入忠實嘅 P/T 限值監測，連同**低溫超壓保護（LTOP/COMS）**。
+
+容許壓力曲線源自參考斷裂韌性關係 **K_IC = 33.2 + 20.734·exp(0.02·(T − RT_NDT))**（ksi·√in，溫度單位 °F）—
+ASME XI 附錄G 式 G-2210，正常升降溫（Service Level A/B）取**安全係數 2.0**，在役洩漏/水壓試驗取 **1.5**。容器
+隨壽期脆化，**調整參考溫度**（ART = RT_NDT + ΔRT_NDT + 裕度，依 **Reg. Guide 1.99 Rev. 2**）令整條曲線右移。
+為求即時穩健，模擬以代表性、單調嘅複合**升溫**限值（老化容器，**約 82 °C / 180 °F ART**）存成（°C → MPa）表，
+逐拍內插成 `MaxAllowablePressureMPa`；`PtMargin`／`PtViolation` 追蹤脆性斷裂裕量。
+
+喺 **LTOP 啟用溫度（約 135 °C / 275 °F Tcold）** 以下容許壓力偏低，故誤動嘅**質量輸入**（SI／充水）或**熱量
+輸入**（喺 SG 比一迴路熱時啟動主泵）暫態可喺數秒內越限。**LTOP/COMS** 喺該溫度以下連滯環致動，將現有穩壓器
+**PORV 重新整定**到低冷態整定值，令其遠低於附錄G 限值就洩放——無新增洩放算式，只係替換整定值入現有 PORV 閂鎖。
+單極濾波嘅**有號 RCS 升降溫率**驅動附錄G **±100 °F/hr（±55.6 °C/hr）** 速率報警。
+
+### Key quantitative facts · 關鍵量化數據
+
+| Item · 項目 | Value · 數值 | Source · 來源 |
+|---|---|---|
+| K_IC reference curve · K_IC 參考曲線 | 33.2 + 20.734·exp(0.02·(T−RT_NDT)) ksi·√in | ASME XI App G G-2210 |
+| Safety factor (normal / test) · 安全係數（正常／試驗） | **2.0 / 1.5** on pressure stress | App G G-2215 |
+| Rate limit · 速率限值 | **±100 °F/hr = ±55.6 °C/hr** (alarm at 90%) | 10 CFR 50 App G |
+| Criticality margin · 臨界裕度 | **+40 °F (+22.2 °C)** above the P/T-limit temp | 10 CFR 50 App G Table 1 |
+| Representative ART · 代表性 ART | **~82 °C / 180 °F** (aged 4-loop) | Reg. Guide 1.99 Rev. 2 (generic) |
+| LTOP enable temp · LTOP 啟用溫度 | **135 °C ≈ 275 °F** Tcold (5 °C disarm hysteresis) | representative |
+| LTOP PORV setpoint · LTOP PORV 整定 | **open 3.10 / reseat 2.89 MPa-abs ≈ 435 psig** | representative |
+| Min boltup temp · 最低螺栓上緊溫度 | **18 °C ≈ 65 °F** | App G (generic) |
+
+*K_IC constants, the safety factors, the +40 °F criticality margin and the 100 °F/hr rate limit are
+code-exact; the limit table, ART and LTOP setpoints are **representative generic** values, not a plant-specific
+PTLR.* · *K_IC 常數、安全係數、+40 °F 臨界裕量同 100 °F/hr 限值為程式碼精確值；限值表、ART 同 LTOP 整定值為
+**代表性通用**數值，並非特定電廠 PTLR。*
+
+### How it surfaces in the UI · 介面呈現
+
+Three new gauges — **P/T limit margin** (MPa to the App G allowable, red below 0 = violation), **RCS
+heat/cool rate** (°F/hr & °C/hr with ±100 °F/hr limit bands), and **LTOP / COMS** status (Disarmed / Armed /
+Relieving) — plus four annunciators: *P/T Limit Approach*, *App G P/T Violation*, *RCS Heat/Cool Rate Hi*, and
+*LTOP/COMS Relieving*. All strings are bilingual (English + 繁體中文/粵語). · 三個新儀錶（P/T 裕量、RCS 升降溫率、
+LTOP/COMS 狀態）連四個報警（P/T 接近、附錄G 越限、速率過高、LTOP 洩放），全部雙語。
+
+### Implementation notes · 實作備註
+
+Pure managed C# in `Services/ReactorSimService.cs`: a clamped piecewise-linear `Lerp` over the (°C, MPa) limit
+table, an EMA rate filter (τ = 45 s, seeded to avoid a first-tick spike), LTOP arm/disarm with hysteresis, and a
+one-line substitution of the effective PORV open/close setpoints into the existing `StepThermal` relief block
+(`effClose < effOpen` is guaranteed by construction, so the latch never chatters). Gauges + limit bands in
+`Pages/ReactorModule.xaml.cs` and `Services/ReactorScenarios.cs`. All new state resets cleanly per scenario.
+Build: **0 errors**. · 全部純託管 C#，狀態每情景乾淨重置，建置 **0 錯誤**。
+
+---
+
 ## 2026-06-25 — AMSAC: diverse ATWS mitigation (10 CFR 50.62) · AMSAC：多樣性 ATWS 緩解（10 CFR 50.62）
 
 **Commit:** [`f5b61ce`](https://github.com/codingmachineedge/WinForge/commit/f5b61ce) on `feature/reactor-hyper`.
