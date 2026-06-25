@@ -9,6 +9,63 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Westinghouse Tavg/Tref automatic rod control: load-programmed reference + deadband + variable-speed program · 西屋 Tavg／Tref 自動棒控：按負荷編程參考溫度＋死區＋變速程序
+
+**Commit:** [`0c7ae77`](https://github.com/codingmachineedge/WinForge/commit/0c7ae77) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+The AUTO rod controller used to be a crude proportional loop that drove the rods straight at a **power**
+setpoint (`AutoPowerSetpoint − _power`). A real Westinghouse plant does the opposite: the rod control
+system regulates **average coolant temperature Tavg** to a **turbine-load-programmed reference Tref**, and
+reactor power emerges as whatever satisfies the steam load at Tavg = Tref. This run replaces the loop with
+the real control scheme from the NRC Westinghouse Technology Systems Manual §8.1 (`UpdateAutoRods`,
+`Services/ReactorSimService.cs`).
+
+- **Tref program (linear in turbine load).** `Tref = NoLoadTavg + (FullLoadTavg − NoLoadTavg)·load`, where
+  `load = FirstStagePressure` — the turbine first-stage (impulse) chamber pressure, exactly the load signal
+  Tref is programmed against on the real plant. Endpoints **289.6 °C (557 °F) no-load → 305 °C (≈581 °F) full
+  load**, the canonical 15.4 °C span, anchored at the existing 305 °C full-power datum so OTΔT/OPΔT and the
+  criticality baseline are undisturbed. Raise turbine load and Tref rises, Tavg lags, rods withdraw to follow.
+- **Power-mismatch anticipatory term.** The Tavg−Tref error is summed with `k·(load − _power)` (k = 3 °C per
+  unit), so the rods start moving the instant turbine load diverges from nuclear power — before Tavg has
+  measurably shifted — and the term self-decays as power re-tracks load, reproducing the manual's rate
+  comparator.
+- **±1.5 °F deadband + variable-speed program.** No rod motion inside ±0.83 °C of the combined error. Outside
+  it, the speed program: **8 steps/min** min/lockup from 1.5–3 °F, a **linear ramp to 72 steps/min** max over
+  3–5 °F. Hot → insert (counter down); cold → withdraw (counter up). Bumpless transfer on engaging AUTO is
+  preserved, and the counter drives the existing 228-step / 128-step-overlap four-bank sequencing.
+- **New telemetry.** A bilingual **Reference Tref** gauge beside Tavg, plus a live AUTO read-out of Tref, the
+  Tavg−Tref ΔT (°F) and the commanded rod direction/speed (steps/min). The meltdown-ARM path is untouched.
+
+自動控制棒以前係粗略嘅比例迴路，直接追**功率**設定值（`AutoPowerSetpoint − _power`）。真實西屋電廠啱啱相反：
+棒控系統將**冷卻劑平均溫 Tavg** 調節至**按汽輪機負荷編程嘅參考溫度 Tref**，反應堆功率則自然落喺滿足蒸汽負荷、
+令 Tavg = Tref 嘅水平。本次按 NRC 西屋技術手冊 §8.1 換成真實控制方案。Tref 隨汽輪機負荷（第一級／衝動室壓力
+`FirstStagePressure`）線性變化，端點 **289.6 °C（557 °F）零負荷 → 305 °C（約 581 °F）滿載**，15.4 °C 標準跨度，
+錨定喺現有 305 °C 滿功率基準，唔影響超溫／超功率 ΔT 同臨界基線。加大汽輪機負荷，Tref 上升、Tavg 滯後、控制棒
+抽出跟隨。溫度誤差再加上功率失配前饋項 `k·(負荷 − 功率)`（k = 3 °C／單位），令負荷一偏離功率控制棒即刻郁，
+功率追返負荷後自動衰減。±1.5 °F（±0.83 °C）死區內唔郁棒；死區外按變速程序：1.5–3 °F 最低／鎖定 **8 步/分**，
+3–5 °F 線性升至最高 **72 步/分**。過熱插棒、過冷抽棒，保持無擾切換，並驅動原有 228 步／128 重疊四組序列。新增
+雙語 **參考溫度 Tref** 錶連即時自動 ΔT／棒速顯示；熔毀 ARM 路徑不變。
+
+### Key quantitative facts / setpoints · 關鍵量化數據／設定點
+
+| Parameter · 參數 | Value · 數值 |
+|---|---|
+| No-load Tref · 零負荷 Tref | 289.6 °C (557 °F) |
+| Full-load Tref · 滿載 Tref | 305.0 °C (≈581 °F, = NominalTavg) |
+| Programmed span · 編程跨度 | 15.4 °C (27.7 °F), linear in turbine impulse pressure |
+| Deadband · 死區 | ±0.833 °C (±1.5 °F ΔT) |
+| Min / lockup speed · 最低／鎖定棒速 | 8 steps/min (1.5–3 °F error) |
+| Max speed · 最高棒速 | 72 steps/min (≥5 °F error) |
+| Proportional ramp · 比例斜率 | 57.6 spm per °C (3→5 °F: 8→72 spm) |
+| Power-mismatch gain k · 功率失配增益 | 3.0 °C per unit (load − power) |
+
+_Source: NRC Westinghouse Technology Systems Manual §8.1 Rod Control (ML11223A252) + §02.3 Turbine Impulse
+Pressure Channel (ML11216A054). Researched via ultracode (3 parallel research agents + synthesis)._
+
+---
+
 ## 2026-06-25 — Samarium-149 / Promethium-149 second fission-product poison + post-trip samarium dead-time · 釤-149／鉕-149 第二裂變產物毒物連停堆後釤死區
 
 **Commit:** [`a3fd69f`](https://github.com/codingmachineedge/WinForge/commit/a3fd69f) on `feature/reactor-hyper`.

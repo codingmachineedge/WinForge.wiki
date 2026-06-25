@@ -178,7 +178,8 @@ On the `feature/reactor-hyper` branch, WinForge includes an incrementally-built,
 an I-135/Xe-135 plus Pm-149/Sm-149 dual fission-product poison model (xenon iodine-pit transient and the
 flux-independent ~−640 pcm samarium worth with its monotonic post-shutdown dead-time buildup),
 three-range NIS, 2-of-4 RPS coincidence trips (incl. OTΔT/OPΔT with an axial-flux-difference f₁(ΔI)
-penalty), a saturated-pressurizer pressure model, Westinghouse rod control, a two-node axial power
+penalty), a saturated-pressurizer pressure model, Westinghouse rod control (Tavg/Tref load-programmed reference with
+±1.5 °F deadband and the 8–72 steps/min variable-speed program), a two-node axial power
 distribution (axial offset / ΔI with a CAOC operating band), three-element SG feedwater level control with
 shrink/swell, a staged pressurizer overpressure ladder (spray → PORV → three staggered ASME code safety
 valves), a turbine Electro-Hydraulic Control (EHC) governor (load-rate limiting, first-stage pressure,
