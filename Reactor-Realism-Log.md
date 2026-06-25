@@ -9,6 +9,82 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Chemical & Volume Control System (CVCS): charging/letdown inventory balance + Volume Control Tank + RCP seal injection + boric-acid/RMW makeup blender · 化學及容積控制系統（CVCS）：上充／下泄存量平衡＋容積控制缸＋主泵軸封注入＋硼酸／淡水補水混合器
+
+**Commit:** [`2bd0546`](https://github.com/codingmachineedge/WinForge/commit/2bd0546) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+The sim already controlled pressurizer level, boron and RCP-seal leakoff — but the **plant system that
+physically does that work**, the Chemical & Volume Control System, was never modelled. This run adds the
+CVCS as an **additive, single-writer-safe inventory/flow layer**: it reveals the charging and letdown flows
+behind the existing level loop, integrates the one genuinely new state — the **Volume Control Tank (VCT)**
+level — and drives the **boric-acid / reactor-makeup-water (RMW) blender** that holds VCT level and adjusts
+soluble boron, all without ever becoming a second author of `PressurizerLevel`, `PrimaryPressure` or `BoronPpm`.
+
+- **Charging flow is the *revealed mechanism* behind the level loop, not a competing author.** Total charging
+  = normal-charging line + seal injection + a proportional response to pressurizer-level error
+  (`3.5 gpm/%`) + a response to an outsurge (`0.8 gpm per −%/s`), clamped to the physical pump band
+  **40–140 gpm**. It is computed *after* the existing level program runs each 50 Hz sub-step, so it reads the
+  final level + surge rate and never writes level back.
+- **Letdown** is a fixed **75 gpm** orifice flow, forced to **0** the instant the existing CCW non-regen-HX
+  letdown-isolation latch (58.3 °C / 137 °F) sets — so a loss-of-CCW correctly starves the VCT.
+- **Seal injection** is **32 gpm** to the four RCP packages (4 × 8 gpm): **20 gpm** goes down-shaft into the
+  RCS cold leg, **12 gpm** returns to the VCT as controlled #1-seal leakoff. Under a seal LOCA the leakoff
+  *return* is capped at the controlled value — the runaway flow goes out the failed seal to containment (it is
+  already driving the primary inventory deficit), so the VCT correctly **drains** instead of spuriously filling.
+- **VCT (the one new integrated state):** usable volume ≈ **300 ft³ (2244 gal)**, integrated on the net of
+  letdown + leakoff-return + makeup − charging-suction − divert. The makeup blender holds level in a **50–60 %**
+  band — auto-makeup below 50 %, divert-to-holdup above 60 % (mutually exclusive bands) — with a **low-level
+  makeup** annunciator at 18 % and a **very-low VCT→RWST suction swap** at 8 %. H₂ cover-gas pressure relaxes
+  to a level-coupled target, clamped to the **15–75 psig** operating band.
+- **Makeup blender never touches reactivity.** In **AUTOMATIC** the blend matches the current RCS boron
+  (zero net reactivity); **BORATE / DILUTE / ALTERNATE-DILUTE** are operator-intent display selections that
+  change the boric-acid/RMW split shown — none of them writes `BoronPpm`, so `UpdateBoron` stays the sole
+  boron author.
+- **Steady-state mass balance closes to net-zero by construction:** RCS — normal charging (55) + seal-to-RCS
+  (20) = letdown (75); VCT — letdown (75) + leakoff (12) = total charging suction (87). Net VCT flow ≈ 0.
+- **Deterministic & concurrency-safe:** a pure function of current state + the sub-step `h`, with every flow
+  clamped to a physical band and the VCT level clamped 0–100 % before use — no wall-clock, no RNG — so it is
+  identical under the concurrent scheduled-reactor runs and cannot integrate off-scale after a paused/resumed
+  large step.
+
+本次將化學及容積控制系統（CVCS）加入為**附加且單一寫入者安全嘅存量／流量層**：揭示現有水位迴路背後嘅上充與
+下泄流量，積分唯一新增狀態——**容積控制缸（VCT）液位**，並驅動**硼酸／淡水（RMW）補水混合器**維持液位及調整
+可溶硼，全程絕不成為 `PressurizerLevel`、`PrimaryPressure` 或 `BoronPpm` 嘅第二寫入者。上充流量＝正常充水
+＋軸封注入＋水位誤差比例項（3.5 gpm/%）＋外湧響應（0.8 gpm/(−%/s)），夾於 **40–140 gpm**，於每個 50 Hz
+子步嘅水位程序之後計算，只讀不寫水位。下泄為固定 **75 gpm** 孔板，遇現有設備冷卻水下泄隔離閂鎖（58.3 °C）即
+歸零。軸封注入 **32 gpm**（20 入一次側、12 回容積控制缸）；軸封失水時回流封頂於受控值，故缸體正確排空。容積
+控制缸可用容積約 **300 立方呎**，補水混合器將液位維持喺 **50–60%** 帶內（低補水、高分流），18% 低液位警報、
+8% 切換上充吸入至換料水缸；氫氣覆蓋氣壓力夾於 **15–75 psig**。混合器自動模式匹配一次側硼濃度（零淨反應性），
+加硼／稀釋／交替稀釋僅為顯示意圖——絕不寫入 `BoronPpm`。穩態質量平衡淨零（75+12−87=0）。整個層為純函數、
+確定性、並行安全。
+
+### Key quantitative facts / setpoints · 關鍵量化數據／設定點
+
+| Parameter · 參數 | Value · 數值 |
+| --- | --- |
+| Total charging (nominal) · 上充總流量（標稱） | **87 gpm** (55 normal + 32 seal) |
+| Charging clamp band · 上充夾制帶 | **40–140 gpm** |
+| Letdown (one orifice) · 下泄（單孔板） | **75 gpm** (→ 0 on CCW letdown isolation @ 58.3 °C) |
+| Seal injection · 軸封注入 | **32 gpm** (4 × 8); 20 to RCS, 12 leakoff to VCT |
+| VCT usable volume · 容積控制缸可用容積 | **≈ 300 ft³ (2244 gal)** → level gain 7.43×10⁻⁴ %/(gpm·s) |
+| VCT control band · 容積控制缸控制帶 | makeup < **50 %**, setpoint **55 %**, divert > **60 %** |
+| VCT low-level makeup / RWST swap · 低液位補水／切換 | **18 %** makeup alarm · **8 %** VCT→RWST suction swap |
+| VCT H₂ cover-gas pressure · 氫氣覆蓋氣壓力 | **15–75 psig** (nominal ~22 psig) |
+| Boric-acid tank · 硼酸缸 | **≈ 7000 ppm B (≈ 4 wt%)** |
+| Blender modes · 混合器模式 | AUTOMATIC (match RCS) / BORATE / DILUTE / ALTERNATE-DILUTE — none writes BoronPpm |
+
+### How to see it · 點睇
+
+Reactor module → gauges: **Charging flow**, **Letdown flow**, **VCT level**, **VCT pressure**, **Makeup /
+blend**. Controls: **CVCS makeup blender mode** selector. Annunciators: **VCT LO LVL · MAKEUP**, **VCT HI LVL ·
+DIVERT**, **CHG SUCTION → RWST**. Isolate letdown (drive CCW header hot, or run the loss-of-CCW scenario) and
+watch the VCT drain into the makeup band and the auto-makeup recover it; charging visibly rises on a draining
+pressurizer (negative level error) and on an outsurge.
+
+---
+
 ## 2026-06-25 — Main Steam Safety Valves (MSSV): discrete 5-stage staggered ASME Section III secondary-overpressure bank · 主蒸汽安全閥：離散 5 級錯開整定 ASME 第三章二次側超壓保護閥組
 
 **Commit:** [`751a8a9`](https://github.com/codingmachineedge/WinForge/commit/751a8a9) on `feature/reactor-hyper`.
