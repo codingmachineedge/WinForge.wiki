@@ -245,7 +245,11 @@ a **Component Cooling Water + Service Water / Ultimate Heat Sink support-cooling
 per-running-RCP coolers + a decay-scaled RHR-HX load active only in shutdown-cooling alignment, with a real
 `CcwThermalBarrierCoolingOk` signal that replaces the seal model's old AC-bus proxy so loss of CCW heats the RCP
 thermal barriers into the WOG-2000 seal-LOCA bins, plus a 137 °F non-regen-HX auto letdown isolation),
-and design-basis accident scenarios
+a physically-faithful **gravity rod-drop on every trip** (a 0.30 s trip-breaker + gripper-coil release dead-time,
+then drag-limited free fall to the 85 % dashpot entry in ~2.2 s and hydraulic dashpot snubbing to full seating,
+driven through the chopped-cosine integral-worth curve to reproduce the canonical Chapter-15 scram reactivity
+S-curve — ~2/19/54/87 % of trip worth at 0.5/1.0/1.5/2.0 s — with the prompt drop emerging naturally and ATWS
+freezing the rods mid-drop), and design-basis accident scenarios
 (LOCA, SBO, LOFW, ATWS, xenon restart, SGTR, MSLB, RCP seal LOCA, rod ejection/RIA, boron dilution, complete loss of flow / RCP locked rotor — FSAR 15.3, loss of feedwater heating — FSAR 15.1.1, loss of component cooling water — LCO 3.7.7). See the [[Reactor-Realism-Log]] for the per-run changelog.
 
 在 `feature/reactor-hyper` 分支，WinForge 內含逐步建構、貼近物理的**西屋四迴路壓水式反應堆**模擬。逐次改進

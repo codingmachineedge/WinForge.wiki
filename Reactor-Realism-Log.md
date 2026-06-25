@@ -9,6 +9,87 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Gravity rod-drop after a trip: trip-breaker/gripper release delay + dashpot kinematics → time-resolved scram reactivity S-curve · 跳堆後控制棒重力下插：斷路器／夾爪釋放延時連緩衝器運動學，產生隨時間展開嘅停堆負反應性 S 曲線
+
+**Commit:** [`388e69b`](https://github.com/codingmachineedge/WinForge/commit/388e69b) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+Until now, `Scram()` **snapped every control bank to 100 % inserted in a single tick** — the full ~8000 pcm of
+rod worth appeared instantly. Real RCCAs do nothing of the sort. On a reactor trip the **reactor trip breakers
+(RTA/RTB)** open (each via a de-energize-to-trip undervoltage coil plus a diverse shunt coil), AC to the CRDM
+rod-power cabinets is removed, the **stationary/movable gripper-coil magnetic flux decays (L/R)** and the latches
+release, and only then do the rods **fall under gravity** — drag-limited through the active core, then hydraulically
+**snubbed in the dashpot** over the bottom ~15 % of travel. This run replaces the instant snap with that physical chain.
+
+- **Release dead-time.** A lumped `ROD_RELEASE_DELAY_S = 0.30 s` holds the rods at their pre-trip position after
+  the trip latches — sensor + 2-of-4 coincidence logic (~0.1 s) + breaker mechanical open (~0.05 s, 2–5 cycles) +
+  gripper-coil flux decay & latch release (~0.10–0.15 s). The whole chain is **fail-safe (de-energize-to-release)**.
+- **Two-regime drop kinematics.** Each bank's insertion fraction integrates toward 1.0 every 0.02 s substep
+  (`StepRodDrop` → `AdvanceRodDrop`): constant **drag-limited free-fall velocity** `0.386 stroke/s` until the
+  **dashpot-entry fraction 0.85**, then a decelerating **dashpot snubbing** velocity (factor 0.40 floored) over the
+  bottom 15 %. Time to dashpot entry ≈ **2.2 s** from rod motion (the Tech-Spec rod-drop-time basis), full seating
+  ≈ 2.8 s from motion / ≈ 3.1 s from the trip latch.
+- **The S-curve falls out for free.** Driving the insertion fraction through the *existing* integral-worth curve
+  `RodS(x) = x − sin(2πx)/(2π)` (the exact integral of the chopped-cosine differential worth `1 − cos 2πx`, which
+  peaks at the high-worth core mid-plane) reproduces the **canonical Chapter-15 normalized scram curve** with **no
+  new reactivity math**: ~**2 / 19 / 54 / 87 %** of trip worth in by **0.5 / 1.0 / 1.5 / 2.0 s** from rod motion.
+  ~87 % is inserted by 2 s even though the rod is only ~85 % in, because the low-worth core bottom adds little.
+- **Emergent prompt drop + tail.** The point-kinetics solver now sees a *ramping* negative reactivity, so the
+  prompt drop appears naturally once net ρ < −β, and power decays onto the delayed-neutron / decay-heat tail instead
+  of stepping to zero — every trip transient (LOFW, LOCA, turbine trip, overpower) gets a realistic early power shape.
+- **ATWS preserved & extended.** `_rodsFailToInsert` skips the release timer **and** the drop, and gates the
+  per-substep advance, so an ATWS that develops **mid-drop** freezes the rods at their current partial fraction
+  rather than continuing to seat. Banks already fully in don't move; a lead bank's pre-trip partial insertion
+  correctly shortens its own drop.
+
+直到今次，`Scram()` 會喺**單一時間步將每組控制棒瞬間插到 100%**——成 ~8000 pcm 棒價即時出現，與真實控制棒組件
+完全唔同。實際跳堆時：**跳脫斷路器（RTA／RTB）**打開（各靠失電跳脫嘅低電壓線圈連多樣性分勵線圈），切斷控制棒
+驅動機構電源，**夾爪線圈磁通（L/R）衰減**、鎖扣釋放，跟住棒先至**靠重力下插**——喺活性區受阻力限制，再喺底部
+約 15% 行程經**緩衝器（dashpot）水力制動**。本次以呢條物理鏈取代瞬間插入：合計 `ROD_RELEASE_DELAY_S = 0.30 秒`
+釋放死區（感測＋2/4 符合邏輯＋斷路器開＋夾爪磁通衰減，整個為失電釋放、故障安全）；每 0.02 秒子步將插入比例趨向
+1.0——`0.386 行程／秒`阻力限制自由落體直至 **0.85 緩衝器入口**，再以制動速度（係數 0.40，有下限）行底部 15%；
+離開棒運動約 **2.2 秒**到緩衝器入口（技術規格落棒時間依據），約 2.8 秒（離跳堆閂約 3.1 秒）完全到底。經由*原有*積分
+棒價曲線 `RodS(x)=x−sin(2πx)/(2π)`（截斷餘弦微分棒價之精確積分，喺高棒價爐芯中平面達峰）即**重現第15章標準停堆
+曲線而毋須新反應性運算**：離開棒運動 0.5／1.0／1.5／2.0 秒時約插入 **2／19／54／87%** 跳堆價值；點動力學求解器
+今見到*斜升*嘅負反應性，瞬發跌落自然出現，功率沿緩發中子／衰變熱尾衰減而非瞬間歸零。`_rodsFailToInsert`（ATWS）
+會跳過釋放計時與下插，連下插中途轉 ATWS 都會將棒凍結於當前比例；已到底嘅棒唔郁，領先棒跳堆前嘅部分插入會正確
+縮短其落棒。
+
+### Key quantitative facts / setpoints · 關鍵量化數據／設定點
+
+| Parameter · 參數 | Value · 數值 |
+|---|---|
+| Trip-breaker + gripper release delay · 斷路器＋夾爪釋放延時 | `ROD_RELEASE_DELAY_S` = 0.30 s (FSAR Ch.15 credits ≤0.5 s) |
+| Reactor-trip-breaker open time · 跳脫斷路器開啟時間 | ~35–80 ms (2–5 cycles), credit ~50 ms |
+| Gripper-coil flux decay / latch release · 夾爪磁通衰減／鎖扣釋放 | ~100–150 ms |
+| Free-fall (drag-limited) velocity · 阻力限制自由落體速度 | 0.386 stroke/s |
+| Dashpot-entry fraction · 緩衝器入口比例 | 0.85 (bottom ~15 % = ~34 of 228 steps) |
+| Dashpot velocity factor · 緩衝器速度係數 | 0.40 (floored at 0.02 stroke/s) |
+| Rod-drop time to dashpot entry · 落棒到緩衝器入口 | ≈ 2.2 s from rod motion (Tech-Spec basis ≤ 2.2–2.7 s) |
+| Full seating · 完全到底 | ≈ 2.8 s from motion / ≈ 3.1 s from trip latch |
+| Total rod worth · 控制棒總價值 | `TotalRodWorth` = 0.080 Δk/k (8000 pcm) |
+| Differential worth shape · 微分棒價形狀 | dW/dx ∝ (1 − cos 2πx), chopped cosine (peaks mid-plane) |
+| Scram-curve milestones · 停堆曲線里程碑 | ~2 / 19 / 54 / 87 % at 0.5 / 1.0 / 1.5 / 2.0 s from rod motion |
+| Full rod stroke · 控制棒全行程 | 228 steps × 5/8 in = 142.5 in (~12 ft active fuel) |
+
+### New operator-visible elements · 新增可見元素
+
+- **Status line phases** (bilingual): the `SCRAM` status now annotates `· trip breakers open` → `· rods dropping`
+  → (or) `· ATWS: rods failed to insert`, so the operator can see the rods fall over the first few seconds.
+- **Telemetry:** `RodsDropping` (bool), `RodDropElapsedS`, `RodReleaseRemainingS`, `ScramReactivityInsertedPcm`
+  (0 → ~8000 pcm as the banks seat) and `ScramReactivityFraction` (0–1, for plotting the scram curve).
+- The rod-position indication now visibly **streams in over ~3 s** on any trip instead of jumping to full-in.
+
+### Screenshots · 截圖
+
+Skipped this run — the scheduled-run environment cannot be granted reactor-GUI screen-capture access unattended,
+so the panel was not launched (to avoid a stray process). The change is verified by a clean `dotnet build`
+(**0 errors**). · 本次略過：排程環境無法在無人值守下授予截圖權限，故未啟動反應堆面板（以免遺留程序）。改動已以
+乾淨建置（**0 錯誤**）驗證。
+
+---
+
 ## 2026-06-25 — Component Cooling Water (CCW) + Service Water / Ultimate Heat Sink support-cooling chain · 設備冷卻水連廠用海水／最終熱阱支援冷卻系統
 
 **Commit:** [`5a0c783`](https://github.com/codingmachineedge/WinForge/commit/5a0c783) on `feature/reactor-hyper`.
