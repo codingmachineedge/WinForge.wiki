@@ -9,6 +9,104 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Rod Ejection Accident (RIA / REA, FSAR Ch 15.4.8) — super-prompt-critical excursion, prompt-Doppler self-limiting, peak fuel-enthalpy figure of merit · 彈棒事故（RIA／REA，FSAR 15.4.8）——超瞬發臨界功率脈衝、瞬發都卜勒自限、峰值燃料焓判據
+
+**Commit:** [`b5e771c`](https://github.com/codingmachineedge/WinForge/commit/b5e771c) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+The sim already had a **dropped-rod** event (negative reactivity, a depressed quadrant, QPTR/LCO 3.2.4) and a
+power-range **positive-rate** trip nominally "for rod ejection," but the **Rod Ejection Accident itself** — the
+limiting reactivity-insertion accident of FSAR **Chapter 15.4.8** — was never simulated. This run adds it.
+
+A new **"Rod ejection — RIA"** scenario models a **CRDM (control-rod drive mechanism) housing failure**: full RCS
+pressure (~2250 psia) expels one **RCCA + drive shaft** clear of the core in **~0.1 s**. The ejected rod's worth is
+inserted as a positive reactivity ramp over that ejection time. Worth is **power-dependent** — the bounding case is
+**hot zero power (HZP)**, where the ejected rod sits deepest (highest worth) and Doppler feedback is weakest:
+
+- **HZP ≈ 750 pcm** ejected worth — this exceeds β_eff (≈ 650 pcm), so the core goes **super-prompt-critical** (~1.15 $).
+- **HFP ≈ 225 pcm** (≈ 0.35 $) — stays sub-prompt-critical, a mild bump.
+
+The resulting **~45 ms power pulse is turned over by prompt Doppler, NOT by the scram** (the trip is orders of
+magnitude too slow on this timescale). The plant's existing **lumped fuel-temperature** Doppler node has a ~5.5 s
+thermal time constant and physically **cannot quench a 45 ms pulse**, so this run adds a dedicated **hot-pellet
+enthalpy node** (adiabatic on the pulse timescale) and feeds a **prompt Doppler term** = `DopplerCoeff × (T_pellet −
+slow baseline)` that is **zero in steady state** and only bites during the excursion. The pulse self-limits exactly
+when enough enthalpy is deposited to Doppler-quench it. To resolve the stiff prompt mode the kinetics are
+**sub-stepped at 1 ms** while the pulse is energetic, and reduce to the **exact prior 50 Hz path** outside an RIA.
+
+The figure of merit is the **peak radial-average fuel enthalpy (cal/g)**, the quantity RIA acceptance is judged on.
+It is tracked via a **Fink (2000) UO₂ enthalpy correlation** and compared against the regulatory limits, with two
+cladding-failure modes evaluated: **PCMI** (enthalpy-rise threshold, dominant from a low-power start, burnup-dependent)
+and **DNB** (assumed failure at power, preserving the RG 1.77 "DNB = failure" presumption).
+
+本次新增 FSAR **15.4.8** 章的**彈棒事故**——壓水堆的限制性反應性引入事故。原模擬只有**落棒**事件（負反應性、
+象限功率下陷、QPTR）同一個名義上「為彈棒而設」的功率變化率跳脫，但**彈棒事故本身**從未模擬。新「**彈棒 —
+RIA**」情景模擬**控制棒驅動機構殼體破裂**：全反應堆冷卻劑壓力（約 2250 psia）於 **~0.1 秒**內把一支**控制棒組件＋
+驅動軸**彈出堆芯，期間以正反應性斜坡插入棒價。棒價**隨功率而變**——包絡工況為**熱零功率**：彈出棒插得最深
+（棒價最高）而都卜勒反饋最弱。熱零功率約 **750 pcm**（超過 β_eff ≈ 650 pcm，故堆芯**超瞬發臨界**，約 1.15 $）；
+滿功率約 **225 pcm**（約 0.35 $，僅輕微擾動）。約 **45 毫秒**的功率脈衝由**瞬發都卜勒**撲熄，而非緊急停堆。
+原有**集總燃料溫度**都卜勒節點時常數約 5.5 秒，物理上**無法淬熄 45 毫秒脈衝**，故本次新增專用**熱芯塊焓節點**
+（脈衝時段視為絕熱），並引入**瞬發都卜勒項** = `DopplerCoeff × (芯塊溫 − 慢基線)`，穩態為零、僅在暫態起作用。
+為解算剛性瞬發模態，脈衝活躍期間動力學以 **1 毫秒**內步長細分，非 RIA 時完全回退原 50 Hz 路徑。判據為**峰值
+徑向平均燃料焓（cal/g）**，以 **Fink（2000）UO₂ 焓關聯式**追蹤並比對法規限值，同時評估兩種包殼失效模式：
+**PCMI**（焓增量門檻，低功率起始為主，隨燃耗變化）同**DNB**（在功率時假定失效，沿用 RG 1.77「DNB = 失效」）。
+
+### Key quantitative facts / setpoints · 關鍵量化數據／設定點
+
+| Parameter · 參數 | Value · 數值 |
+|---|---|
+| HZP ejected-rod worth (bounding) · 熱零功率彈棒棒價（包絡） | ~750 pcm (~0.75 %Δk/k, ~1.15 $) |
+| HFP ejected-rod worth · 滿功率彈棒棒價 | ~225 pcm (~0.20 %Δk/k, ~0.35 $) |
+| Mechanical ejection time · 機械彈出時間 | 0.10 s (linear worth ramp) |
+| β_eff (BOL) / prompt-critical · 有效緩發份額／瞬發臨界 | 0.0065 / ρ = β = 1 $ |
+| HZP power-pulse FWHM · 熱零功率脈衝半高寬 | ~45 ms (Doppler-terminated) |
+| Coolability / no-melt limit (RG 1.236, 2021) · 可冷卻性／不熔限值 | **230 cal/g** peak radial-avg fuel enthalpy |
+| Legacy coolability limit (RG 1.77, 1974) · 舊版可冷卻性限值 | **280 cal/g** (fresh-fuel / incipient melt) |
+| PCMI clad-failure enthalpy RISE · PCMI 包殼失效焓增量 | ~150 cal/g (fresh) → ~60 cal/g (≈68 GWd/MTU) |
+| At-power clad-failure criterion · 在功率包殼失效準則 | DNB (MinDNBR < 1.30, W-3 95/95) |
+| UO₂ enthalpy fit (Fink 2000) · UO₂ 焓擬合 | H[cal/g] = 0.20262·T + 5.3665e-5·T² (T °C) |
+| Core-avg specific power / F_Q · 堆芯平均比功率／F_Q | 38 W/g UO₂ / 2.5 → hot-pellet ~95 W/g |
+| Hot-pellet thermal time constant · 熱芯塊熱時常數 | 5.5 s |
+| Unit conversion · 單位換算 | 1 cal/g = 4.1868 J/g (230 = 963 J/g, 280 = 1172 J/g) |
+
+### New operator controls / instrumentation · 新增操作員控制／儀表
+
+- **"Rod ejection — RIA (Ch 15.4.8)"** scenario in the accident selector · 事故選單新增「彈棒事故 — RIA」情景。
+- **"Peak fuel enthalpy"** gauge (0–300 cal/g) showing the absolute peak, the enthalpy **rise (Δ)**, the live
+  ejected-rod worth during the event, and a `MELT / COOLABILITY / CLAD FAIL` state tag · 新增「峰值燃料焓」儀表
+  （0–300 cal/g），顯示絕對峰值、焓**增量（Δ）**、事件期間即時棒價及狀態標籤。
+- Three annunciators: **ROD EJECTION (RIA)**, **FUEL ENTHALPY > 230 cal/g**, **RIA FUEL FAILURE** · 三個報警。
+- The ejected-rod reactivity is folded into the **rod reactivity** display line; the prompt Doppler into the
+  **Doppler** line · 彈棒反應性併入棒反應性顯示，瞬發都卜勒併入都卜勒線。
+
+### Design notes · 設計註記
+
+The change is **equilibrium-neutral**: the prompt-Doppler term and the 1 ms sub-stepping are gated on the RIA
+event being active, so normal-operation kinetics, thermal-hydraulics and every prior scenario reduce to the exact
+pre-existing code path. No bundled assets; all bilingual via the existing `Loc.I.Pick` pattern. The
+meltdown→real-shutdown ARM remains **OFF** by default and is untouched by this feature.
+
+本改動**保持平衡態不變**：瞬發都卜勒項與 1 毫秒細分均以 RIA 事件啟動為條件，正常運行動力學、熱工水力及所有
+原有情景都完全回退至既有程式路徑。無外掛資產，全部以既有 `Loc.I.Pick` 雙語化。熔毀→真實關機 ARM 仍預設**關閉**
+且不受本功能影響。
+
+### Research · 研究
+
+Quantitative facts assembled by a focused **ultracode** multi-agent research pass (3 parallel researchers —
+kinetics/ejected-rod worths, RIA acceptance limits, UO₂ enthalpy + managed-C# approach — then a synthesis),
+citing NRC **RG 1.77** (ML003740279), **RG 1.236** (ML20055F490), **NUREG-0800 SRP 4.2**, NRC **W-6382**
+(ML020430129), **NUREG/IA-0215**, and **Fink, J. Nucl. Mater. 279 (2000)**.
+
+### Screenshots · 截圖
+
+Skipped this run — in the scheduled-run environment computer-use screenshot access cannot be granted, and the app
+currently trips a known cold-core supercritical fault on launch, so the reactor panel could not be captured cleanly.
+The change is verified by a clean `dotnet build` (0 errors). · 本次略過：排程環境無法取得 computer-use 截圖權限，
+且程式現有已知「冷堆芯超臨界」啟動故障，無法乾淨擷取面板。改動已以乾淨建置（0 錯誤）驗證。
+
+---
+
 ## 2026-06-25 — Containment hydrogen combustion control (10 CFR 50.44) — PARs, glow-plug igniters, AICC deflagration · 安全殼可燃氣體控制（10 CFR 50.44）——被動複合器、輝光點火器、AICC 爆燃
 
 **Commit:** [`f13f46c`](https://github.com/codingmachineedge/WinForge/commit/f13f46c) on `feature/reactor-hyper`.

@@ -213,8 +213,12 @@ dropped-RCCA fault that depresses one quadrant and inserts ~−200 pcm, the QPTR
 margin, and an LCO 3.2.4 required-power-reduction advisory), **containment combustible-gas control** (10 CFR
 50.44 — Zr–steam hydrogen tracked into the containment atmosphere as a vol-% concentration, NUREG/CR-3468
 flammability/detonation limits, a passive auto-catalytic-recombiner bank and an operator-armed glow-plug
-ignition system, and a TMI-2-calibrated AICC deflagration pressure spike), and design-basis accident scenarios
-(LOCA, SBO, LOFW, ATWS, xenon restart, SGTR, MSLB, RCP seal LOCA). See the [[Reactor-Realism-Log]] for the per-run changelog.
+ignition system, and a TMI-2-calibrated AICC deflagration pressure spike), a **Rod Ejection Accident** (RIA/REA,
+FSAR 15.4.8 — a CRDM failure ejects an RCCA over 0.1 s inserting ~750 pcm at HZP, a super-prompt-critical pulse
+turned over by a prompt-Doppler hot-pellet-enthalpy node rather than the scram, with the peak radial-average fuel
+enthalpy as the figure of merit against the RG 1.236 230 cal/g / RG 1.77 280 cal/g coolability and PCMI / DNB
+cladding-failure limits), and design-basis accident scenarios
+(LOCA, SBO, LOFW, ATWS, xenon restart, SGTR, MSLB, RCP seal LOCA, rod ejection/RIA). See the [[Reactor-Realism-Log]] for the per-run changelog.
 
 在 `feature/reactor-hyper` 分支，WinForge 內含逐步建構、貼近物理的**西屋四迴路壓水式反應堆**模擬。逐次改進
 記錄見 [[Reactor-Realism-Log]]。
