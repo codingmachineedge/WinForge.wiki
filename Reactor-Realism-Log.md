@@ -9,6 +9,82 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Pressurized Thermal Shock (PTS) monitor: 10 CFR 50.61 vessel embrittlement (RT_PTS) + transient K_I/K_IC fracture-mechanics figure of merit · 承壓熱衝擊（PTS）監測：10 CFR 50.61 容器輻照脆化（RT_PTS）連暫態 K_I/K_IC 斷裂力學判據
+
+**Commit:** [`5b56d02`](https://github.com/codingmachineedge/WinForge/commit/5b56d02) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+The existing Appendix-G block bounds **slow, quasi-static** pressurization against a fixed mid-life
+reference temperature. PTS is the complementary **fast-transient** threat that actually bounds reactor-vessel
+life: an overcooling event (MSLB, SGTR, a stuck-open-then-reseat PORV, or a small LOCA) plunges the downcomer
+fluid temperature while the thick, irradiated beltline metal lags warm. The resulting steep through-wall
+gradient produces a **tensile** inner-surface thermal stress that **adds to** the pressure (membrane) stress —
+and if high-head safety injection then **repressurizes** the cold, embrittled vessel, the combined
+stress-intensity `K_I` at a postulated flaw can reach the now-low fracture toughness `K_IC` → brittle crack
+initiation. This is the 10 CFR 50.61 concern. The monitor is **display-only** (like RVLIS/CET/PRT): it never
+trips the plant and never writes any state.
+
+原本的附錄 G 模組只針對**緩慢、準靜態**的升壓，對照固定中壽參考溫度。PTS 是互補的**快暫態**威脅，真正界定反應堆
+容器壽命：過冷事故（主蒸汽管爆裂、蒸發器爆管、卡開後重新坐封的 PORV、或小破口失水）令降水道流體溫度驟降，而厚重、
+已輻照的堆芯帶金屬溫度滯後偏高。由此產生的陡峭穿壁溫度梯度造成**受拉**的內壁熱應力，**疊加**於壓力（薄膜）應力之上；
+若高壓安注隨後將又冷又脆的容器**重新升壓**，假設裂紋處的合成應力強度因子 `K_I` 可達到此時偏低的斷裂韌性 `K_IC` →
+脆性裂紋起裂。此即 10 CFR 50.61 的關注點。本監測為**唯讀**（與 RVLIS／CET／PRT 一樣）：永不跳堆、永不寫入任何廠況。
+
+### Key quantitative facts / setpoints · 關鍵量化數據／設定點
+
+- **Embrittlement (RG 1.99 Rev.2)**: `RT_PTS = RT_NDT(initial) + ΔRT_NDT + Margin`, with
+  `ΔRT_NDT = CF · f^(0.28 − 0.10·log₁₀ f)`, `f` = fast fluence in 10¹⁹ n/cm² (E>1 MeV), and
+  `Margin = 2·√(σ_I² + σ_Δ²)`, σ_Δ (welds) capped at 28 °F (and at ½·ΔRT_NDT) before squaring.
+- **Vessel-age knob `VesselEfpy`** (0–60 EFPY, default 32) scales fluence linearly from an EOL value of
+  **3.0 × 10¹⁹ n/cm² at 60 EFPY**. With CF = 180 °F this gives **RT_PTS ≈ 260 °F at 32 EFPY** — just under
+  the screen — rising **over 270 °F near end-of-life**.
+- **10 CFR 50.61(b)(2) screening criteria**: **270 °F** (plates / forgings / axial welds), **300 °F**
+  (circumferential welds).
+- **Fracture toughness** reuses the exact ASME XI App-G `K_IC = 33.2 + 20.734·exp(0.02·(T − RT_PTS))`
+  [ksi·√in, °F], re-anchored to RT_PTS and shelf-capped at **200 ksi·√in**.
+- **Flaw & geometry**: ASME App-G **¼-thickness** inner-surface reference flaw `a = 0.25·t = 2.125 in`;
+  vessel `R = 86 in`, `t = 8.5 in` (R/t ≈ 10.1); membrane influence `F_p = 1.10`, thermal `F_th = 0.70`.
+- **Stresses**: pressure hoop `σ = p·R/t`; thermal `σ_th = E·α/(1−ν)·ΔT` with
+  `E·α/(1−ν) = 0.3064 ksi/°F` (E = 28 600 ksi, α = 7.5×10⁻⁶/°F, ν = 0.3). Wall-temp lag `τ = 30 s`.
+- **Advisories**: *PTS susceptible* when downcomer < 400 °F **and** (cooldown faster than −28 °C/hr **or**
+  repressurizing faster than 0.05 MPa/s); *PTS flaw initiation* when `K_I ≥ K_IC` (margin ≤ 1).
+
+### Sanity checks · 合理性檢查
+
+- **Hot full power** (Tcold ≈ 556 °F, 15.5 MPa): wall tracks fluid (K_Ith ≈ 0), K_Ip ≈ 65 ksi·√in,
+  K_IC capped at 200 → margin ≈ 3.1, no alarms.
+- **Cold depressurized**: K_I ≈ 0.8 ksi·√in → margin ≈ 40, comfortable.
+- **MSLB / stuck-PORV + HPSI repressurization** (the dominant PTS sequence): downcomer to ~120 °F at
+  ~−83 °C/hr arms the susceptible advisory; wall lags warm → K_Ith ≈ 100 ksi·√in, repressurization to
+  ~17 MPa → K_Ip ≈ 71 ksi·√in, K_IC at the cold wall ≈ 79 ksi·√in → **margin ≈ 0.46 → flaw-initiation
+  advisory asserts**, the intended worst-case behaviour at the repressurization overlap.
+- **Heatup** is one-sided (ΔT < 0 ⇒ compressive thermal SIF discarded) so no false initiation.
+
+### New operator-visible elements · 新增可見元素
+
+- **3 gauges** on the reactor panel: *RT_PTS embrittlement* (vs the 270 °F screen, with the live EFPY),
+  *PTS K_I / K_IC* utilisation (warns at 1.0, shows the margin), *Vessel wall temp* (with a "PTS WATCH" cue).
+- **2 annunciators**: `PTS SUSCEPTIBLE COND. · 承壓熱衝擊敏感工況` and `PTS FLAW INITIATION · 承壓熱衝擊裂紋起裂`.
+
+### How to see it · 點睇
+
+Inject a Main Steam Line Break (or a stuck-open PORV) from a hot, pressurized state and watch the *Vessel
+wall temp* gauge lag the falling cold-leg temperature: the *PTS K_I/K_IC* needle climbs as the thermal
+gradient opens, and if SI repressurizes the cold vessel the margin dives below 1 and the **PTS FLAW
+INITIATION** annunciator lights. Raising `VesselEfpy` toward 60 (more embrittled) makes the same transient
+initiate sooner.
+
+> _Screenshots skipped this run — computer-use capture cannot be granted in an unattended scheduled run; no app process was launched._
+
+### Research · 研究
+
+Multi-agent **ultracode** pass (4 agents): RG 1.99 Rev.2 embrittlement + 10 CFR 50.61 screening; ASME XI
+App-G fracture mechanics + representative PTS overcooling transients; managed-C# integration; synthesis with
+adversarial reconciliation of flaw depth (¼-T vs sub-clad), pressure influence factor, and wall-lag τ.
+
+---
+
 ## 2026-06-25 — Fuel-cycle core depletion: burnup-coupled MTC, β_eff and critical-boron letdown · 燃料循環堆芯燃耗：燃耗連動慢化劑溫度係數、有效緩發中子分數同臨界硼降硼曲線
 
 **Commit:** [`04400bc`](https://github.com/codingmachineedge/WinForge/commit/04400bc) on `feature/reactor-hyper`.

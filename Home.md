@@ -215,7 +215,11 @@ turbine trip + AFW, no rod insertion, peak pressure bounded below the ~3200 psia
 with a "defeat AMSAC" demo toggle), **Appendix-G P/T limits + LTOP/COMS** (10 CFR 50 App G reactor-vessel
 brittle-fracture Pressure–Temperature curve from the ASME XI K_IC relation, a signed heatup/cooldown-rate
 monitor against the ±100 °F/hr limit, and Low-Temperature Overpressure Protection that re-ranges the PORV to
-a low cold setpoint below the enable temperature), **Quadrant Power Tilt Ratio** (QPTR, Tech-Spec LCO 3.2.4 —
+a low cold setpoint below the enable temperature), **Pressurized Thermal Shock monitor** (10 CFR 50.61 —
+RG 1.99 Rev.2 vessel embrittlement RT_PTS vs the 270/300 °F screening criteria with a 0–60 EFPY age knob, a
+lagged inner-wall metal temperature, and the App-G K_IC re-anchored to RT_PTS compared against the combined
+pressure + tensile-thermal stress-intensity at the ¼-thickness reference flaw — a display-only fracture-mechanics
+figure of merit that bites during overcooling-plus-repressurization sequences), **Quadrant Power Tilt Ratio** (QPTR, Tech-Spec LCO 3.2.4 —
 four ex-core power-range channels N-41…N-44, max/avg azimuthal tilt with a 1.02 limit above 50% RTP, a
 dropped-RCCA fault that depresses one quadrant and inserts ~−200 pcm, the QPTR peaking penalty eroding W-3 DNBR
 margin, and an LCO 3.2.4 required-power-reduction advisory), **containment combustible-gas control** (10 CFR
