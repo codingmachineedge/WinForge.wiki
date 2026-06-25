@@ -171,6 +171,19 @@ The structured tweak catalog is organised into **22 categories**. Each category 
 
 ---
 
+## Reactor simulation (experimental) · 反應堆模擬（實驗性）
+
+On the `feature/reactor-hyper` branch, WinForge includes an incrementally-built, physically-faithful
+**Westinghouse 4-loop PWR** simulation — point-kinetics with backward-Euler, ANS-5.1 decay heat,
+three-range NIS, 2-of-4 RPS coincidence trips, a saturated-pressurizer pressure model, Westinghouse rod
+control, three-element SG feedwater level control with shrink/swell, and design-basis accident scenarios
+(LOCA, SBO, LOFW, ATWS, xenon restart, SGTR). See the [[Reactor-Realism-Log]] for the per-run changelog.
+
+在 `feature/reactor-hyper` 分支，WinForge 內含逐步建構、貼近物理的**西屋四迴路壓水式反應堆**模擬。逐次改進
+記錄見 [[Reactor-Realism-Log]]。
+
+---
+
 ## Why bilingual · 點解雙語
 
 Language in WinForge is never hidden behind a menu. **Both** English and Cantonese (粵語) appear on every card at the same time — title *and* description — and the master search indexes both languages' keywords, so 「電池」 finds the same module as "battery". The Settings page only chooses which language *leads*; the whole UI updates live. See [[Bilingual-Design]] for how `LocalizedText` makes this work.
