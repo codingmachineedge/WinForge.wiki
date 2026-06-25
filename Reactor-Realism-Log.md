@@ -9,6 +9,68 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Axial flux difference (ΔI / axial offset) + CAOC band + f₁(ΔI) OTΔT penalty · 軸向通量差（ΔI／軸向偏移）連 CAOC 目標帶及 OTΔT 之 f₁(ΔI) 懲罰
+
+**Commit:** [`bcac7a9`](https://github.com/codingmachineedge/WinForge/commit/bcac7a9) on `feature/reactor-hyper`
+
+### What it models · 模擬內容
+
+A real PWR core does **not** burn uniformly top-to-bottom: the axial power shape skews with control-rod
+insertion, xenon redistribution and burnup. The plant measures this with two stacked ex-core power-range
+detectors and watches two derived signals — **Axial Offset (AO)** and **Axial Flux Difference (ΔI)** — and
+the **OTΔT** anti-DNB reactor trip subtracts an **f₁(ΔI) penalty** when the flux skews too far, because an
+axially-peaked core hits the DNB limit at a lower ΔT. Until this run the sim had **no axial dimension at
+all** and its OTΔT setpoint was missing the f₁(ΔI) term.
+
+This run adds a lumped **two-node (top / bottom) axial model**:
+
+- **ΔI / AO from rod insertion** — the lead control bank (D) enters from the **top**, so insertion past its
+  steady ~5 % HFP bite drives the shape **bottom-peaked** → AO and ΔI go **negative**. A stable first-order
+  lag (τ = 4 s) keeps the prompt response smooth.
+- **Axial xenon** — iodine/xenon are now split per node (production weighted by node power); the
+  **top-minus-bottom Xe-135 difference** feeds a second shape term, so a rod/load change seeds the slow
+  axial-xenon swing. The node **mean** is written back to the scalar poison, so the global xenon reactivity
+  is **byte-for-byte unchanged** — only the new top/bottom *difference* drives the shape.
+- **f₁(ΔI) penalty on OTΔT** — zero inside the **CAOC deadband (±5 % RTP)**, then reduces the allowable ΔT
+  setpoint at **0.025 ΔT₀ per %ΔI** (capped at 0.40), exactly the Westinghouse functional form, so a skewed
+  core challenges the OTΔT trip sooner.
+- **New AFD gauge** — shows ΔI in % RTP and AO in %, with the CAOC operating band (green ±5 %, amber to
+  ±15 %, red beyond) — the band where the operator must keep ΔI.
+
+真實壓水堆堆芯上下並非均勻燃燒：軸向功率形狀隨控制棒插入、氙再分布同燃耗而偏斜。電廠以兩個上下疊放的堆外
+功率量程探測器量度，監視**軸向偏移（AO）**同**軸向通量差（ΔI）**兩個訊號；當通量過度偏斜時，**OTΔT**防偏離核
+沸騰跳脫會扣減一個 **f₁(ΔI) 懲罰**，因為軸向尖峰堆芯會在較低 ΔT 即達 DNB 極限。本次之前模擬**完全冇軸向維度**，
+OTΔT 設定點亦缺 f₁(ΔI) 項。本次加入集總**雙節點（上／下）軸向模型**：控制棒 D 組由頂部進入，插入超過約 5 %
+高功率咬入即令形狀**下半尖峰**，AO 同 ΔI 轉**負**，並經 4 秒一階滯後平滑；碘／氙按節點功率分拆，**上下 Xe-135
+差**驅動第二形狀項，節點平均值寫返純量令全局氙毒反應性不變；OTΔT 在 **CAOC 死區 ±5 %RTP** 內無懲罰，之後以
+**每 %ΔI 0.025 ΔT₀**（上限 0.40）扣減；新增軸向通量差儀表顯示 ΔI 同 AO 連 CAOC 目標帶。
+
+### Key quantitative facts · 關鍵量化數據
+
+| Quantity · 量 | Value · 數值 |
+|---|---|
+| AO definition | (P_top − P_bot) / (P_top + P_bot) × 100 % |
+| ΔI definition | (P_top − P_bot) × 30 %RTP full-scale × power fraction |
+| CAOC target deadband | ±5 % RTP (no OTΔT penalty inside) |
+| f₁(ΔI) slope | 0.025 ΔT₀ per %ΔI beyond deadband (≈ 2.5 %ΔT₀/%ΔI), capped 0.40 |
+| ΔT₀ (full-power ΔT) | 60 °F |
+| Lead-bank D HFP bite | ~5 % inserted (neutral axial reference) |
+| Axial lag τ | 4 s |
+| Sanity: HFP rods at band | ΔI ≈ −0.6 %, no penalty (in deadband) |
+| Sanity: bank D ~50 % in | ΔI ≈ −8 %, f₁ ≈ 0.085 → OTΔT setpoint −5 °F |
+
+*Deadband edges, slope, full-scale and the target-AO line are COLR/cycle-specific in a real plant; the values
+above are representative Westinghouse 4-loop figures. Real f₁(ΔI) is asymmetric (~−29/+5 %ΔI); a symmetric
+±5 % band is used here for a clean CAOC demo.*
+
+### Files · 檔案
+
+`Services/ReactorSimService.cs` (two-node split in `StepKineticsAndThermal`, per-node I/Xe in `UpdateXenon`,
+f₁(ΔI) in `BuildRps`), `Services/ReactorScenarios.cs` (`"afd"` gauge spec), `Pages/ReactorModule.xaml.cs`
+(AFD gauge).
+
+---
+
 ## 2026-06-25 — Three-element SG feedwater level control + shrink/swell · 三元蒸發器給水水位控制連縮脹反應
 
 **Commit:** [`c00fbc5`](https://github.com/codingmachineedge/WinForge/commit/c00fbc5) on `feature/reactor-hyper`
