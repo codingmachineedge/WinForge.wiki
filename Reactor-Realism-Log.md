@@ -9,6 +9,80 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Loss-of-flow & RCP locked-rotor accidents (FSAR Ch 15.3.2 / 15.3.3 · SRP NUREG-0800 15.3) + rods-in-DNB figure of merit · 反應堆冷卻劑流量喪失及主泵卡軸事故（FSAR 15.3.2／15.3.3 · SRP NUREG-0800 15.3）連 DNB 燃料棒比例判據
+
+**Commit:** [`0c67068`](https://github.com/codingmachineedge/WinForge/commit/0c67068) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+A PWR's anti-DNB margin depends on keeping coolant moving past the fuel. FSAR Chapter 15.3 covers the
+**decrease in reactor coolant flow** events. This run adds the two that bound them, built on the sim's
+existing per-loop RCP **flywheel coastdown** and **W-3 minimum-DNBR** model:
+
+- **Complete loss of forced flow (15.3.2)** — loss of power to all four RCP buses (undervoltage /
+  underfrequency) trips every pump at once. They coast on flywheel inertia (a hyperbolic decay,
+  `W/W₀ ≈ 1/(1 + t/τ)`) down to the ~3–5 % single-phase natural-circulation floor. The low-RCS-flow
+  reactor trip (P-7 permissive) fires within ~1–2 s, so minimum DNBR stays **above** the 1.30 limit — a
+  protected Condition II/III event, no fuel failure.
+- **RCP rotor seizure / locked rotor (15.3.3)** — one pump's impeller **seizes instantaneously**: that
+  loop's flow collapses to ~0 in a single tick with **no** flywheel coastdown, while the other three keep
+  running. Core flow steps to ~¾ rated almost immediately — the **fastest** flow loss and therefore the
+  **DNBR-limiting** Condition-IV event. The reactor trips on low flow, but local DNB is permitted on a
+  limited fraction of rods.
+
+A new **rods-in-DNB figure of merit** (`RodsInDnbPercent`) surfaces the locked-rotor acceptance basis: an
+engineering surrogate of the hot-channel DNBR distribution, zero while min DNBR ≥ 1.30 and rising as it falls
+below, checked against the **< ~5 %** rods-in-DNB criterion (rods in DNB are assumed failed for dose).
+
+壓水堆抗 DNB 餘裕取決於維持冷卻劑流經燃料。FSAR 第 15.3 章涵蓋**反應堆冷卻劑流量下降**事故。本次加入兩個
+最受限者，建基於模擬既有逐環主泵**飛輪惰轉**及 **W-3 最小 DNBR** 模型：**全喪失強制流量（15.3.2）**——四條
+主泵母線同時失電（欠壓／欠頻），各泵靠飛輪慣性惰轉（雙曲衰減 `W/W₀ ≈ 1/(1+t/τ)`）降至約 3–5 % 單相自然循環
+底值；低流量停堆（P-7 許可）於約 1–2 秒動作，最小 DNBR 保持**高於** 1.30，屬受保護事故、無燃料失效。
+**主泵卡軸（15.3.3）**——單泵葉輪**瞬間卡死**，該環流量一步跌至約零、**無**飛輪惰轉，其餘三泵繼續運轉；堆芯
+流量即時跌至約四分之三額定，係**最快**流量喪失，亦即 **DNBR 最受限**的第四類事故。新增 **DNB 燃料棒比例判據**
+（`RodsInDnbPercent`，熱通道 DNBR 分佈之工程替代量）呈現卡軸接受準則，對應 **< 約 5 %** 燃料棒進入 DNB。
+
+### Key quantitative facts / setpoints · 關鍵量化數據／設定點
+
+| Parameter · 參數 | Value · 數值 |
+|---|---|
+| Flywheel coastdown (CLOF) · 飛輪惰轉（全失流量） | `W/W₀ ≈ 1/(1+t/τ)`: ~0.93@1s · ~0.70@5s · ~0.50@10s |
+| Natural-circulation floor · 自然循環底值 | ~3–5 % rated |
+| Locked-rotor core flow step · 卡軸堆芯流量 | → ~0.74–0.76 rated within ~1 tick |
+| Low-RCS-flow reactor trip · 低流量停堆設定點 | ~90 % rated flow (P-7 permissive) |
+| DNBR 95/95 safety limit (W-3) · DNBR 95/95 安全限值 | **1.30** |
+| Locked-rotor rods-in-DNB acceptance · 卡軸 DNB 燃料棒接受準則 | **< ~5 %** (bounding 10 %) |
+| Peak RCS pressure limit · 峰值 RCS 壓力限值 | ≤ 2750 psia (110 % design) |
+| Peak clad temperature limit · 峰值包殼溫度限值 | < 2700 °F |
+| Event timescale (min DNBR / peak P) · 事故時標 | ~3–5 s (analysis to ~10 s) |
+
+### How to drive it · 操作方式
+
+- Run the plant up to power, then pick **"Complete loss of flow (Ch 15.3.2)"** or **"RCP locked rotor
+  (Ch 15.3.3)"** from the Scenario combo. · 升至功率後於情景選單揀「全喪失強制流量（15.3.2）」或「主泵卡軸
+  （15.3.3）」。
+- The **RCP flow** gauge tags the live flow mode (`LOCKED LOOP n` / `COASTDOWN` / `NAT CIRC`); the **Min
+  DNBR** gauge appends the predicted **% rods in DNB** when it climbs off zero. New annunciators: **RCP
+  LOCKED ROTOR (15.3.3)** and **RODS IN DNB > 5%**. · 主泵流量錶標示流量模式，最小 DNBR 錶於非零時附加預測
+  DNB 燃料棒比例；新增「主泵卡軸」及「DNB 燃料棒 >5%」報警。
+- Display/figure-of-merit only — no new trip and no meltdown-arm change; the existing low-flow trip + scram
+  provide the protective response. · 純顯示／判據——無新增跳脫，亦不改熔毀解除預設，保護動作仍由既有低流量
+  停堆與緊急停堆提供。
+
+### Research · 研究
+
+Multi-agent ultracode pass (3 parallel research agents → synthesis, 29 quantitative facts): FSAR 15.3
+physics & trip setpoints, transient signatures & acceptance criteria, and a minimal managed-C# integration
+approach reusing the existing flow/DNBR infrastructure.
+
+### Screenshots · 截圖
+
+Skipped this run — computer-use screenshot access cannot be granted in the unattended scheduled-run
+environment. The change is verified by a clean `dotnet build` (0 errors). · 本次略過：無人值守排程環境無法授予
+computer-use 截圖權限。改動已以乾淨建置（0 錯誤）驗證。
+
+---
+
 ## 2026-06-25 — RCS Leakage Detection (LCO 3.4.13 operational LEAKAGE · RG 1.45 / LCO 3.4.15 detection instrumentation) · 反應堆冷卻劑系統洩漏偵測（LCO 3.4.13 運轉洩漏 · RG 1.45／LCO 3.4.15 偵測儀表）
 
 **Commit:** [`e8ce87f`](https://github.com/codingmachineedge/WinForge/commit/e8ce87f) on `feature/reactor-hyper`.

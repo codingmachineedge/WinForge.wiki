@@ -233,7 +233,7 @@ pressure-boundary none-allowed limits, with RG 1.45 / LCO 3.4.15 diverse detecti
 level/flow channel plus particulate-I-131 and gaseous-Xe-133 atmosphere radiation monitors scaled by the live
 coolant source term, and an SR 3.4.13.1 inventory-balance estimate),
 and design-basis accident scenarios
-(LOCA, SBO, LOFW, ATWS, xenon restart, SGTR, MSLB, RCP seal LOCA, rod ejection/RIA, boron dilution). See the [[Reactor-Realism-Log]] for the per-run changelog.
+(LOCA, SBO, LOFW, ATWS, xenon restart, SGTR, MSLB, RCP seal LOCA, rod ejection/RIA, boron dilution, complete loss of flow / RCP locked rotor — FSAR 15.3). See the [[Reactor-Realism-Log]] for the per-run changelog.
 
 在 `feature/reactor-hyper` 分支，WinForge 內含逐步建構、貼近物理的**西屋四迴路壓水式反應堆**模擬。逐次改進
 記錄見 [[Reactor-Realism-Log]]。
