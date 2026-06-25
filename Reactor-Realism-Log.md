@@ -9,6 +9,74 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Fuel pellet radial conduction + pellet-clad gap conductance: centerline/surface temps, burnup & FGR-dependent h_gap, kW/ft and fuel-centerline-melt margin · 燃料芯塊徑向導熱連芯塊–包殼間隙熱導：中心／表面溫度、隨燃耗及裂變氣體釋放變化嘅 h_gap、線功率密度同中心熔化裕度
+
+**Commit:** [`11cab45`](https://github.com/codingmachineedge/WinForge/commit/11cab45) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+Until now the core carried a single lumped `FuelTemp` — a calibrated abstract node anchored to the Doppler
+datum, with no notion of *where* inside the fuel pin the heat actually is. A real UO₂ fuel pin has a steep
+**radial** temperature profile: the centerline runs ~1000–1400 °C at full power while the pellet surface sits
+near ~430 °C, and most of that drop is split across four series thermal resistances — the coolant film, the
+Zircaloy cladding, the **pellet-cladding gas gap**, and conduction through the ceramic pellet itself. This run
+reconstructs that whole chain from the **linear heat rate** q′, anchored on the *real* coolant temperature
+`Tavg` (so it is independent of the abstract lump). The standout physics is the **gap conductance** h_gap: at
+beginning-of-life the gap is an open helium-filled annulus (~0.6 W/cm²·K), but across the cycle fuel swelling
+(~0.7 %ΔV/V per 10 GWd/tU) and clad creepdown close it to metal-to-metal contact (~2–4 W/cm²·K) by ~20 GWd/tU,
+while **fission-gas release** (Xe/Kr, ~10× less conductive than He) dilutes the fill gas and partly offsets the
+gain. The operator figure of merit is the **fuel-centerline-melt margin**: the hot-rod (F_Q≈2.56) centerline
+versus the burnup-derated UO₂ melting point (2840 − 3.2·GWd/tU °C), plus head-room to the ~21 kW/ft FCM linear-
+heat-rate design limit. All members are **read-only diagnostics** — the calibrated `FuelTemp` integration and
+the Doppler reactivity term are left *bit-for-bit* unchanged, so the steady-state balance and the
+meltdown-ARM path are provably unaffected.
+
+至今堆芯只得一個集總 `FuelTemp`——錨定多普勒基準嘅抽象節點，並無「燃料棒內邊度先係熱」嘅概念。真實 UO₂
+燃料棒有陡峭嘅**徑向**溫度分佈：滿功率時中心約 1000–1400 °C，而芯塊表面約 430 °C，當中大部分溫降分攤喺四
+個串聯熱阻——冷卻劑薄膜、鋯合金包殼、**芯塊–包殼氣隙**，同陶瓷芯塊本體導熱。本次由**線功率密度** q′ 重建
+整條鏈，並錨定**真實**冷卻劑溫度 `Tavg`（故與抽象集總無關）。重點物理係**間隙熱導** h_gap：壽期初氣隙為開放
+充氦環隙（約 0.6 W/cm²·K），但隨循環推進，燃料腫脹（每 10 GWd/tU 約 0.7 %ΔV/V）同包殼蠕變收口，到約
+20 GWd/tU 收成金屬接觸（約 2–4 W/cm²·K），同時**裂變氣體釋放**（Xe/Kr，導熱約為氦嘅 1/10）稀釋充填氣，部分
+抵銷增益。操作員判據係**中心熔化裕度**：峰棒（F_Q≈2.56）中心溫對隨燃耗下降嘅 UO₂ 熔點（2840 − 3.2·GWd/tU
+°C），連距約 21 kW/ft 中心熔化線功率設計限值嘅裕量。所有成員均為**只讀診斷**——已校準嘅 `FuelTemp` 積分同
+多普勒反應性項一個位都冇改，故穩態平衡同熔毀解除路徑可證不受影響。
+
+### Key quantitative facts / setpoints · 關鍵量化數據／設定點
+
+| Parameter · 參數 | Value · 數值 |
+|---|---|
+| Core-avg linear heat rate q′ (100 %) · 堆芯平均線功率 | ≈ 5.5 kW/ft (17.9 kW/m) |
+| Hot-channel peak q′ (F_Q≈2.56) · 峰通道線功率 | ≈ 14 kW/ft (46 kW/m) |
+| Fuel-centerline-melt LHR limit · 中心熔化線功率限值 | ≈ 21 kW/ft |
+| Centerline-to-surface ΔT_pellet = q′/(4π·k) · 芯塊中心–表面溫降 | ≈ 475 °C (avg) · ≈ 1220 °C (peak), k_UO₂≈3.0 W/m·K |
+| Gap ΔT_gap = q′/(π·D·h_gap) · 間隙溫降 | ~100–300 °C (BOL), falls as gap closes |
+| h_gap BOL open He gap · 壽期初開放氦間隙 | ~0.6 W/cm²·K (6 000 W/m²·K) |
+| h_gap closed/contact (high BU) · 收口接觸 | ~2–4 W/cm²·K (20–40 k W/m²·K) |
+| As-fab radial cold gap · 冷態徑向間隙 | ~88 µm (diametral ~176 µm) |
+| Effective gap closure burnup · 有效收口燃耗 | ~20 GWd/tU |
+| Fill-gas k: He vs Xe/Kr · 充填氣導熱 | 0.155 vs 0.015 W/m·K (~10×) |
+| Fission-gas release ramp · 裂變氣體釋放 | ~1 % (BOL) → ~15 % (EOL) |
+| UO₂ melt point + burnup derate · UO₂ 熔點連燃耗derate | 2840 °C − 3.2 °C/(GWd/tU) |
+| Fuel centerline @ 100 % (avg rod) · 滿功率中心溫 | ~1000–1400 °C |
+| Pellet surface @ 100 % · 滿功率芯塊表面 | ~400–470 °C |
+| Doppler radial weight (Rowlands) · 多普勒徑向權重 | T_eff = 0.7·surface + 0.3·centre (diagnostic) |
+
+### New gauges · 新增儀錶
+
+- **Fuel centerline · 燃料中心溫** — average-rod centerline, with pellet surface and hot-rod centerline.
+- **Centerline-melt margin · 中心熔化裕度** — hot-rod centerline vs the burnup-derated UO₂ melt point.
+- **Linear heat rate · 線功率密度** — core-average and hot-channel peak q′ (kW/ft) + margin to 21 kW/ft.
+- **Gap conductance · 間隙熱導** — h_gap (W/cm²·K), gap ΔT, and fission-gas-release fraction.
+
+### Screenshots · 截圖
+
+Skipped this run — computer-use screenshot access cannot be granted in the unattended scheduled-run
+environment, so the reactor panel could not be captured. The change is verified by a clean `dotnet build`
+(0 errors, x64 Debug). · 本次略過：排程無人值守環境無法授予電腦操作截圖權限，未能擷取反應堆面板。改動已以
+乾淨建置（0 錯誤，x64 Debug）驗證。
+
+---
+
 ## 2026-06-25 — Pressurized Thermal Shock (PTS) monitor: 10 CFR 50.61 vessel embrittlement (RT_PTS) + transient K_I/K_IC fracture-mechanics figure of merit · 承壓熱衝擊（PTS）監測：10 CFR 50.61 容器輻照脆化（RT_PTS）連暫態 K_I/K_IC 斷裂力學判據
 
 **Commit:** [`5b56d02`](https://github.com/codingmachineedge/WinForge/commit/5b56d02) on `feature/reactor-hyper`.

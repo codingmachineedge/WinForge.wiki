@@ -219,7 +219,11 @@ a low cold setpoint below the enable temperature), **Pressurized Thermal Shock m
 RG 1.99 Rev.2 vessel embrittlement RT_PTS vs the 270/300 °F screening criteria with a 0–60 EFPY age knob, a
 lagged inner-wall metal temperature, and the App-G K_IC re-anchored to RT_PTS compared against the combined
 pressure + tensile-thermal stress-intensity at the ¼-thickness reference flaw — a display-only fracture-mechanics
-figure of merit that bites during overcooling-plus-repressurization sequences), **Quadrant Power Tilt Ratio** (QPTR, Tech-Spec LCO 3.2.4 —
+figure of merit that bites during overcooling-plus-repressurization sequences), **fuel pellet radial conduction + pellet-clad gap conductance** (the
+coolant→film→clad→gap→pellet-centerline temperature chain reconstructed from the linear heat rate q′ — core-avg ~5.5 kW/ft / hot-channel ~14 kW/ft,
+a burnup- and fission-gas-release-dependent gap conductance h_gap that closes from an open He gap ~0.6 W/cm²·K at BOL to ~2–4 W/cm²·K contact by
+~20 GWd/tU, a fuel centerline of ~1000–1400 °C, and a fuel-centerline-melt margin against the burnup-derated UO₂ melt point with head-room to the
+~21 kW/ft FCM limit — all read-only, leaving the calibrated lump and Doppler term bit-for-bit unchanged), **Quadrant Power Tilt Ratio** (QPTR, Tech-Spec LCO 3.2.4 —
 four ex-core power-range channels N-41…N-44, max/avg azimuthal tilt with a 1.02 limit above 50% RTP, a
 dropped-RCCA fault that depresses one quadrant and inserts ~−200 pcm, the QPTR peaking penalty eroding W-3 DNBR
 margin, and an LCO 3.2.4 required-power-reduction advisory), **containment combustible-gas control** (10 CFR
