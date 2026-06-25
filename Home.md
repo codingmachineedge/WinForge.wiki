@@ -249,7 +249,11 @@ a physically-faithful **gravity rod-drop on every trip** (a 0.30 s trip-breaker 
 then drag-limited free fall to the 85 % dashpot entry in ~2.2 s and hydraulic dashpot snubbing to full seating,
 driven through the chopped-cosine integral-worth curve to reproduce the canonical Chapter-15 scram reactivity
 S-curve — ~2/19/54/87 % of trip worth at 0.5/1.0/1.5/2.0 s — with the prompt drop emerging naturally and ATWS
-freezing the rods mid-drop), and design-basis accident scenarios
+freezing the rods mid-drop), the formal **Tech-Spec OPERATIONAL MODE** tracker (NUREG-1431 Table 1.1-1 — the
+licensing-basis plant condition behind every LCO applicability statement, classified each tick from Keff (the
+0.99 / −1010 pcm criticality boundary), 5 % RTP core thermal power, and the 350 °F / 200 °F Tavg breakpoints into
+MODE 1 Power Operation / 2 Startup / 3 Hot Standby / 4 Hot Shutdown / 5 Cold Shutdown / 6 Refueling, with
+Schmitt-trigger hysteresis and a gated operator refueling latch), and design-basis accident scenarios
 (LOCA, SBO, LOFW, ATWS, xenon restart, SGTR, MSLB, RCP seal LOCA, rod ejection/RIA, boron dilution, complete loss of flow / RCP locked rotor — FSAR 15.3, loss of feedwater heating — FSAR 15.1.1, loss of component cooling water — LCO 3.7.7). See the [[Reactor-Realism-Log]] for the per-run changelog.
 
 在 `feature/reactor-hyper` 分支，WinForge 內含逐步建構、貼近物理的**西屋四迴路壓水式反應堆**模擬。逐次改進

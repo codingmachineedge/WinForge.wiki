@@ -9,6 +9,85 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Tech-Spec OPERATIONAL MODES 1–6 (NUREG-1431 Table 1.1-1): Keff / Tavg / %RTP classification with Schmitt-trigger hysteresis · 技術規格運轉模式 1–6（NUREG-1431 表 1.1-1）：按 Keff／Tavg／額定功率分類連施密特觸發遲滯
+
+**Commit:** [`d5682c1`](https://github.com/codingmachineedge/WinForge/commit/d5682c1) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+Dozens of features in this sim already cite a licensing **MODE** in their applicability — *"QPTR ≤ 1.02 in **MODE 1**
+> 50 % RTP"*, *"restore RCS LEAKAGE in 4 h or be in **MODE 3** in 6 h / **MODE 5** in 36 h"*, *"SDM count-rate
+alarm ≥ 15 min in **Modes 1–5**"* — but the plant never actually **tracked which MODE it was in**. This run adds
+the formal **OPERATIONAL MODE** as defined by the Westinghouse Standard Technical Specifications (NUREG-1431,
+Table 1.1-1): the single licensing-basis plant condition that every LCO applicability statement keys off. It is a
+**new, separate** state from the existing UI lifecycle `ReactorMode` (Shutdown/Startup/Run/Tripped/Meltdown) — that
+one is a display state machine; this one is the regulatory condition, classified each tick from the already-solved
+reactivity / power / temperature signals.
+
+- **Criticality split (MODE 1/2 vs 3–5)** is the Keff = 0.99 boundary. Net reactivity ρ (pcm) recovers the exact
+  multiplication factor `CoreKeff = 1 / (1 − ρ·1e-5)`; Keff = 0.99 is **−1010.1 pcm**, *not* the naïve −1000 (the
+  linearised `1 + ρ/1e5` crosses 10 pcm early). The MODE-1/2 band sits in the wide ~1000 pcm gap between a
+  feedback-balanced critical core (ρ ≈ 0) and an SDM-shut-down core (ρ ≤ −1300 pcm), so a ±100 pcm Schmitt deadband
+  cannot chatter.
+- **MODE 1 (Power Operation) vs MODE 2 (Startup)** splits a *critical* core on **core thermal power** — neutron power
+  **plus decay heat** (`CoreThermalPowerFraction`) — at **5 % RTP**, with a ±0.5 % sticky deadband. (Thermal, not
+  neutron, power is the licensing criterion; using the total fraction is the faithful choice even though a tripped
+  core is already deeply subcritical and classifies via the criticality test before the power test runs.)
+- **MODE 3 / 4 / 5** subdivide a *subcritical* core purely on **average coolant temperature** at the **350 °F
+  (176.7 °C)** and **200 °F (93.3 °C)** breakpoints — Hot Standby ≥ 350 °F, Hot Shutdown 200–350 °F, Cold Shutdown
+  ≤ 200 °F — each with a 3 °C half-band that widens toward the side currently occupied so the indicated MODE does
+  not flicker on numerical Tavg jitter.
+- **MODE 6 (Refueling)** is an opt-in **operator latch** (`RefuelingLatch`, default **OFF**) representing vessel
+  head closure bolts less than fully tensioned. It is **gated** — honoured only when the core is genuinely cold
+  *and* subcritical — so a stale latch can never paint "Refueling" over a hot or critical core, and it is **cleared
+  on every reset** (never auto-set/cleared by the per-tick logic).
+- **Deterministic & concurrency-safe.** The whole determination is a pure function of the current signals and the
+  current MODE (all hysteresis is state-derived) — no timers, no wall-clock, no moving averages — so it behaves
+  identically under the concurrent scheduled-reactor runs.
+
+本次新增正式**運轉模式**（西屋標準技術規格 NUREG-1431 表 1.1-1）——即所有 LCO 適用性引用所依據嘅單一發牌基準機組
+狀態。此模式與原有 UI 生命週期 `ReactorMode`（停機／啟動／運轉／跳機／熔毀）**分開**：後者為顯示用狀態機，前者為
+法規條件，每個時間步由已解算嘅反應性／功率／溫度訊號分類。**臨界劃分（模式 1/2 對 3–5）** 為 Keff = 0.99 邊界：
+`CoreKeff = 1/(1 − ρ·1e-5)`，Keff = 0.99 準確對應 **−1010.1 pcm**（非天真嘅 −1000）；該帶位於平衡臨界（ρ≈0）與停堆
+（ρ ≤ −1300 pcm）之間約 1000 pcm 寬縫，±100 pcm 施密特死區不會抖動。**模式 1（功率運轉）對模式 2（啟動）** 以堆芯
+**熱功率**（中子＋衰變熱）於 **5% 額定功率**劃分，±0.5% 黏滯死區。**模式 3／4／5** 以**平均冷卻劑溫度**於 **350 °F
+（176.7 °C）** 及 **200 °F（93.3 °C）** 斷點細分（熱待機 ≥350 °F、熱停機 200–350 °F、冷停機 ≤200 °F），各帶 3 °C
+半死區並向當前側加寬。**模式 6（換料）** 為可選操作員閂鎖（`RefuelingLatch`，預設**關閉**），受閘控——僅當堆芯確實
+冷態且次臨界時生效，重設時清除。整個判定為純函數（遲滯全由當前模式推導，無計時器），於並行排程運行下行為一致。
+
+### Key quantitative facts / setpoints · 關鍵量化數據／設定點
+
+| Parameter · 參數 | Value · 數值 |
+|---|---|
+| Criticality boundary · 臨界邊界 | Keff = 0.99 ⇒ ρ = (0.99−1)/0.99 ·1e5 = **−1010.1 pcm** |
+| Keff recovery · Keff 還原 | `CoreKeff = 1 / (1 − ρ·1e-5)` (exact, not the linearised form) |
+| Criticality deadband · 臨界死區 | enter −900 pcm (Keff 0.99108) / exit −1100 pcm (Keff 0.98912), ±100 pcm sticky |
+| MODE 3 ↔ 4 breakpoint · 模式 3↔4 斷點 | Tavg = 350 °F = **176.7 °C** |
+| MODE 4 ↔ 5 breakpoint · 模式 4↔5 斷點 | Tavg = 200 °F = **93.3 °C** |
+| Tavg deadband · Tavg 死區 | ±3.0 °C half-band, widens toward occupied side |
+| MODE 1 ↔ 2 split · 模式 1↔2 劃分 | core thermal power (neutron + decay heat) at **5 % RTP** |
+| Power deadband · 功率死區 | enter 5.5 % / exit 4.5 % RTP, ±0.5 % sticky |
+| MODE 6 gate · 模式 6 閘 | `RefuelingLatch` AND ρ < −1100 pcm AND Tavg < 93.3 °C |
+| Enum numbering · 列舉編號 | `(int)TsMode` == published MODE number (1–6) |
+
+### New operator-visible elements · 新增可見元素
+
+- **Status banner** now shows the formal MODE next to the lifecycle mode, bilingual — e.g. `Mode: Run · MODE 1 —
+  Power Operation (Keff 1.0000) · 12.3 min` / `模式：運轉 · 模式 1 — 功率運轉 (Keff 1.0000)`.
+- **Telemetry:** `TsMode` (enum 1–6), `TsModeNumber` (int), `TsModeStatusEn` / `TsModeStatusZh` (bilingual label),
+  `CoreKeff`, `CoreThermalPowerFraction`, and the operator-settable `RefuelingLatch`.
+- The six labels: **MODE 1 — Power Operation · 功率運轉**, **MODE 2 — Startup · 啟動**, **MODE 3 — Hot Standby ·
+  熱待機**, **MODE 4 — Hot Shutdown · 熱停機**, **MODE 5 — Cold Shutdown · 冷停機**, **MODE 6 — Refueling · 換料**.
+
+### Screenshots · 截圖
+
+Skipped this run — the scheduled-run environment cannot be granted reactor-GUI screen-capture access unattended,
+so the panel was not launched (to avoid a stray process). The change is verified by a clean `dotnet build`
+(**0 errors**). · 本次略過：排程環境無法在無人值守下授予截圖權限，故未啟動反應堆面板（以免遺留程序）。改動已以
+乾淨建置（**0 錯誤**）驗證。
+
+---
+
 ## 2026-06-25 — Gravity rod-drop after a trip: trip-breaker/gripper release delay + dashpot kinematics → time-resolved scram reactivity S-curve · 跳堆後控制棒重力下插：斷路器／夾爪釋放延時連緩衝器運動學，產生隨時間展開嘅停堆負反應性 S 曲線
 
 **Commit:** [`388e69b`](https://github.com/codingmachineedge/WinForge/commit/388e69b) on `feature/reactor-hyper`.
