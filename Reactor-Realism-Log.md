@@ -9,6 +9,70 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Critical Safety Function Status Trees (Westinghouse ERG / SPDS, F-0.1–F-0.6) · 關鍵安全功能狀態樹（西屋 ERG／SPDS，F-0.1–F-0.6）
+
+**Commit:** [`07c68e2`](https://github.com/codingmachineedge/WinForge/commit/07c68e2) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+After a reactor trip / safety injection, a real Westinghouse control room continuously monitors **six
+Critical Safety Functions** through the **ERG status trees** (the heart of the Safety Parameter Display
+System, NUREG-0696 / Reg Guide 1.97). Each function is colour-graded **GREEN → YELLOW → ORANGE → RED**
+(plus **grey = invalid / insufficient data**), and the highest-priority non-green tree directs the crew
+to its **Function Restoration Guideline** (FR-S/C/H/P/Z/I) while they stay in the optimal-recovery EOP.
+
+Previously the reactor page had only a **crude six-cell stub** computed in the UI code-behind — each cell
+was a one-line `Func<int>` looking at a *single* signal (Heat Sink read only SG level; Integrity only
+overpressure; Containment only meltdown/damage), and it **never emitted YELLOW** at all. This run replaces
+that stub with a **proper engine-side evaluator** (`UpdateCriticalSafetyFunctions` in
+`ReactorSimService.cs`) that runs every tick — in both the normal and the meltdown update paths — and maps
+the already-computed plant signals through the six status trees in the fixed Westinghouse priority order
+**S > C > H > P > Z > I**. It reuses existing physics (the `IccRed`/`IccOrange` core-exit-thermocouple
+bools, RVLIS, subcooling margin, SG level/feed, RCS pressure & cooldown rate, containment pressure/rad,
+pressurizer level) — **no physics is recomputed**, and the meltdown / real-shutdown ARM path is untouched.
+The UI tiles now bind by index to the engine objects with preallocated per-status brushes and a tooltip
+showing the entry **FR guideline + one-line cause** (e.g. `FR-C.1 · CET 1240°C ≥ 649°C`).
+
+跳堆／安全注入之後，真實西屋控制室會透過 **ERG 狀態樹**（安全參數顯示系統 SPDS 的核心，NUREG-0696／RG 1.97）
+持續監測**六項關鍵安全功能**。每項以**綠→黃→橙→紅**分級（另加**灰＝資料無效／不足**），而優先級最高的非綠
+狀態樹會指引操作員進入對應的**功能恢復導則**（FR-S/C/H/P/Z/I）。先前反應堆頁只有介面側的**粗略六格**：每格
+單看一個訊號、且**從不出黃色**。今次改為**引擎側評估器**，每個 tick（正常與熔毀路徑都跑）按西屋優先次序
+**S > C > H > P > Z > I** 將現有廠房訊號映射到六棵狀態樹，重用既有物理（堆芯出口熱電偶 `IccRed`/`IccOrange`、
+RVLIS、過冷裕度、蒸發器水位／給水、一迴路壓力與降溫率、安全殼壓力／輻射、穩壓器水位），**不重算物理**，
+熔毀／真實關機 ARM 路徑不變。介面格仔改為按索引綁定引擎物件，提示顯示進入的 **FR 導則＋一行成因**。
+
+### The six trees & branch setpoints · 六棵樹與分支設定點
+
+| Fn · 功能 | RED | ORANGE | YELLOW | FRG |
+|---|---|---|---|---|
+| **S** Subcriticality · 次臨界度 | tripped yet >5% RTP or +SUR (ATWS) | un-tripped >105% RTP | +startup rate >0.5 DPM | FR-S.1 / FR-S.2 |
+| **C** Core Cooling · 堆芯冷卻 | CET ≥ **649 °C** (1200 °F) | CET ≥ **371 °C** (700 °F) or subcooling lost | SMM < 11 °C or RVLIS < 62 % | FR-C.1 / .2 / .3 |
+| **H** Heat Sink · 熱阱 | SG NR <17 % **and** no feed (main+aux) | SG NR < **17 %** lo-lo | SG NR <30 % or marginal feed | FR-H.1 / FR-H.5 |
+| **P** RCS Integrity · 一迴路完整性 | RCS > **17.2 MPa** (overpressure/PTS) | within 1 MPa of limit | cooldown < **−55 °C/hr** (~100 °F/hr) | FR-P.1 / FR-P.2 |
+| **Z** Containment · 安全殼 | meltdown / rad alarm / press ≥ **186 kPa** (~27 psig Hi-3) | press ≥ **28 kPa** (~4 psig Hi-1) or damage | rad >0.5 or sump rising | FR-Z.1 / FR-Z.3 |
+| **I** RCS Inventory · 一迴路存量 | PZR off-scale-low + RVLIS <62 % | PZR < **17 %** | PZR <30 % or >**92 %** overfill | FR-I.2 / FR-I.1 / FR-I.3 |
+
+The panel annunciator takes the **worst** colour across the six (`WorstCsfStatus`); the operator works the
+**first non-green** tree in S,C,H,P,Z,I order (`HighestPriorityCsf`) — even if a lower-priority tree is
+redder. The 649 °C / 371 °C core-cooling setpoints are the plant's existing `IccRedTempC` / `IccOrangeTempC`
+constants (FR-C.1 / FR-C.2), reused verbatim rather than re-derived.
+
+### New public API · 新增公開介面
+
+- `enum CsfStatus { Invalid, Green, Yellow, Orange, Red }` (ordinal-ordered for the worst-of MAX).
+- `readonly struct CsfState` — mnemonic char, bilingual name, status, FR-guideline id, bilingual cause
+  (re-Picks language on read; zero per-tick heap traffic).
+- `IReadOnlyList<CsfState> CriticalSafetyFunctions`, `CsfStatus WorstCsfStatus`, `CsfState? HighestPriorityCsf`.
+
+### Screenshots · 截圖
+
+Skipped this run — computer-use screen capture cannot be granted in the unattended scheduled-run
+environment, so the app was not launched (no stray process left). The change is verified by a clean
+`dotnet build -c Debug -p:Platform=x64` (**0 errors**). · 本次略過：排程無人值守環境無法取得電腦使用截圖
+權限，故未啟動程式（亦無遺留行程）。改動已以乾淨建置（**0 錯誤**）驗證。
+
+---
+
 ## 2026-06-25 — Control-board annunciator sequence (ISA-18.1 "R-F"): first-out latch + ringback + acknowledge/silence/reset · 控制盤警報序列（ISA-18.1「R-F」）：首發鎖存連回響同確認／靜音／重置
 
 **Commit:** [`d4a23a5`](https://github.com/codingmachineedge/WinForge/commit/d4a23a5) on `feature/reactor-hyper`.

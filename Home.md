@@ -209,7 +209,10 @@ steam-dump interlock @ 7 inHgA, and a low-vacuum turbine trip @ 8 inHgA → P-9 
 pump-ΔP ranges, validity flipping on RCP state, advisory below-top-of-fuel & LO-LO alarms), the matching
 post-TMI **Core Exit Thermocouples + Subcooling Margin Monitor** (NUREG-0737 II.F.2 — Type-K CETs to a
 1260 °C/2300 °F ceiling, SMM = Tsat − max(Thot, CET), WOG ERG FR-C ICC ORANGE @ 700 °F / RED @ 1200 °F
-driving the core-cooling CSF tile, advisory only), **AMSAC**
+driving the core-cooling CSF tile, advisory only), the full **Critical Safety Function Status Trees**
+(Westinghouse ERG / SPDS — six functions S/C/H/P/Z/I graded GREEN→YELLOW→ORANGE→RED+invalid, each naming
+its entry Function Restoration Guideline, with a worst-of panel annunciator and highest-priority-tree
+callout), **AMSAC**
 diverse ATWS mitigation (10 CFR 50.62 — C-20 40 % arming, SG lo-lo / loss-of-MFW logic, 25 s delay →
 turbine trip + AFW, no rod insertion, peak pressure bounded below the ~3200 psia ASME Level C limit,
 with a "defeat AMSAC" demo toggle), **Appendix-G P/T limits + LTOP/COMS** (10 CFR 50 App G reactor-vessel
