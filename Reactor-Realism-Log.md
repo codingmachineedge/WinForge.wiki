@@ -9,6 +9,66 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Samarium-149 / Promethium-149 second fission-product poison + post-trip samarium dead-time · 釤-149／鉕-149 第二裂變產物毒物連停堆後釤死區
+
+**Commit:** [`a3fd69f`](https://github.com/codingmachineedge/WinForge/commit/a3fd69f) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+Until now xenon-135 was the **only** neutron poison in the core, which left out the **second** of the two
+poisons every reactor operator is taught — and the one with the most counter-intuitive shutdown behaviour.
+This run adds the **Nd-149 → Pm-149 → Sm-149** chain (neodymium lumped into direct promethium production)
+alongside the existing I-135 → Xe-135 model, sharing the same normalized formulation (`UpdateXenon`,
+`Services/ReactorSimService.cs`).
+
+- **Promethium-149** (β-emitter, t½ ≈ 53.1 h) is produced in proportion to fission power and decays into
+  samarium. It is the slow reservoir that drives the post-shutdown transient.
+- **Samarium-149 is STABLE.** Unlike Xe-135 it has **no radioactive decay** — it is removed **only** by
+  neutron burnout (absorption, σ ≈ 4×10⁴ barns), so the burnout term is proportional to flux and **vanishes
+  at shutdown**.
+- **Flux-independent equilibrium worth.** Because both the production (via Pm) and the burnout terms scale
+  with flux, equilibrium samarium is **independent of power level**: Sm_eq = λ_Pm·γ_Pm/σ. Normalized so
+  equilibrium full-power Samarium = 1 with worth **≈ −640 pcm** (about ¼ of xenon, roughly −1 dollar).
+- **The samarium dead-time — opposite shape to xenon.** After a trip there is **no peak-and-decay**: the
+  leftover Pm-149 keeps converting to stable Sm-149 with no flux to burn it out, so samarium **builds
+  monotonically to a permanent higher plateau** of ~2.84 normalized (worth ≈ **−1816 pcm**, an extra
+  ~−1176 pcm beyond the operating value) over ~10–13 days, governed by the Pm-149 53 h half-life. The
+  **Xenon restart** scenario now seeds a promethium reservoir + partial samarium build-in on top of the
+  iodine-pit xenon peak.
+- Purely additive: folds one term (`samariumRho`) into the reactivity sum and adds a **bilingual Samarium
+  gauge** reading −pcm; the meltdown-ARM path is untouched.
+
+直到現在氙-135 係堆芯中**唯一**嘅中子毒物，遺漏咗操作員必學兩種毒物中嘅**第二種**——亦係停堆行為最反直覺
+嗰種。本次加入 **Nd-149 → Pm-149 → Sm-149** 鏈（釹併入直接鉕產生），與現有 I-135 → Xe-135 模型並列、共用
+同一套正規化公式。鉕-149（β 衰變，半衰期約 53.1 小時）按功率產生並衰變成釤；釤-149 **穩定**，冇放射性衰變，
+**只靠中子燒蝕移除**，故燒蝕項與通量成正比、停堆時消失。因產生與燒蝕均隨通量變化，**平衡釤毒與功率無關**，
+正規化使滿功率平衡釤毒 = 1、棒價 **約 −640 pcm**（約氙嘅四分一，約 −1 dollar）。停堆後**唔會先升後降**：剩低
+嘅鉕持續轉化成穩定釤又冇通量去燒，釤毒於約 10–13 日內**單調升至永久較高平台**約 2.84（約 **−1816 pcm**，比
+運行值多約 −1176 pcm），由鉕 53 小時半衰期主導——即**釤死區**。氙毒重啟情景現額外注入鉕儲備與部分釤積累。
+
+### Key quantitative facts / setpoints · 關鍵量化數據／設定點
+
+| Parameter · 參數 | Value · 數值 |
+|---|---|
+| Pm-149 decay constant λ_Pm · 鉕-149 衰變常數 | 3.626×10⁻⁶ s⁻¹ (t½ ≈ 53.1 h) |
+| Sm-149 burnout rate σ·φ at full power · 滿功率釤燒蝕率 | 6.6613×10⁻⁶ s⁻¹ (τ ≈ 41.7 h) |
+| Normalization γ_Pm · 正規化常數 | 1.8371 (= σ/λ_Pm → Sm_eq = 1) |
+| Equilibrium full-power worth · 滿功率平衡棒價 | **−640 pcm** (flux-independent · 與通量無關) |
+| Post-shutdown asymptotic Sm · 停堆漸近釤毒 | ≈ 2.84 normalized → **−1816 pcm** |
+| Extra negative beyond operating · 超出運行值額外 | ≈ −1176 pcm |
+| Sm-149 thermal absorption σ_a · 釤-149 熱吸收截面 | ≈ 4.0×10⁴ barns |
+| A=149 chain fission yield (U-235) · 質量數 149 鏈裂變產率 | ≈ 1.08 % |
+| Buildup time scale · 積累時間尺度 | ~10–13 days (Pm 53 h t½) |
+
+### Screenshots · 截圖
+
+Skipped this run — the scheduled-run environment cannot grant the interactive desktop/computer-use access
+needed to launch the WinUI app and capture the reactor panel. The change is verified by a clean
+`dotnet build` (0 errors). · 本次略過：排程環境無法授予啟動 WinUI 程式並截取反應堆面板所需嘅互動桌面／
+電腦操作權限。改動已以乾淨建置（0 錯誤）驗證。
+
+---
+
 ## 2026-06-25 — LOCA core-uncovery → Peak Cladding Temperature + 10 CFR 50.46 acceptance criteria · LOCA 堆芯裸露→峰值包殼溫度連 10 CFR 50.46 驗收準則
 
 **Commit:** [`8056472`](https://github.com/codingmachineedge/WinForge/commit/8056472) on `feature/reactor-hyper`.
