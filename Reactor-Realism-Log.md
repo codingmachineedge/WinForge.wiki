@@ -9,6 +9,57 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Concentration-dependent differential boron worth (DBW curve) · 隨硼濃度變化嘅硼微分價值（DBW）曲線
+
+**Commit:** [`77ee0ee`](https://github.com/codingmachineedge/WinForge/commit/77ee0ee) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+In a chemical-shim PWR the **differential boron worth** (reactivity per ppm of soluble boron) is **not a
+constant**. Because B-10 is a strong 1/v thermal absorber, at high concentration the boron atoms
+**mutually self-shield** and depress the thermal flux, so each extra ppm captures fewer neutrons and is
+worth *less*; as boron is diluted out the self-shielding relaxes and **each remaining ppm is worth more**.
+The magnitude therefore **increases as concentration falls** — and the integrated (total) boron reactivity
+vs. concentration is a **concave** curve, not a straight line. Operationally this is why end-of-cycle
+dilution inserts more reactivity per ppm than beginning-of-cycle dilution.
+
+Previously the engine used a single flat coefficient (`BoronWorth = −9.5e-6` Δk per ppm) for every ppm at
+every concentration. This run replaces that with a **falling-magnitude line** `DBW(C) = −(b0 − b1·C)` and
+its closed-form integral `ρ_B(C) = −(b0·C − ½·b1·C²)` for the total boron reactivity. The host engine runs
+a deliberately **compressed boron scale**, so the physical curve is carried for its *shape* and rescaled by
+**one scalar** chosen so the total at the nominal 1200 ppm is **byte-identical** to the old constant model
+— the calibrated critical band, `ExcessBaseline` and the burnup-defect endpoints are unchanged; only the
+**slope away from nominal** now bends the realistic way. Moderator density-vs-temperature feedback stays in
+the **MTC** term (DBW is concentration-only) to avoid double-counting the same density physics. A new
+**`DifferentialBoronWorthPcmPerPpm`** readout appears on the Boron gauge.
+
+化學補償（chemical shim）壓水堆嘅**硼微分價值**（每 ppm 可溶硼嘅反應性）**並非常數**。B-10 係強 1/v 熱中子
+吸收體，濃度高時硼原子**互相自屏蔽**並壓低熱中子通量，每多一 ppm 反而效用較細；硼被稀釋走後自屏蔽放鬆，
+**剩低每 ppm 價值更大**。所以價值**隨濃度下降而變大**，而硼總反應性對濃度係**凹形**曲線而非直線——亦解釋
+咗點解循環末期稀釋每 ppm 插入嘅反應性多過循環初期。先前引擎對所有濃度用單一固定係數（`BoronWorth =
+−9.5e-6`）。今次改為遞減直線 `DBW(C)=−(b0−b1·C)`，總量用閉式積分 `ρ_B(C)=−(b0·C−½·b1·C²)`。引擎用刻意
+壓縮嘅硼標度，所以只取物理曲線嘅**形狀**，再用**單一比例**縮放，令標稱 1200 ppm 處總量同舊常數模型**完全
+一致**——臨界帶、`ExcessBaseline` 同燃耗虧損端點不變，只有偏離標稱時斜率先按真實物理彎曲。密度對溫度反饋
+保留喺 **MTC**（DBW 只隨濃度），避免重複計算。硼錶新增 **`DifferentialBoronWorthPcmPerPpm`** 讀數。
+
+### Key quantitative facts · 主要量化數據
+
+- **Shape · 形狀:** `DBW(C) = −(b0 − b1·C)`, physical anchors `b0 = 1.05e-4` Δk/ppm (−10.5 pcm/ppm at 0 ppm)
+  and `b1 = 1.75e-8` Δk/ppm² → **−7.0 pcm/ppm at 2000 ppm** (a ~⅔ roll-off). Integral
+  `ρ_B(C) = −(b0·C − ½·b1·C²)`.
+- **Direction · 方向:** |worth/ppm| **rises** as boron falls (B-10 self-shielding + slight spectral
+  hardening relax). EOL dilution is "stronger" per ppm than BOL.
+- **Sources · 來源:** DOE-HDBK-1019/2-93 (chemical shim); Lamarsh & Baratta, *Intro to Nuclear Engineering*;
+  Duderstadt & Hamilton, *Nuclear Reactor Analysis*. Physical total worth at ~1200–1500 ppm ≈ 11–14 %Δk
+  (matches the textbook 10–15 %Δk band).
+- **Calibration preserved · 校準保留:** engine-scale `boronRho(1200) = −0.0114` Δk and `ExcessBaseline =
+  0.0914` are **identical** to the pre-change values; engine-scale DBW now runs **−1.06 → −0.70 pcm/ppm**
+  across 0 → 2000 ppm (vs. the old flat −0.95), with the EOL burnup-defect endpoint at −1129 pcm (was −1130).
+- **Temperature · 溫度:** moderator-density feedback left entirely to **MTC** — DBW carries concentration
+  dependence only (no double counting).
+
+---
+
 ## 2026-06-25 — Critical Safety Function Status Trees (Westinghouse ERG / SPDS, F-0.1–F-0.6) · 關鍵安全功能狀態樹（西屋 ERG／SPDS，F-0.1–F-0.6）
 
 **Commit:** [`07c68e2`](https://github.com/codingmachineedge/WinForge/commit/07c68e2) on `feature/reactor-hyper`.
