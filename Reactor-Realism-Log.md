@@ -9,6 +9,81 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Fuel-cycle core depletion: burnup-coupled MTC, β_eff and critical-boron letdown · 燃料循環堆芯燃耗：燃耗連動慢化劑溫度係數、有效緩發中子分數同臨界硼降硼曲線
+
+**Commit:** [`04400bc`](https://github.com/codingmachineedge/WinForge/commit/04400bc) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+Burnup was previously a **cosmetic counter** with no physics behind it — the reactivity coefficients never
+changed as the core aged. This run turns it into a real **beginning-of-life → end-of-life (BOL→EOL) depletion
+model**: as the fuel burns, the three coefficients that actually drift over a fuel cycle now drift, all
+anchored so that **at burnup 0 the behaviour is bit-identical to before** (every term is written `base +
+slope·f`, where the cycle fraction `f = burnup / 18 GWd·tU`).
+
+燃耗以往只是一個**裝飾性計數器**，背後並無物理——反應性係數從不隨堆芯老化而變。今次將其變成真正的
+**壽期初到壽期末（BOL→EOL）燃耗模型**：燃料消耗時，循環中真正會漂移的三個係數現在都會漂移，並全部錨定，
+使**燃耗為零時行為與先前完全一致**（各項皆為 `base + slope·f`，循環進度 `f = 燃耗 / 18 GWd·tU`）。
+
+- **Moderator Temperature Coefficient (MTC) trends more negative.** At BOL the high soluble-boron
+  concentration supplies a positive density component that holds MTC near `−20 pcm/°C`; as boron is diluted
+  out over the cycle that positive term vanishes and the intrinsically negative moderator-density term is
+  unmasked, so the effective MTC reaches `−40 pcm/°C` at EOL. · **慢化劑溫度係數趨向更負。** 壽期初高硼濃度
+  提供正密度分量，令 MTC 維持約 `−20 pcm/°C`；循環中硼被稀釋走，正分量消失，本身為負的慢化劑密度項浮現，
+  有效 MTC 在壽期末達 `−40 pcm/°C`。
+- **β_eff (one dollar) shrinks with Pu ingrowth.** As Pu-239/Pu-241 (small delayed fractions) build in, the
+  effective delayed-neutron fraction scales by `(1 − 0.10·f)`: one dollar drops from **650 pcm** (BOL) to
+  **585 pcm** (EOL), so the *same* pcm insertion is a larger fraction of a dollar and transients/rod-ejection
+  sharpen late in life. The scale is applied **consistently at all five `Beta[]`/`BetaTotal` sites** (the
+  implicit-Euler denominator, the precursor feedback and update, and both precursor seeds) so no phantom
+  reactivity is injected by changing β on a running core. · **有效緩發中子分數（一美元）隨鈽積累而縮小。**
+  Pu-239／Pu-241（緩發分數細）積累時，有效緩發中子分數乘以 `(1 − 0.10·f)`：一美元由 **650 pcm**（壽期初）
+  降至 **585 pcm**（壽期末），故*同樣*的 pcm 插入佔一美元比例更大，壽期末瞬變／彈棒更敏感。該縮放在**全部五處
+  `Beta[]`/`BetaTotal`**（隱式歐拉分母、前驅體反饋與更新、兩個前驅體初始化）一致套用，避免運行中改 β 注入虛假反應性。
+- **Critical-boron letdown + a folded-in burnup defect.** The estimated HFP-ARO critical boron lets down from
+  **1200 ppm** (BOL) to **10 ppm** (EOL). A fuel-depletion reactivity defect `BoronWorth·(1200 − C(f))` is
+  folded into the reactivity balance (`0 → −1130 pcm` over the cycle); the operator cancels it by diluting
+  boron down to the **displayed target**, exactly as in a real plant. At BOL `C = 1200 ppm` so the defect is
+  zero. · **臨界硼降硼曲線連折入燃耗負反應性。** 估算的熱滿功率全棒抽出臨界硼由 **1200 ppm**（壽期初）降至
+  **10 ppm**（壽期末）。燃耗負反應性 `BoronWorth·(1200 − C(f))` 折入反應性平衡（整個循環 `0 → −1130 pcm`）；
+  操作員按**顯示目標**稀釋硼即可抵銷，與真實電廠一致。壽期初 `C = 1200 ppm`，負反應性為零。
+- **Opt-in cycle-depletion accelerator (default OFF / real time).** Real-time burnup accrual (~34 MWd/tU per
+  EFPD at full power) is glacial; a combo offers ×1000/×10000/×50000 fast-forward so a full BOL→EOL cycle is
+  watchable in one session, with a visible off switch (back to ×1). · **可選循環燃耗加速器（預設關閉／即時）。**
+  實時燃耗累積（滿功率約每滿功率日 34 MWd/tU）極慢；提供 ×1000／×10000／×50000 快進，可在一節觀察完整
+  壽期初→壽期末循環，並有明顯關閉開關（回 ×1）。
+
+### Key quantitative facts / setpoints · 關鍵量化數據／設定點
+
+| Parameter · 參數 | BOL (f=0) | EOL (f=1) |
+| --- | --- | --- |
+| Cycle length · 循環長度 | — | **18 GWd/tU ≈ 528 EFPD** (18-month cycle) |
+| Specific power / accrual · 比功率／累積率 | **34.1 MW/tU → 34.1 MWd/tU per EFPD** | (× power fraction) |
+| MTC · 慢化劑溫度係數 | **−20 pcm/°C** (`−2.0×10⁻⁴`) | **−40 pcm/°C** (`−4.0×10⁻⁴`) |
+| β_eff (one dollar) · 有效緩發中子分數（一美元） | **0.0065 (650 pcm)** | **0.00585 (585 pcm)** — `×(1−0.10·f)` |
+| Critical boron (HFP ARO) · 臨界硼（熱滿功率全棒抽出） | **1200 ppm** | **10 ppm** |
+| Burnup reactivity defect · 燃耗負反應性 | **0 pcm** | **−1130 pcm** (folded in; cancelled by letdown) |
+| Doppler coefficient · 都卜勒係數 | `−2.8×10⁻⁵ /°C` (held fixed; EOL shift is 2nd-order) | unchanged |
+
+Sources · 來源: Lamarsh & Baratta *Intro to Nuclear Engineering*; Duderstadt & Hamilton *Nuclear Reactor
+Analysis*; Keepin *Physics of Nuclear Kinetics*; NUREG-0800 SRP; DOE-HDBK-1019. (Researched via ultracode.)
+
+### How to see it · 點睇
+
+Open the reactor module → in the reactivity/poison gauge family find **Core burnup** (GWd/tU · EFPD ·
+BOL/MOL/EOL phase) and **Boron letdown** (critical-boron target · live MTC · live dollar value). Under the
+control surface, the **Fuel cycle / core depletion** section has the depletion accelerator (default OFF). Set
+it to ×10000, run at power, and watch the dollar shrink, the MTC swing negative, and the boron target let
+down as the core ages — then dilute boron to the target to ride the cycle. · 開反應堆模組 → 喺反應性／毒物
+儀錶群搵 **堆芯燃耗**（GWd/tU · 滿功率日 · 壽期初/中/末）同 **降硼曲線**（臨界硼目標 · 即時 MTC · 即時美元值）。
+喺控制面板 **燃料循環／堆芯燃耗** 區有燃耗加速器（預設關閉）。設為 ×10000、滿功率運行，睇住美元縮小、MTC
+轉負、硼目標下降，然後跟住目標稀釋硼以走完循環。
+
+> _Screenshots skipped this run — the scheduled (unattended) environment cannot grant computer-use screen
+> capture. 本次略過截圖——排程（無人值守）環境無法授予螢幕擷取權限。_
+
+---
+
 ## 2026-06-25 — Chemical & Volume Control System (CVCS): charging/letdown inventory balance + Volume Control Tank + RCP seal injection + boric-acid/RMW makeup blender · 化學及容積控制系統（CVCS）：上充／下泄存量平衡＋容積控制缸＋主泵軸封注入＋硼酸／淡水補水混合器
 
 **Commit:** [`2bd0546`](https://github.com/codingmachineedge/WinForge/commit/2bd0546) on `feature/reactor-hyper`.
