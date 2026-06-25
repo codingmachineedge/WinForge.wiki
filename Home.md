@@ -212,7 +212,13 @@ post-TMI **Core Exit Thermocouples + Subcooling Margin Monitor** (NUREG-0737 II.
 driving the core-cooling CSF tile, advisory only), a **digital inverse-kinetics reactivity computer**
 (reactimeter — reconstructs net reactivity ρ from the measured neutron flux alone via inverse 6-group point
 kinetics, independent of the engine's internal ρ; reads ρ in pcm and dollars, signed asymptotic period and
-Startup Rate, with a Mark/Clear worth accumulator for measuring rod/boron worth from the flux response), the full **Critical Safety Function Status Trees**
+Startup Rate, with a Mark/Clear worth accumulator for measuring rod/boron worth from the flux response), a
+**secondary calorimetric heat-balance power + Power-Range NIS calibration** (the steam-generator heat balance
+Q = ṁ_fw·(h_steam − h_feedwater) from IAPWS-IF97 enthalpy fits, gated valid ≥15 % RTP, against which the
+linear Power-Range NIS is calibrated daily — with a deterministic burnup-driven gain drift reading
+progressively low, a >2 % RTP recalibrate alarm per SR 3.3.1.2, an operator Calibrate button, and a
+venturi/LEFM toggle modelling the ~0.6 % LEFM uncertainty and its ~101.7 % MUR uprate; display-only),
+the full **Critical Safety Function Status Trees**
 (Westinghouse ERG / SPDS — six functions S/C/H/P/Z/I graded GREEN→YELLOW→ORANGE→RED+invalid, each naming
 its entry Function Restoration Guideline, with a worst-of panel annunciator and highest-priority-tree
 callout), **AMSAC**

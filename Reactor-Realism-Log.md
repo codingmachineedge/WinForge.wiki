@@ -9,6 +9,71 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Secondary calorimetric heat-balance power + Power-Range NIS calibration · 二次側熱平衡功率連功率量程核儀表校準
+
+**Commit:** [`33f459e`](https://github.com/codingmachineedge/WinForge/commit/33f459e) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+A real Westinghouse plant determines reactor thermal power not from the neutron detectors but from a
+**secondary-side calorimetric heat balance** — the heat the steam generators actually remove —
+and **calibrates the linear Power-Range NIS channels to it daily** (Tech-Spec SR 3.3.1.2: adjust the
+channel whenever its indication deviates from the calorimetric by more than 2 % RTP). The heat balance is
+
+> Q_SG = Σ_loops ṁ_fw·(h_steam − h_feedwater);  Q_fission = Q_SG − Q_RCP_pump-heat + Q_letdown/ambient-losses
+
+Two physically-faithful behaviours fall out of this. First, the calorimetric **lags fast neutron
+transients** (it is built from the slow, thermally-lagged feedwater flow and enthalpy rise) and is **gated
+invalid below 15 % RTP**, where the small flow and small Δh make the balance unreliable. Second, over a fuel
+cycle the uncompensated-ion-chamber Power-Range detectors lose sensitivity and the flux shape shifts, so the
+**indicated** power-range reading drifts progressively **low** versus true fission power and must be
+re-normalized to the calorimetric. That drift is modelled as a **deterministic gain error proportional to
+core burnup accrued since the last calibration** (no RNG, no wall-clock — identical under the concurrent
+scheduled runs), clamped to ±5 %. An operator **Calibrate PR** button (and a 24-h auto-cal) snapshots the
+current burnup so the gain returns to 1.000. A **venturi ↔ LEFM** toggle models Measurement Uncertainty
+Recapture: an ultrasonic LEFM tightens the calorimetric uncertainty from ~2.0 % to ~0.6 % RTP and licenses a
+~101.7 % MUR uprate. **Display/indication only** — the reactor-trip logic still reads the true neutron power
+fraction, never this drifted indication.
+
+真實西屋電廠唔係靠中子探測器、而係靠**二次側熱平衡（calorimetric）**——即蒸發器實際帶走嘅熱量——嚟確定
+反應堆熱功率，並**每日將線性功率量程核儀表校準至此熱平衡**（技術規範 SR 3.3.1.2：當指示偏離熱平衡超過
+2 % 額定時須調整通道）。熱平衡為 Q_SG = Σ 給水流量×(蒸汽焓−給水焓)；裂變功率 = Q_SG − 主泵加熱 +
+下泄／環境損失。由此自然得出兩個貼近物理嘅行為：其一，熱平衡係由緩慢、帶熱滯後嘅給水流量同焓升計出，故
+**滯後於快中子暫態**，並喺 **15 % 額定以下判為無效**（流量同 Δh 太細，熱平衡唔可靠）。其二，經過一個燃料
+循環，功率量程嘅非補償電離室靈敏度下降、通量形狀改變，令**指示**讀數相對真實裂變功率逐漸**偏低**，須重新
+歸一化至熱平衡。此漂移以**隨上次校準以來累積燃耗成正比嘅確定性增益偏差**建模（無隨機數、無實時時鐘——
+於並行排程運行下完全一致），鉗位 ±5 %。操作員**校準功率量程**掣（連 24 小時自動校準）會記錄當前燃耗，令
+增益回到 1.000。**文丘里 ↔ LEFM** 切換模擬量測不確定度回收（MUR）：超聲波 LEFM 將熱平衡不確定度由約
+2.0 % 收窄至約 0.6 % 額定，並許可約 101.7 % MUR 功率提升。**純指示用途**——停堆邏輯仍讀真實中子功率
+分數，唔會讀此漂移指示。
+
+### Key quantitative facts / setpoints · 關鍵量化數據／設定點
+
+| Parameter · 參數 | Value · 數值 |
+|---|---|
+| Heat balance · 熱平衡 | Q_SG = Σ ṁ_fw·(h_steam − h_feedwater); Q_fission = Q_SG − Q_RCP + Q_losses |
+| Steam enthalpy fit h_g(P) · 蒸汽焓擬合 | (−1.41515·P + 6.17848)·P + 2798.7442 kJ/kg, P in MPa (4–8 MPa, ≤0.55 kJ/kg) |
+| Feedwater enthalpy fit h_f(T) · 給水焓擬合 | (0.00273551·T + 3.433719)·T + 56.04283 kJ/kg, T in °C (150–260 °C, ≤0.57 kJ/kg) |
+| Rated point · 額定點 | 6.9 MPa, 226.7 °C → Δh ≈ 1799 kJ/kg → calorimetric closes to 100 % RTP |
+| Net correction (RCP heat − losses) · 淨修正（主泵加熱−損失） | −0.20 % RTP (RCP ≈ +0.65 %, losses ≈ −0.45 %) |
+| Calibration deviation threshold · 校準偏差門檻 | > 2.0 % RTP → recalibrate alarm (SR 3.3.1.2) |
+| Validity gate · 有效門檻 | ≥ 15 % RTP (below: calorimetric invalid) |
+| NIS drift model · 核儀表漂移模型 | gain = 1 − 2.0×10⁻⁶·(burnup − burnup_at_last_cal), clamped ±5 % |
+| Drift over a cycle · 整個循環漂移 | ~−4 % at ~20 GWd/tU (≈ −2.7 % at the 18 GWd/tU cycle end) |
+| Calorimetric uncertainty · 熱平衡不確定度 | venturi ≈ 2.0 % RTP vs LEFM ≈ 0.6 % RTP (1σ) |
+| MUR uprate · MUR 提升 | LEFM → licensed 101.7 % RTP (recaptures the App-K 2 % FW margin) |
+| Calibration cadence · 校準週期 | 24-h auto-cal + operator demand; protection reads true neutron power |
+
+### Where it lives · 程式位置
+
+`Services/ReactorSimService.cs` — `UpdateCalorimetric(dt)` + `CalibratePowerRangeToCalorimetric()`, the
+`CalHgSteam`/`CalHfWater` enthalpy fits, and the `CalorimetricPowerPct` / `NisCalibrationGain` /
+`NisCalorimetricDeviationPct` / `UseLefm` properties; `ReactorAlarm.NisCalorimetricDeviation`.
+`Pages/ReactorModule.xaml(.cs)` — the **Secondary calorimetric · NIS calibration** readout panel in the
+NIS/SPDS card, with the **Calibrate PR** button and the **Venturi/LEFM** toggle.
+
+---
+
 ## 2026-06-25 — Digital inverse-point-kinetics reactivity computer (reactimeter) · 數位反向點動力學反應性計算機（反應性計）
 
 **Commit:** [`cdf7761`](https://github.com/codingmachineedge/WinForge/commit/cdf7761) on `feature/reactor-hyper`.
