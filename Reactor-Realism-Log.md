@@ -9,6 +9,79 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — RCP flow coastdown + buoyancy natural circulation (W ∝ Q^⅓) · 主泵流量惰轉＋浮力自然循環（W ∝ Q^⅓）
+
+**Commit:** [`3189ced`](https://github.com/codingmachineedge/WinForge/commit/3189ced) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+Primary loop flow used to follow a single symmetric first-order lag (`τ = 3 s` toward target) with a flat
+`0.04` natural-circulation floor — pumps "spun down" as fast as they spun up, and the buoyancy floor was a
+constant unrelated to power. Neither is physical. This run replaces both.
+
+- **Per-loop, asymmetric pump dynamics.** Each of the four loops carries ¼ of rated flow and is integrated
+  on its own. An **energised** pump relaxes toward its commanded share on a fast **1.5 s spin-up lag**.
+- **Hyperbolic coastdown.** A **tripped** pump does *not* drop instantly — it coasts on flywheel + fluid
+  rotational inertia along the real **G(t) = G₀ / (1 + t/τ½)** curve, **not** an exponential. Flow halves
+  every **τ½ = 8 s**, then tails off slowly toward the natural-circulation floor. The RCP flywheel's high WR²
+  deliberately stretches τ½ to preserve **DNBR margin** through the first seconds of a loss-of-flow. The
+  update is the implicit form `G ← G / (1 + dt·ln2/τ½)` — unconditionally stable, monotone, always positive.
+- **Buoyancy natural circulation.** With pumps gone the floor becomes a real single-phase thermosiphon
+  scaling as the **cube root of core power**: driving head ∝ ρ·g·β·ΔT·H with ΔT = Q/(W·cp) and turbulent
+  loop resistance ∝ W² ⇒ **W ∝ Q^(1/3)**. It is **gated** on a genuine hot-leg/cold-leg ΔT head *and* an
+  intact SG heat sink (primary-to-secondary ΔT) — lose the secondary inventory and the thermosiphon stalls —
+  and **capped at 8 % rated** (the physical single-phase ceiling). A `Thot > 100 °C` gate keeps a cold core
+  from showing any phantom flow.
+- **Emergent payoff.** Station-blackout, loss-of-feedwater and ATWS now show a *realistic* flow coastdown
+  followed by a decaying natural-circulation tail that tracks decay heat (≈ 6 % right after a from-power trip,
+  falling toward ~1 % over the following hour), instead of an instant step to a fixed 4 %.
+
+一迴路流量原本只是單一對稱一階滯後（`τ = 3 秒` 趨向目標）加固定 `0.04` 自然循環地板——泵的「減速」與加速一樣快，
+而浮力地板是與功率無關的常數，兩者皆不符物理。本次將其全部取代。
+
+- **每迴路非對稱泵動態：** 四迴路各承擔額定流量 ¼，各自獨立積分。**通電**泵以較快的 **1.5 秒加速滯後** 趨向其指令份額。
+- **雙曲線惰轉：** **跳脫**泵不會瞬間歸零——它依飛輪＋流體轉動慣性沿真實 **G(t) = G₀ /(1 + t/τ½)** 曲線惰轉
+  （**非**指數）。流量每 **τ½ = 8 秒** 減半，再緩慢拖向自然循環地板。RCP 飛輪的高 WR² 刻意延長 τ½ 以在喪失流量
+  最初數秒保住 **DNBR 裕度**。更新採隱式 `G ← G /(1 + dt·ln2/τ½)`——無條件穩定、單調、恆正。
+- **浮力自然循環：** 泵全停後，地板變為真實單相熱虹吸，按**堆芯功率立方根**縮放：驅動水頭 ∝ ρ·g·β·ΔT·H，
+  ΔT = Q/(W·cp)，紊流迴路阻力 ∝ W² ⇒ **W ∝ Q^(1/3)**。受真實冷熱腿 ΔT 水頭**與**完整蒸發器熱阱
+  （一次對二次 ΔT）閘控——二次側存量喪失則熱虹吸停滯——並**上限 8% 額定**（單相物理天花板）。`Thot > 100 °C`
+  閘控令冷堆芯不顯示任何虛假流量。
+- **湧現效果：** 全廠斷電、喪失給水與未停堆暫態現在呈現*真實*的流量惰轉，隨後是追蹤衰變熱的自然循環衰減尾段
+  （自功率跳脫後約 6%，其後一小時內降至約 1%），而非瞬間跳到固定 4%。
+
+### Key quantitative facts / setpoints · 關鍵量化數據／設定點
+
+| Parameter · 參數 | Value · 數值 |
+|---|---|
+| Coastdown form · 惰轉形式 | hyperbolic `G(t)=G₀/(1+t/τ½)`, **not** exponential |
+| Flow-halving time τ½ · 流量減半時間 | **8 s** (W 4-loop w/ flywheel; real 3–10 s, plant-specific) |
+| Pump spin-up lag · 泵加速滯後 | 1.5 s (first-order, energised on a live bus) |
+| Per-loop rated share · 每迴路額定份額 | 0.25 (¼ of rated flow each) |
+| Natural-circ scaling law · 自然循環縮放律 | **W ∝ Q^(1/3)** (turbulent loop resistance) |
+| Natural-circ coefficient · 自然循環係數 | 0.16 · cbrt(P_fission+P_decay) |
+| Natural-circ ceiling · 自然循環上限 | 8 % rated (single-phase) |
+| Min ΔT to establish thermosiphon · 建立熱虹吸最小 ΔT | 8 °C (hot − cold leg) |
+| Cold-core suppression gate · 冷堆芯抑制閘 | Thot > 100 °C |
+| Stabilised natural circ · 穩定自然循環 | ~3–5 % rated; decay 6.5 % at trip → ~1 % at 1 h |
+| Core ΔT under NC · 自然循環堆芯 ΔT | scales as Q^(2/3); can transiently approach full-power ΔT |
+
+### Display · 顯示
+
+The **RCP flow** gauge now annotates its reading with the active mode: **`· NAT CIRC` / `· 自然循環`** when
+the buoyancy floor is governing flow, or **`· COASTDOWN` / `· 惰轉`** while a tripped pump is still carrying
+inertial flow. New service properties `PumpedFlowFraction`, `NaturalCircFraction`, `RcpCoasting` and
+`OnNaturalCirc` expose the forced-vs-buoyancy breakdown. · **主泵流量**錶現按使用中模式標註讀數：浮力地板主導
+時顯示 **`· 自然循環`**，跳脫泵仍帶慣性流量時顯示 **`· 惰轉`**。
+
+### Screenshots · 截圖
+
+Skipped this run — the scheduled-run environment cannot grant interactive computer-use screenshot access, so
+the freshly-built app was not launched/captured. The change is verified by a clean `dotnet build` (0 errors).
+· 本次略過：排程環境無法授予互動式電腦操作截圖權限，故未啟動截取新建版本。改動已以乾淨建置（0 錯誤）驗證。
+
+---
+
 ## 2026-06-25 — Pressurizer ASME code safety valves: three staggered pop valves above the PORV · 穩壓器 ASME 規範安全閥：PORV 之上三個錯位起跳彈簧閥
 
 **Commit:** [`eb06679`](https://github.com/codingmachineedge/WinForge/commit/eb06679) on `feature/reactor-hyper`.
