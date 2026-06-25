@@ -9,6 +9,92 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Containment pressure response + Hi-1/Hi-2/Hi-3 ESFAS · 安全殼壓力響應＋Hi-1／Hi-2／Hi-3 工程安全設施驅動
+
+**Commit:** [`c03c20e`](https://github.com/codingmachineedge/WinForge/commit/c03c20e) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+The accident scenarios (MSLB, LOCA) previously had **no containment**: a steam-line or coolant break
+crashed secondary pressure and drained the RCS, but the building they discharge into did nothing, and the
+three containment-pressure ESFAS signals that every real PWR runs on were absent. This run adds a lumped
+**0-D containment-atmosphere node** (large-dry, 4-loop Westinghouse class) and its three pressure bistables.
+
+- **One containment node.** Tracks gauge pressure (kPa-g / psig) and atmosphere temperature (°C / °F),
+  starting at ~0 psig and ~49 °C (120 °F). It is **unconditionally stable**: every state relaxes by a
+  `min(1, dt/τ)` factor toward a target, so it can never overshoot at any sim `dt`.
+- **Mass/energy in.** An **in-containment MSLB** drives off the normalized break steam flow toward a
+  ~350 kPa-g (51 psig) peak; a **LOCA** blowdown drives off break area toward a ~415 kPa-g (60 psig) peak
+  with an ~8 s rise. The LOCA source **fades as the RCS depressurizes** (`×clamp(P_primary/6)`) — the energy
+  *is* the hot pressurized primary flashing, so once the vessel empties the source decays to decay-heat
+  boil-off and spray can win. **SGTR and out-of-containment breaks deliberately do not feed the node** — they
+  bypass the containment boundary, so spray/isolation correctly stay quiescent.
+- **Heat out (parallel conductances).** Passive steel/concrete heat sinks always condense (`τ = 300 s`);
+  **fan coolers** (`τ = 120 s`, start on the safeguards sequence) and — decisively — **containment spray**
+  (`τ = 30 s`) accelerate removal. Removal `τ = 1/Σ(1/τᵢ)`, so spray collapses the time constant and
+  depressurizes the building.
+- **Three ESFAS bistables (latching, anti-chatter ~1 psi deadband).** **Hi-1 (28 kPa-g / 4 psig)** →
+  Safety Injection + **Containment Isolation Phase A** + reactor trip (the SI/P-4 path) + fan coolers.
+  **Hi-2 (71 kPa-g / 10.3 psig)** → **Main Steam Line Isolation** (closes the MSIVs, terminating an MSLB
+  blowdown). **Hi-3 (186 kPa-g / 27 psig)** → **Containment Spray** after a realistic ~35 s pump-start /
+  valve-stroke delay + **Phase B isolation**.
+- **Emergent payoff.** A large MSLB or LOCA now pressurizes containment on-screen; Hi-1 trips and isolates,
+  Hi-2 slams the MSIVs (which self-terminates the MSLB and lets pressure decay), and a severe break climbs
+  to Hi-3, sprays after the actuation delay, and rides the pressure back down — the full defence-in-depth
+  sequence, all emergent from the setpoints rather than scripted.
+
+事故情景（主蒸汽管爆裂、失水事故）此前**沒有安全殼**：破口令二次側壓力崩潰並排空一迴路，但其排放所進入的廠房
+毫無反應，而每座真實壓水堆賴以運行的三個安全殼壓力工程安全設施訊號亦付之闕如。本次新增集總**零維安全殼大氣
+節點**（大型乾式、四迴路西屋型）及其三個壓力雙穩態。
+
+- **單一安全殼節點：** 追蹤錶壓（kPa-g／psig）與大氣溫度（°C／°F），起始約 0 psig、約 49 °C（120 °F）。
+  **無條件穩定**：每個狀態以 `min(1, dt/τ)` 係數趨向目標，任何 `dt` 皆不會過衝。
+- **質能輸入：** **殼內主蒸汽管爆裂**依歸一化破口蒸汽流趨向約 350 kPa-g（51 psig）峰值；**失水事故**依破口
+  面積趨向約 415 kPa-g（60 psig）峰值，上升時間常數約 8 秒。失水來源**隨一迴路洩壓而衰減**（`×clamp(P一迴路/6)`）
+  ——能量*即*高溫高壓一迴路的閃蒸，壓力容器排空後來源衰減至衰變熱沸騰，噴淋遂能取勝。**蒸發器爆管與殼外破口
+  故意不饋入此節點**——它們繞過安全殼邊界，故噴淋／隔離正確地保持靜止。
+- **移熱（並聯導熱）：** 被動鋼／混凝土熱阱持續冷凝（`τ = 300 秒`）；**風機冷卻器**（`τ = 120 秒`，隨安全
+  設施程序啟動）與——決定性地——**安全殼噴淋**（`τ = 30 秒`）加速移熱。移熱 `τ = 1/Σ(1/τᵢ)`，故噴淋令
+  時間常數崩塌並為廠房洩壓。
+- **三個工程安全設施雙穩態（鎖存、防抖約 1 psi 死區）：** **Hi-1（28 kPa-g／4 psig）**→ 安全注入＋
+  **安全殼隔離 A 階段**＋反應堆跳脫（SI／P-4 路徑）＋風機冷卻器。**Hi-2（71 kPa-g／10.3 psig）**→
+  **主蒸汽管隔離**（關閉 MSIV，終止主蒸汽管洩壓）。**Hi-3（186 kPa-g／27 psig）**→ 經真實約 35 秒泵啟動／
+  閥行程延遲後啟動**安全殼噴淋**＋**B 階段隔離**。
+- **湧現效果：** 大型主蒸汽管爆裂或失水事故現在於螢幕上為安全殼增壓；Hi-1 跳脫並隔離，Hi-2 急關 MSIV
+  （自行終止主蒸汽管爆裂並令壓力衰減），嚴重破口攀至 Hi-3、經啟動延遲後噴淋並將壓力壓回——完整的縱深防禦序列，
+  全部由設定點湧現而非腳本化。
+
+### Key quantitative facts / setpoints · 關鍵量化數據／設定點
+
+| Parameter · 參數 | Value · 數值 |
+|---|---|
+| Hi-1 setpoint · Hi-1 設定點 | **28 kPa-g (4.0 psig)** → SI + Isolation Phase A + reactor trip |
+| Hi-2 setpoint · Hi-2 設定點 | **71 kPa-g (10.3 psig)** → Main Steam Line Isolation |
+| Hi-3 setpoint · Hi-3 設定點 | **186 kPa-g (27 psig)** → Containment Spray + Phase B |
+| Design pressure · 設計壓力 | 324 kPa-g (47 psig) |
+| Normal P / T · 正常壓力／溫度 | ~0 psig / 49 °C (120 °F) |
+| LOCA peak target · 失水峰值目標 | 415 kPa-g (~60 psig) |
+| MSLB peak target · 蒸汽管峰值目標 | 350 kPa-g (~51 psig) |
+| Pressurization τ · 增壓時間常數 | 8 s |
+| Passive / fan / spray τ · 被動／風機／噴淋 τ | 300 s / 120 s / 30 s |
+| Spray actuation delay · 噴淋啟動延遲 | 35 s (pump-start + valve-stroke) |
+| Bistable deadband · 雙穩態死區 | 7 kPa (~1 psi) anti-chatter |
+| LOCA source fade · 失水來源衰減 | × clamp(P_primary / 6 MPa) |
+| Non-pressurizing accidents · 不增壓事故 | SGTR, out-of-containment breaks (bypass node) |
+
+### Display · 顯示
+
+Two new analogue gauges — **Containment pressure** (0–50 psig, design 47 psig; needle reddens at the 4-psig
+Hi-1) and **Containment temperature** (100–300 °F) — plus three new annunciators: **CTMT PRESS HI**
+（安全殼壓力高）, **CTMT ISOLATION**（安全殼隔離）and **CTMT SPRAY**（安全殼噴淋）. All strings bilingual via
+the existing `Loc.I.Pick` pattern.
+
+> _Screenshots skipped this run: the scheduled/unattended environment cannot grant computer-use capture and
+> cannot navigate to the reactor page for a meaningful shot. Build verified green (0 errors); to be captured
+> on a future interactive run._
+
+---
+
 ## 2026-06-25 — RCP flow coastdown + buoyancy natural circulation (W ∝ Q^⅓) · 主泵流量惰轉＋浮力自然循環（W ∝ Q^⅓）
 
 **Commit:** [`3189ced`](https://github.com/codingmachineedge/WinForge/commit/3189ced) on `feature/reactor-hyper`.

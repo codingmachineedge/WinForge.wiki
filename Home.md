@@ -181,8 +181,9 @@ distribution (axial offset / ΔI with a CAOC operating band), three-element SG f
 shrink/swell, a staged pressurizer overpressure ladder (spray → PORV → three staggered ASME code safety
 valves), a turbine Electro-Hydraulic Control (EHC) governor (load-rate limiting, first-stage pressure,
 5 % droop, OPC + overspeed trip, P-9 anticipatory reactor trip), per-loop RCP flow with hyperbolic flywheel
-coastdown and a cube-root (W ∝ Q^⅓) buoyancy natural-circulation floor, and design-basis accident scenarios
-(LOCA, SBO, LOFW, ATWS, xenon restart, SGTR, MSLB). See the [[Reactor-Realism-Log]] for the per-run changelog.
+coastdown and a cube-root (W ∝ Q^⅓) buoyancy natural-circulation floor, a lumped containment-pressure model
+with Hi-1/Hi-2/Hi-3 ESFAS (SI + isolation, main-steam isolation, containment spray), and design-basis
+accident scenarios (LOCA, SBO, LOFW, ATWS, xenon restart, SGTR, MSLB). See the [[Reactor-Realism-Log]] for the per-run changelog.
 
 在 `feature/reactor-hyper` 分支，WinForge 內含逐步建構、貼近物理的**西屋四迴路壓水式反應堆**模擬。逐次改進
 記錄見 [[Reactor-Realism-Log]]。
