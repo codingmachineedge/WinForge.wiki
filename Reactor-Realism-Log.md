@@ -9,6 +9,72 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — RCS Leakage Detection (LCO 3.4.13 operational LEAKAGE · RG 1.45 / LCO 3.4.15 detection instrumentation) · 反應堆冷卻劑系統洩漏偵測（LCO 3.4.13 運轉洩漏 · RG 1.45／LCO 3.4.15 偵測儀表）
+
+**Commit:** [`e8ce87f`](https://github.com/codingmachineedge/WinForge/commit/e8ce87f) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+Every PWR continuously polices how much reactor coolant is escaping the **reactor coolant pressure boundary**,
+because a growing leak is the first warning of a degrading pressure boundary (a cracked weld, a failing valve
+packing, a degraded RCP seal). Standard Tech Spec **LCO 3.4.13** splits "operational LEAKAGE" into three
+categories with hard limits, and **RG 1.45 / LCO 3.4.15** requires **diverse** instruments able to detect a
+**1 gpm unidentified leak within 1 hour**. This run adds an instrumentation-only model of all three: a
+**containment normal-sump** level/flow channel (auto-pumped), and containment-atmosphere **particulate
+(I-131)** and **gaseous (Xe-133) noble-gas** radiation monitors whose response scales with the **live RCS
+specific-activity source term** (the existing DEI-131/Xe-133 model), plus the slow **SR 3.4.13.1 RCS water
+inventory balance** estimate. Identified LEAKAGE is fed by the **degraded RCP-seal leakoff** above the normal
+recovered #1-seal bleed-off, so a seal LOCA now lights the identified-leak LCO alarm too.
+
+每座壓水堆都持續監察有幾多反應堆冷卻劑漏出**反應堆冷卻劑壓力邊界**，因為洩漏增長係壓力邊界劣化（焊縫裂、閥
+填料失效、主泵軸封劣化）嘅最早警號。標準技術規格 **LCO 3.4.13** 將「運轉洩漏」分為三類並設硬性上限，而
+**RG 1.45／LCO 3.4.15** 要求**多元**儀表能喺**一小時內偵測 1 gpm 未辨識洩漏**。本次加入三類嘅純儀表模型：
+**安全殼集水坑**水位／流量通道（自動抽水），以及安全殼大氣**顆粒物（碘-131）**與**氣體（氙-133 惰性氣體）**
+輻射監測——其響應按**實時冷卻劑比活度源項**（既有 DEI-131／Xe-133 模型）換算，連同緩慢嘅 **SR 3.4.13.1 冷卻
+劑存量平衡**推算。已辨識洩漏由**劣化主泵軸封洩漏**（超出正常回收嘅一號軸封排放）驅動，故軸封失水亦會點亮已
+辨識洩漏 LCO 警報。
+
+### Key quantitative facts / setpoints · 關鍵量化事實／設定點
+
+| Quantity · 量 | Value · 數值 |
+|---|---|
+| Unidentified LEAKAGE limit · 未辨識洩漏上限 | **1 gpm** (LCO 3.4.13.b) |
+| Identified LEAKAGE limit · 已辨識洩漏上限 | **10 gpm** (LCO 3.4.13.c) |
+| Pressure-boundary LEAKAGE · 壓力邊界洩漏 | **NONE allowed** (LCO 3.4.13.a) |
+| RG 1.45 detection criterion · 偵測準則 | sense **1 gpm unidentified within 1 h** |
+| Required-Action completion · 所需行動完成時間 | restore ≤ limit in **4 h**, else MODE 3 in **6 h** / MODE 5 in **36 h**; pressure-boundary = no restore time |
+| SR 3.4.13.1 inventory balance · 存量平衡監測 | **72 h** frequency (modelled as a 10-min filter) |
+| Sump channel filter τ · 集水坑濾波時間常數 | 120 s → settles to true leak in ~6–10 min (≪ 1 h window) |
+| Particulate monitor calibration · 顆粒物監測校準 | ratio 1.0 at ~0.1 gpm of nominal-activity coolant (0.05 µCi/g) |
+| Sump pump start/stop · 集水坑泵起停 | 1000 gal / 200 gal hysteresis, 50 gpm pump-down |
+
+**Detection physics:** the unidentified leak fills the sump at `gpm·dt/60` gal; the **RG 1.45 sump channel**
+infers the rate from the level-rise rate through a 120 s first-order filter *before* the pump strokes (so a
+pump-down cycle never reads as a negative leak). The **particulate** monitor reads
+`200 · gpm · DEI-131(µCi/g)` and the **gaseous** monitor `0.5 · gpm · Xe-133(µCi/g)` — both diverge from the
+sump channel only through the **live coolant activity**, exactly the RG 1.45 diversity argument. Every dynamic
+state uses a clamped first-order relaxation `x += (target−x)·min(1, dt/τ)`, unconditionally stable for any `dt`.
+
+**偵測物理：** 未辨識洩漏以 `gpm·dt/60` 加侖填充集水坑；**RG 1.45 集水坑通道**喺泵動作*之前*透過 120 秒一階
+濾波由水位上升率推算洩漏率（故抽水循環唔會被誤讀為負洩漏）。**顆粒物**監測讀數為 `200·gpm·DEI-131(µCi/g)`，
+**氣體**監測為 `0.5·gpm·Xe-133(µCi/g)`——兩者僅透過**實時冷卻劑活度**與集水坑通道分歧，正正係 RG 1.45 嘅多元論
+據。所有動態狀態採用受限一階弛豫 `x += (target−x)·min(1, dt/τ)`，任何 `dt` 均無條件穩定。
+
+### How to drive it · 操作方式
+
+In the reactor control panel, under **RCS pressure boundary · 一次側壓力邊界**: drag the **Unidentified leak —
+demo (gpm)** slider above **1.0 gpm** to trip `UNID LEAK > 1 GPM` and both atmosphere rad monitors; toggle
+**Pressure-boundary leak** to assert the never-allowed `PRESS BDY LEAKAGE` alarm. Both default OFF — the whole
+subsystem reads zero and raises no alarm at startup. Watch the **Containment sump**, **Particulate monitor** and
+**Gaseous monitor** gauges respond, and the sump auto-pump cycle at 1000 gal.
+
+新增控制位於反應堆控制面板**一次側壓力邊界**：將**未辨識洩漏－示範（gpm）**滑桿拉過 **1.0 gpm** 即觸發
+`未辨識洩漏 >1 GPM` 連兩個大氣輻射監測；開啟**壓力邊界洩漏**會宣告永不容許嘅 `壓力邊界洩漏` 警報。兩者預設關
+閉——啟動時整個子系統讀零、不報警。可觀察**安全殼集水坑**、**顆粒物輻射監測**、**氣體輻射監測**儀表響應，以及
+集水坑於 1000 加侖自動抽水循環。
+
+---
+
 ## 2026-06-25 — Post-LOCA boric-acid precipitation + hot-leg recirculation switchover (10 CFR 50.46(b)(5) long-term core cooling · Westinghouse ERG ES-1.4) · LOCA 後硼酸析出連熱段再循環切換（10 CFR 50.46(b)(5) 長期堆芯冷卻 · 西屋 ERG ES-1.4）
 
 **Commit:** [`a24c6d7`](https://github.com/codingmachineedge/WinForge/commit/a24c6d7) on `feature/reactor-hyper`.

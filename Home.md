@@ -228,6 +228,10 @@ operator-action window as the licensing figure of merit, annunciated by a source
 cooling — borated ECCS makeup boils off and concentrates ~20× toward the temperature-dependent solubility limit
 Cs(T)≈48,000 ppm B; an operator transfer to hot-leg recirculation per Westinghouse ERG ES-1.4 flushes the core,
 with a closed-form time-to-precipitation operator-action window),
+**RCS leakage detection** (Tech Spec LCO 3.4.13 operational LEAKAGE — unidentified 1 gpm / identified 10 gpm /
+pressure-boundary none-allowed limits, with RG 1.45 / LCO 3.4.15 diverse detection: a containment normal-sump
+level/flow channel plus particulate-I-131 and gaseous-Xe-133 atmosphere radiation monitors scaled by the live
+coolant source term, and an SR 3.4.13.1 inventory-balance estimate),
 and design-basis accident scenarios
 (LOCA, SBO, LOFW, ATWS, xenon restart, SGTR, MSLB, RCP seal LOCA, rod ejection/RIA, boron dilution). See the [[Reactor-Realism-Log]] for the per-run changelog.
 
