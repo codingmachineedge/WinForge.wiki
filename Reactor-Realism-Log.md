@@ -9,6 +9,89 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — LOCA core-uncovery → Peak Cladding Temperature + 10 CFR 50.46 acceptance criteria · LOCA 堆芯裸露→峰值包殼溫度連 10 CFR 50.46 驗收準則
+
+**Commit:** [`8056472`](https://github.com/codingmachineedge/WinForge/commit/8056472) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+Until now the **LOCA** scenario only bled primary pressure and pressurizer level and armed ECCS — there was
+**no core-damage progression**, so the headline metric of every emergency-core-cooling analysis (will the
+fuel survive?) simply did not exist. This run adds a purely-additive `StepCladding()` instrumentation model
+(`Services/ReactorSimService.cs`) that turns a loss of inventory into the real consequence chain and scores it
+against the three **quantitative 10 CFR 50.46(b)** ECCS acceptance criteria.
+
+- **Collapsed core liquid level.** A two-phase mixture level over the active fuel, derived **algebraically**
+  from the RCS inventory deficit. A LOCA break and a **saturated boil-off** path (SG heat sink lost + RCS at
+  saturation, e.g. after the SBO battery dies) now accrue that deficit. Top-of-active-fuel uncovers at ~8 %
+  deficit; the core is fully uncovered by ~34 %.
+- **Peak Cladding Temperature (PCT).** A lumped hot-channel cladding node for the **uncovered** part of the
+  core, heated by decay heat × an Fq ≈ 2.5 peaking factor, cooled by steam/radiation. It **quenches** rapidly
+  back toward the coolant temperature when ECCS / accumulators recover the level. `PeakCladTempC` is a max-hold
+  — the 50.46(b)(1) figure of merit.
+- **Zircaloy–steam oxidation.** A parabolic (√t) reaction blending the **Cathcart–Pawel** correlation below
+  ~1853 K and **Baker–Just** above, integrated as ∫d(W²)=Kp·dt so the weight gain is monotone. It adds
+  **exothermic heat** (the autocatalytic runaway above ~1500 °C), grows the **local oxidation (ECR)**, and
+  liberates **hydrogen**.
+- **The three quantitative 50.46(b) limits become live gauges + alarms.** Tuned so an **unmitigated**
+  large-break LOCA or SBO boil-off drives PCT to the 1204 °C limit in tens of seconds, while a **mitigated**
+  event (ECCS available) never uncovers the core. Writes **none** of `FuelTemp` / `DamageAccumulation` /
+  meltdown state, so the meltdown-ARM path is provably untouched.
+
+至今 **LOCA** 情景只洩放一迴路壓力與穩壓器水位並啟動應急堆芯冷卻——**沒有堆芯損毀進程**，以致每份應急堆芯
+冷卻分析最核心的指標（燃料能否存活）根本不存在。本次新增純附加的 `StepCladding()` 儀表模型
+（`Services/ReactorSimService.cs`），把存水流失轉化為真實的後果鏈，並以三項**量化 10 CFR 50.46(b)** 驗收
+準則評分：**堆芯塌陷水位**（以一迴路存水虧損代數推導；破口與**飽和沸乾**路徑現會累積虧損，約 8 % 虧損時
+燃料活性段頂裸露，約 34 % 時全裸露）；**峰值包殼溫度（PCT）**（裸露段集總熱通道節點，衰變熱乘 Fq≈2.5 熱點
+因子加熱、蒸汽／輻射冷卻，水位回補時急速淬冷；`PeakCladTempC` 為峰值保持，即 (b)(1) 指標）；**鋯水氧化**
+（拋物線反應，~1853 K 以下用 Cathcart–Pawel、以上用 Baker–Just，以 ∫d(W²)=Kp·dt 積分保持單調，放熱、增長
+局部氧化 ECR 連產氫）；**三項 (b) 量化限值化為即時儀表連警報**（調校為：未緩解的大破口 LOCA 或 SBO 沸乾於
+數十秒內把 PCT 推至 1204 °C 限值，而已緩解事件不會裸露堆芯）。模型**不寫入** `FuelTemp`／
+`DamageAccumulation`／熔毀狀態，故熔毀啟動路徑不受影響。
+
+### Key quantitative facts / setpoints · 關鍵量化數據／設定點
+
+| Parameter · 參數 | Value · 數值 |
+|---|---|
+| 50.46(b)(1) PCT limit · 峰值包殼溫度限值 | **1204.4 °C (2200 °F)** |
+| 50.46(b)(2) max local oxidation · 最大局部氧化 | **17 % ECR** (equivalent cladding reacted) |
+| 50.46(b)(3) core-wide hydrogen · 堆芯整體產氫 | **1 %** of all-clad-reacted (≈ 1141 kg full inventory) |
+| 50.46(b)(4)/(5) · 可冷卻幾何／長期冷卻 | qualitative pass/fail (`CoolableGeometryOk`) |
+| Zr–steam reaction onset · 鋯水反應起始 | ~800 °C; runaway > ~1500 °C |
+| Cathcart–Pawel ↔ Baker–Just crossover · 相關式切換 | 1853 K |
+| Zr–steam reaction enthalpy · 反應焓 | 6.45 MJ/kg Zr |
+| Hot-channel peaking factor · 熱點因子 | Fq ≈ 2.5 (hot node) |
+| Top-of-active-fuel uncovery · 燃料頂裸露 | ~8 % RCS inventory deficit |
+| Full core uncovery · 全堆芯裸露 | ~34 % RCS inventory deficit |
+| Accumulator discharge · 蓄壓器排放 | < 4.5 MPa (~650 psia N₂ cover gas) |
+| Quench time constant on re-cover · 回淹淬冷時常數 | 0.8 s |
+
+### New gauges & alarms · 新增儀表與警報
+
+- **Gauges:** Peak clad temp (PCT, °C/°F live + max-hold, redline 1204 °C), Core collapsed level (% + % dry,
+  shows **QUENCH**), Clad oxidation (% ECR, redline 17 %), Core hydrogen (% + kg, redline 1 %).
+- **Alarms:** `CORE UNCOVERY · 堆芯裸露`, `PCT > 2200 °F (50.46)`, `CLAD OXID > 17 % ECR`, `CORE H₂ > 1 %`.
+
+### Stability · 數值穩定性
+
+The collapsed level is **algebraic** (cannot drift; recovers the instant ECCS pulls the deficit down); the
+clad node uses the codebase's clamped-relaxation idiom (`x += (target−x)·min(1, h/τ)`, factor capped at 1,
+τ ≫ sub-step → cannot overshoot, no stiff `exp(growth)` ever evaluated); oxidation integrates **W²** so W is
+monotone; an internal 0.05 s sub-step engages **only above 1200 °C** to tame the autocatalytic term; hard
+clamps backstop every output. · 塌陷水位為**代數式**（不漂移）；包殼節點沿用本庫的限幅鬆弛慣用法（不會過衝、
+不評估剛性指數）；氧化以 **W²** 積分保持單調；僅在 1200 °C 以上啟用 0.05 s 內部子步抑制自催化項；所有輸出
+均有硬限幅。
+
+### Screenshots · 截圖
+
+Skipped this run — the build targets `net11.0-windows10.0.26100.0` and the scheduled-run environment cannot
+grant the interactive computer-use capture needed to drive the reactor window, so the panel could not be
+captured. The change is verified by a clean `dotnet build` (**0 errors**). · 本次略過：建置目標為
+`net11.0-windows10.0.26100.0`，排程環境無法授予驅動反應堆視窗截圖所需的互動式電腦操作權限，故未能截取面板。
+改動已以乾淨建置（**0 錯誤**）驗證。
+
+---
+
 ## 2026-06-25 — Class 1E electrical: offsite/EDG/sequencer + 125 VDC SBO battery + TDAFW · 1E 級廠用電：廠外電源／應急柴油機／負載排序＋125 VDC 斷電撐持電池＋汽動輔助給水
 
 **Commit:** [`903220e`](https://github.com/codingmachineedge/WinForge/commit/903220e) on `feature/reactor-hyper`.

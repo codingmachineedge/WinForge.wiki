@@ -185,8 +185,10 @@ coastdown and a cube-root (W ∝ Q^⅓) buoyancy natural-circulation floor, a lu
 with Hi-1/Hi-2/Hi-3 ESFAS (SI + isolation, main-steam isolation, containment spray), a Class 1E electrical
 distribution model (offsite power, two emergency diesel generators with the 10-second start + load sequencer,
 a 125 VDC station battery with 10 CFR 50.63 SBO coping time, and the turbine-driven AFW pump as the blackout
-heat-removal path), and design-basis accident scenarios (LOCA, SBO, LOFW, ATWS, xenon restart, SGTR, MSLB).
-See the [[Reactor-Realism-Log]] for the per-run changelog.
+heat-removal path), a LOCA core-uncovery model computing Peak Cladding Temperature with Zircaloy–steam
+oxidation scored against the three 10 CFR 50.46(b) ECCS acceptance criteria (PCT ≤ 1204 °C, ≤ 17 % local
+oxidation, ≤ 1 % core-wide hydrogen), and design-basis accident scenarios (LOCA, SBO, LOFW, ATWS, xenon
+restart, SGTR, MSLB). See the [[Reactor-Realism-Log]] for the per-run changelog.
 
 在 `feature/reactor-hyper` 分支，WinForge 內含逐步建構、貼近物理的**西屋四迴路壓水式反應堆**模擬。逐次改進
 記錄見 [[Reactor-Realism-Log]]。
