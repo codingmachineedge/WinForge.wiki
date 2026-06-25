@@ -217,7 +217,11 @@ Startup Rate, with a Mark/Clear worth accumulator for measuring rod/boron worth 
 Q = ṁ_fw·(h_steam − h_feedwater) from IAPWS-IF97 enthalpy fits, gated valid ≥15 % RTP, against which the
 linear Power-Range NIS is calibrated daily — with a deterministic burnup-driven gain drift reading
 progressively low, a >2 % RTP recalibrate alarm per SR 3.3.1.2, an operator Calibrate button, and a
-venturi/LEFM toggle modelling the ~0.6 % LEFM uncertainty and its ~101.7 % MUR uprate; display-only),
+venturi/LEFM toggle modelling the ~0.6 % LEFM uncertainty and its ~101.7 % MUR uprate; display-only), a
+**Moisture Separator Reheater (MSR)** between the HP and LP turbines (chevron separators strip ~12 % HP-exhaust
+wetness to ~0.4 %, a TTD-25 °C reheater adds ~80 °C superheat to ~265 °C hot reheat, cutting LP last-stage
+exhaust moisture ~13 %→~9 % per the Baumann erosion limit and recovering ~1 % gross MWe as a clamped
+output-only factor; high-LP-moisture + low-reheat alarms and a default-OFF reheater-tube-leak fault),
 the full **Critical Safety Function Status Trees**
 (Westinghouse ERG / SPDS — six functions S/C/H/P/Z/I graded GREEN→YELLOW→ORANGE→RED+invalid, each naming
 its entry Function Restoration Guideline, with a worst-of panel annunciator and highest-priority-tree

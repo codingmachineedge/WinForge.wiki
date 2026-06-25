@@ -9,6 +9,71 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Moisture Separator Reheater (MSR) — LP-steam drying/reheat + Baumann output credit · 汽水分離再熱器（MSR）——低壓蒸汽乾燥再熱連鮑曼出力修正
+
+**Commit:** [`df8c02d`](https://github.com/codingmachineedge/WinForge/commit/df8c02d) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+A PWR runs a **saturated-steam Rankine cycle**, so steam leaving the **high-pressure (HP) turbine** is very
+wet (~11–13 % moisture). Left alone, that wetness would erode the long last-stage **low-pressure (LP)**
+blades and waste output. Real plants fix this with two horizontal **Moisture Separator Reheater (MSR)**
+shells between the HP and LP turbines: **chevron-vane moisture separators** mechanically strip the carryover
+water (down to ~0.4 %), then a (typically two-stage) **reheater** — heated by HP extraction steam and main
+throttle steam — adds **~80 °C of superheat**, lifting the **hot-reheat** temperature to **~265 °C** before
+the steam enters the LP turbines. Drying + reheating the LP-inlet steam cuts **LP last-stage exhaust
+moisture from ~13 % to ~9 %**, which both protects the blades (Baumann droplet-erosion limit ~12–15 %
+wetness) and recovers roughly **1 % of gross electrical output** (the **Baumann rule**: ≈1 % efficiency lost
+per 1 % mean stage moisture).
+
+The model is a **self-contained, output-only block**. Each tick it reads only `SteamPressure`,
+`FirstStagePressure` (load proxy) and the fault toggle, and writes only its own telemetry plus a clamped
+`MsrOutputFactor` ∈ **[0.965, 1.01]** that multiplies the gross-MWe line as a **peer of the condenser-vacuum
+correction**. It never touches primary state and never adds heat, so the meltdown-arm containment guarantee
+is preserved. At very low load the reheater is cold (hot reheat collapses to LP-inlet saturation, no
+superheat — the cold-startup behaviour). A default-**OFF** operator **reheater-tube-leak** fault drops hot
+reheat ~35 °C, floods the drain tank, raises LP exhaust moisture toward the erosion alarm and trips the
+low-reheat annunciator.
+
+壓水堆行**飽和蒸汽朗肯循環**，故離開**高壓缸**嘅蒸汽好濕（約 11–13 % 濕度）。若唔處理，呢啲水滴會沖蝕又長
+又脆嘅**低壓缸**末級葉片，亦浪費出力。真實電廠喺高低壓缸之間設兩台臥式**汽水分離再熱器（MSR）**：**波紋板
+分離器**機械式除去帶水（降至約 0.4 %），再經（通常兩級）**再熱器**——由高壓抽汽同主蒸汽加熱——加入**約
+80 °C 過熱度**，將**熱再熱蒸汽**升到**約 265 °C** 先送入低壓缸。乾燥兼再熱令**低壓末級排汽濕度由約 13 %
+降至約 9 %**，既保護葉片（鮑曼水滴沖蝕限約 12–15 % 濕度），亦回收約**1 % 毛電出力**（**鮑曼定則**：每 1 %
+級平均濕度約損失 1 % 效率）。
+
+此模型為**自足、純出力**區塊：每步只讀 `SteamPressure`、`FirstStagePressure`（負載代理）同故障掣，只寫
+自身遙測連一個受限嘅 `MsrOutputFactor` ∈ **[0.965, 1.01]**，以**與凝汽器真空修正同級**身份乘入毛電輸出。
+唔會改動一次側、唔會加熱，保留熔毀武裝安全保證。極低負載時再熱器係凍嘅（熱再熱跌至低壓入口飽和、無過熱
+——冷啟動行為）。預設**關閉**嘅操作員**再熱器傳熱管洩漏**故障會令熱再熱跌約 35 °C、疏水缸滿溢、低壓排汽
+濕度升向沖蝕警報並觸發再熱低警報。
+
+### Key quantitative facts / setpoints · 關鍵量化數據／設定點
+
+| Parameter · 參數 | Value · 數值 |
+|---|---|
+| HP-turbine exhaust (cold reheat) moisture · 高壓排汽（冷再熱）濕度 | ~12 % at full load · 滿負載約 12 % |
+| Chevron separator efficiency / carryover · 波紋板分離效率／帶水 | η ≈ 0.965 → ~0.4 % out · 出口約 0.4 % |
+| Heating-steam sat temp · 加熱蒸汽飽和溫度 | tSat(6.9 MPa) ≈ 289.9 °C (Horner fit) |
+| Reheater terminal temp difference (TTD) · 再熱器端差 | 25 °C (15–30 °C band) → hot reheat ≈ 265 °C |
+| LP-inlet saturation datum / superheat · 低壓入口飽和基準／過熱度 | 185 °C → ~80 °C superheat at full load |
+| LP last-stage exhaust moisture · 低壓末級排汽濕度 | ~13 % no-reheat → ~9 % with MSR; ~10.7 % on tube leak |
+| Baumann credit · 鮑曼修正 | ≈1 %/1 % mean moisture; `MsrOutputFactor` clamp [0.965, 1.01] |
+| Tube-leak hot-reheat depression · 傳熱管洩漏熱再熱跌幅 | −35 °C (~265 → ~230 °C) |
+| Alarm: high LP exhaust moisture · 警報：低壓排汽濕度高 | HI ≥ 13 % (HI-HI 14 % runback) |
+| Alarm: low reheat · 警報：再熱低 | hot reheat < tSat−TTD−20 °C above 50 % load |
+| Lags (first-order) · 一階時間常數 | HP moist 6 s · reheat 25 s · LP moist 10 s · factor 8 s · drain 15 s |
+
+### Where it lives · 程式位置
+
+`Services/ReactorSimService.cs`: `MsrStep(dt)` (single writer) + `MsrSatTempC(p)` Horner saturation helper,
+called from `UpdateSecondary` just before `grossElec` (which now carries `× MsrOutputFactor`). Telemetry
+gauges (hot-reheat temp, LP exhaust moisture, output-credit/drain), two annunciators
+(`MsrHighLpMoisture`, `MsrLowReheat`) and a default-OFF **Reheater tube leak** toggle live in
+`Pages/ReactorModule.xaml.cs` (Secondary & turbine section). All strings bilingual EN + 繁體中文/粵語.
+
+---
+
 ## 2026-06-25 — Secondary calorimetric heat-balance power + Power-Range NIS calibration · 二次側熱平衡功率連功率量程核儀表校準
 
 **Commit:** [`33f459e`](https://github.com/codingmachineedge/WinForge/commit/33f459e) on `feature/reactor-hyper`.
