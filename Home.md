@@ -183,7 +183,9 @@ penalty), a saturated-pressurizer pressure model, Westinghouse rod control (Tavg
 distribution (axial offset / ΔI with a CAOC operating band), three-element SG feedwater level control with
 shrink/swell, a staged pressurizer overpressure ladder (spray → PORV → three staggered ASME code safety
 valves), a turbine Electro-Hydraulic Control (EHC) governor (load-rate limiting, first-stage pressure,
-5 % droop, OPC + overspeed trip, P-9 anticipatory reactor trip), per-loop RCP flow with hyperbolic flywheel
+5 % droop, OPC + overspeed trip, P-9 anticipatory reactor trip), a 40 % steam dump / turbine bypass to the
+condenser (dual-mode load-rejection / trip-open controller with a P-12 low-Tavg block that rides out a load
+rejection or turbine trip without a reactor trip), per-loop RCP flow with hyperbolic flywheel
 coastdown and a cube-root (W ∝ Q^⅓) buoyancy natural-circulation floor, a lumped containment-pressure model
 with Hi-1/Hi-2/Hi-3 ESFAS (SI + isolation, main-steam isolation, containment spray), a Class 1E electrical
 distribution model (offsite power, two emergency diesel generators with the 10-second start + load sequencer,

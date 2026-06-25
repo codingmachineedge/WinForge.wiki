@@ -9,6 +9,76 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — Steam dump / turbine bypass control: 40% condenser dump rides out a load rejection or turbine/reactor trip without an RPS trip · 蒸汽旁路（凝汽器排汽）控制：40% 排汽容量令甩負荷或汽輪機／反應堆跳機都唔使反應堆跳脫
+
+**Commit:** [`ca0de37`](https://github.com/codingmachineedge/WinForge/commit/ca0de37) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+Before this run, a load rejection or turbine trip was a dead end for the secondary: the governor valves
+slammed shut (`steamDraw → 0`), the NSSS power had nowhere to go, the steam header pressure ran up toward
+the **main steam safety valves (MSSV)**, and core temperatures climbed into the trip region. A real
+Westinghouse 4-loop plant has a first line of defence the sim was missing — the **steam dump (turbine
+bypass) system**, which bypasses up to **40 % of full main-steam flow directly to the condenser**, absorbing
+the power-load mismatch so the plant rides out the upset **without a reactor trip** and **below the MSSV
+liftpoint**. This run adds the dual-mode Westinghouse steam-dump controller (`UpdateSteamDump`,
+`Services/ReactorSimService.cs`).
+
+- **Dual-mode controller.** A **load-rejection mode** modulates dump demand on the temperature error
+  `Tavg − Tref` (gain 0.20 /°C → saturates over a ~5 °C proportional band, the FSAR-typical 10–12 °F band),
+  and a **trip-open mode** dumps toward the no-load Tavg datum **289.6 °C (≈553 °F)** (gain 0.05 /°C, softer
+  ~20 °C ramp). The more demanding controller wins (`Max(loadRej, tripOpen)`), matching the real mode-select.
+- **Arming + P-12 low-Tavg block.** The dumps arm on **turbine trip OR generator-breaker open OR reactor
+  scram**. A smooth **P-12 low-Tavg block centred at 284.6 °C** (`NoLoadTavg − 5 °C`) cuts the dumps on a real
+  overcooling event (e.g. an MSLB) so the bypass can never drive an excessive cooldown. Air-operated valve
+  stroke is modelled as a 3 s first-order lag.
+- **Cooling-only, meltdown-safe.** Both controller terms are `Max(0, …)`, so dump demand can never be
+  negative — the bypass only ever removes secondary heat, never adds heat to the primary. The meltdown-ARM
+  path (`FuelTemp`, `DamageAccumulation`) is untouched.
+- **Plant coupling.** The 40 % dump flow feeds **(a)** the secondary heat sink `sgRemoval` — adding ≈0.28 MW
+  per °C of primary-to-secondary head at full dump, so the primary keeps being cooled after the governor
+  valves shut — and **(b)** the steam-header pressure target `pTarget` (relief term `−0.40·dumpFlow`, weaker
+  than full turbine draw `0.6·steamDraw`), holding header pressure in the dump-controlled band below the
+  MSSVs. Net effect: a 50–100 % load rejection now settles at no-load Tavg with the dumps open instead of
+  tripping the reactor.
+- **New telemetry.** A bilingual **Steam dump** gauge showing % of dump capacity and the active controller
+  mode (Off / Armed / Load Reject / Trip Open / Lo-Tavg Block), plus read-only `SteamDumpDemand`,
+  `SteamDumpPercent`, `SteamDumpArmed`, `SteamDumpModeEn` properties.
+
+本次之前，甩負荷或汽輪機跳機對二次側嚟講係死路：調速汽門即刻關閉（`steamDraw → 0`），核蒸汽供應系統嘅功率無
+處可去，蒸汽母管壓力衝向**主蒸汽安全閥（MSSV）**，堆芯溫度升入跳脫區。真實西屋四迴路電廠有一道模擬一直欠缺
+嘅第一防線——**蒸汽旁路（凝汽器排汽）系統**，可將高達**滿載主蒸汽流量嘅 40%** 直接旁通到凝汽器，吸收功率與
+負荷之間嘅失配，令電廠**唔使反應堆跳脫**、亦**唔到主蒸汽安全閥起跳點**就撐得住。本次新增西屋雙模式蒸汽旁路
+控制器（`UpdateSteamDump`）。
+
+- **雙模式控制器。** **甩負荷模式**按溫差 `Tavg − Tref` 調節排汽需求（增益 0.20／°C，約 5 °C 比例帶飽和，
+  即 FSAR 典型 10–12 °F 帶）；**跳機全開模式**趨向無負荷 Tavg 基準 **289.6 °C（約 553 °F）**（增益 0.05／°C，
+  約 20 °C 較柔斜率）。需求較大者勝（`Max(loadRej, tripOpen)`），對應真實模式選擇。
+- **觸發＋P-12 低 Tavg 閉鎖。** 排汽於**汽輪機跳機、發電機斷路器斷開或反應堆緊急停堆**時待命。一個以 284.6 °C
+  （`NoLoadTavg − 5 °C`）為中心嘅平滑 **P-12 低 Tavg 閉鎖**喺真正過冷事件（例如 MSLB）截斷排汽，令旁路永遠
+  唔會造成過度冷卻。氣動閥行程以 3 秒一階滯後模擬。
+- **只冷卻、防熔毀安全。** 兩個控制項都係 `Max(0, …)`，排汽需求永不為負——旁路只會移除二次側熱量，永不向
+  一迴路加熱。熔毀啟動路徑（`FuelTemp`、`DamageAccumulation`）原封不動。
+- **電廠耦合。** 40% 排汽流量耦合入 **(a)** 二次側熱阱 `sgRemoval`（滿排汽時每 °C 一二次側溫差增加約 0.28 MW，
+  令調速汽門關閉後一迴路繼續被冷卻），同 **(b)** 蒸汽母管壓力目標 `pTarget`（釋壓項 `−0.40·dumpFlow`，弱過
+  滿汽輪機抽汽 `0.6·steamDraw`），令母管壓力維持喺主蒸汽安全閥以下嘅排汽控制帶。整體效果：50–100% 甩負荷
+  而家會喺排汽開啟下穩定於無負荷 Tavg，而唔係跳反應堆。
+- **新遙測。** 雙語 **蒸汽旁路** 儀表，顯示排汽容量百分比同當前控制模式（關／待命／甩負荷／跳機全開／低溫
+  閉鎖），另加 `SteamDumpDemand`、`SteamDumpPercent`、`SteamDumpArmed`、`SteamDumpModeEn` 唯讀屬性。
+
+### Key quantitative facts · 關鍵量化數據
+
+| Parameter · 參數 | Value · 數值 |
+| --- | --- |
+| Dump capacity to condenser · 凝汽器排汽容量 | **40 %** of full main-steam flow |
+| Load-rejection gain / band · 甩負荷增益／比例帶 | 0.20 /°C → full open over ~5 °C (`Tavg − Tref`) |
+| Trip-open target (no-load Tavg) · 跳機全開目標（無負荷 Tavg） | **289.6 °C (≈553 °F)**, gain 0.05 /°C |
+| P-12 low-Tavg block · P-12 低 Tavg 閉鎖 | centre **284.6 °C**, 6 °C band |
+| Valve stroke lag · 閥行程滯後 | 3.0 s (air-operated) |
+| Pressure relief coupling · 壓力釋放耦合 | `−0.40·dumpFlow` (< `0.6·steamDraw` full draw) |
+
+---
+
 ## 2026-06-25 — Westinghouse Tavg/Tref automatic rod control: load-programmed reference + deadband + variable-speed program · 西屋 Tavg／Tref 自動棒控：按負荷編程參考溫度＋死區＋變速程序
 
 **Commit:** [`0c7ae77`](https://github.com/codingmachineedge/WinForge/commit/0c7ae77) on `feature/reactor-hyper`.
