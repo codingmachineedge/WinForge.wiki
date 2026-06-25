@@ -196,7 +196,9 @@ oxidation, ≤ 1 % core-wide hydrogen), a real-time minimum-DNBR readout from th
 correlation (off-scale-high at low power, ~1.7–2.5 nominal, alarms at the 1.55 low-margin and 1.30 W-3 95/95
 safety limits), a main-condenser vacuum / backpressure model (circulating-water-driven backpressure scaling
 gross MWe via an exhaust-pressure curve, with a degrading-vacuum alarm @ 5 inHgA, a condenser-available
-steam-dump interlock @ 7 inHgA, and a low-vacuum turbine trip @ 8 inHgA → P-9 reactor trip), and
+steam-dump interlock @ 7 inHgA, and a low-vacuum turbine trip @ 8 inHgA → P-9 reactor trip), a post-TMI
+**RVLIS** reactor-vessel level instrument (NUREG-0737 II.F.2 — full/upper collapsed-level + dynamic-head
+pump-ΔP ranges, validity flipping on RCP state, advisory below-top-of-fuel & LO-LO alarms), and
 design-basis accident scenarios (LOCA, SBO, LOFW, ATWS, xenon
 restart, SGTR, MSLB, RCP seal LOCA). See the [[Reactor-Realism-Log]] for the per-run changelog.
 

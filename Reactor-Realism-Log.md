@@ -9,6 +9,84 @@ implemented one run at a time. Newest first.
 
 ---
 
+## 2026-06-25 — RVLIS reactor-vessel level instrumentation (post-TMI, NUREG-0737 II.F.2) · RVLIS 反應堆壓力容器水位儀表系統（TMI 後，NUREG-0737 II.F.2）
+
+**Commit:** [`5fe9986`](https://github.com/codingmachineedge/WinForge/commit/5fe9986) on `feature/reactor-hyper`.
+
+### What it models · 模擬內容
+
+After the 1979 **TMI-2** accident — where operators had no direct reading of how much water was actually in the
+reactor vessel and let the core uncover for hours — the NRC mandated (**NUREG-0737 item II.F.2**) a **Reactor
+Vessel Level Instrumentation System (RVLIS)**. It is a **differential-pressure** instrument, RTD **density-
+compensated**, that infers the *collapsed* (de-voided) liquid level in the vessel so operators can detect
+**Inadequate Core Cooling (ICC)** and confirm **natural circulation**. This run adds a purely-additive,
+**instrumentation-only** RVLIS reading on top of the existing inventory/cladding model — it reads the post-tick
+vessel state and **never writes feedback state**, so the meltdown/ECCS physics is provably unchanged.
+
+The instrument presents **three ranges**, and which one is trustworthy depends on the **reactor coolant pumps**:
+- **Full Range** (collapsed level over the whole vessel, bottom-of-vessel → top-of-head) and **Upper Range**
+  (hot-leg elevation → head) are valid only with **all RCPs off** (natural circulation / post-trip).
+- **Dynamic Head Range** indicates **pump ΔP** and is the valid range whenever **≥1 RCP runs** — it confirms
+  forced flow and distinguishes how many pumps are running; the level ranges read off-scale and are disregarded.
+
+The model flips validity automatically on pump state, drains the lower-plenum band off the inventory deficit
+once the fuel fully uncovers, and **collapses the dynamic-head reading as the sensed column voids** (loss of
+subcooling). Two **advisory** alarms annunciate level below the top of active fuel and a full-range LO-LO — both
+deliberately advisory, because the real **ICC trip / EOP FR-C.1 entry is owned by the core-exit thermocouples
+(1200 °F) and the subcooling-margin monitor**, not by RVLIS alone.
+
+1979 年 **三哩島 2 號（TMI-2）** 事故中，操作員無法直接讀出壓力容器內實際水量，令堆芯裸露數小時。其後 NRC 規
+定（**NUREG-0737 II.F.2**）須設 **反應堆壓力容器水位儀表系統（RVLIS）**。此為**差壓**式、以 RTD 作**密度補償**
+的儀表，推算容器內**塌陷（去蒸空）液位**，使操作員偵測**堆芯冷卻不足（ICC）**並確認**自然循環**。本次新增一個
+純疊加、**僅作儀表用途**的 RVLIS 讀數，疊於既有的存量／包殼模型之上——只讀取每格更新後的容器狀態，**從不寫回
+饋狀態**，故熔毀／ECCS 物理可證不變。
+
+儀表設**三個量程**，哪個可信視乎**主泵**狀態：**全量程**（全容器塌陷水位，容器底→頂蓋）與**上量程**（熱腿標高
+→頂蓋）僅在**全部主泵停**時有效；**動壓頭量程**指示**泵差壓**，只要**有一部主泵運轉**即為有效量程，用以確認強
+迫流量並分辨運轉泵數，此時水位量程超量程而不予理會。模型按泵狀態自動切換有效量程，燃料全裸後按存量虧空抽乾下
+腔室帶，並在感測水柱蒸空（喪失過冷度）時令動壓頭讀數**塌陷**。兩個**諮詢性**警報指示水位低於活性燃料頂及全量程
+低低——刻意設為諮詢性，因真正的 **ICC 跳脫／EOP FR-C.1 進入準則由堆芯出口熱電偶（1200°F）及過冷度餘裕監測器**
+擁有，而非單靠 RVLIS。
+
+### Key quantitative facts · 主要量化事實
+
+- **Three ranges, pump-state validity:** all RCPs **off** → Full + Upper (collapsed level) valid; **≥1 RCP on** →
+  only Dynamic Head (pump ΔP) valid. The model exposes a two-state `RvlisValidRange { FullRange, DynamicHead }`.
+- **Full-Range geometry (sim calibration):** bottom of active fuel ≈ **33 %**, **top of active fuel ≈ 62 %** of
+  full-range span; above 62 % is the upper plenum/head. Covered + subcooled ramps **62 → 100 %** as the head fills.
+- **LO-LO setpoint = 40 %** full range — inside the uncovered-fuel band (≈ the real-plant top-of-active-fuel band).
+- **Dynamic-head normal indications (display):** 1 pump ≈ **38–43 %**, 2 ≈ **55–65 %**, 3 ≈ **78–85 %**, 4 = **100 %**
+  ΔP; the reading is computed from the count-weighted `PumpedFlowFraction`, then **scaled by subcooling** so a
+  voiding column under-reads — exactly the real instrument's failure mode.
+- **ICC ownership:** the inadequate-core-cooling criterion is the **core-exit thermocouples at 1200 °F (649 °C)**
+  plus subcooling margin; RVLIS is the **inventory** leg of the post-TMI ICC suite (RVLIS + CETs + subcooling),
+  here providing advisory level alarms only — never a scram.
+- **Contract:** `StepRvlis(dt)` reads only `CollapsedLevelFrac`, `PrimaryDeficitPct`, `RcpRunning[]`,
+  `PumpedFlowFraction`, `SubcoolingMarginC`; writes only `RvlisFullRangePct` / `RvlisDynamicHeadPct` /
+  `RvlisUpperRangePct` / `RvlisRange` + the two advisory alarms. All outputs `Math.Clamp`-bounded.
+
+### Where it lives · 程式位置
+
+- `Services/ReactorSimService.cs` — `enum RvlisValidRange`, two new `ReactorAlarm` members, the `Rvlis*`
+  properties, the calibration constants, and `StepRvlis(double dt)` (called each tick right after `StepCladding`,
+  including the meltdown path so the indication stays live).
+- `Pages/ReactorModule.xaml.cs` — three new gauges (RVLIS full range / dynamic head / upper range, each showing a
+  "— (pumps on/off)" off-scale tag for the invalid range) and two bilingual alarm tiles.
+
+### How to see it · 如何觀察
+
+Start at power with all four RCPs running → the **dynamic-head** gauge reads ~100 % and the level ranges show
+"— (pumps on)". Trip the pumps (or run the **station-blackout / RCP seal LOCA** scenarios) → validity flips to
+**Full Range**, dynamic head drops to "— (pumps off)", and as a LOCA/boil-off drains inventory the full-range
+level walks down through 62 % (top of fuel), the **RVLIS < TOP OF FUEL** advisory annunciates, and the
+**RVLIS LEVEL LO-LO** tile lights at 40 %.
+
+開機在功率、四部主泵全開→**動壓頭**儀表讀約 100%，水位量程顯示「—（泵開）」。跳脫主泵（或執行**全廠斷電／主泵
+軸封失水**情景）→有效量程切到**全量程**，動壓頭顯示「—（泵停）」；當失水／沸騰耗去存量，全量程水位逐步降穿
+62%（燃料頂），**RVLIS 低於燃料頂**諮詢警報響起，至 40% 時 **RVLIS 水位低低**警報磚亮起。
+
+---
+
 ## 2026-06-25 — RCP seal LOCA (loss of all seal cooling, WOG-2000) · 主泵軸封失水（喪失全部軸封冷卻，WOG-2000）
 
 **Commit:** [`cd6aa24`](https://github.com/codingmachineedge/WinForge/commit/cd6aa24) on `feature/reactor-hyper`.
