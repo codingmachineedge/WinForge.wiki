@@ -10,6 +10,7 @@
 - [🧱 Architecture · 架構](Architecture)
 - [🈯 Bilingual Design · 雙語](Bilingual-Design)
 - [🧭 Navigation & Search](Navigation-and-Search)
+- [📸 Screenshot Workflow · 截圖](Screenshot-Workflow)
 - [❓ FAQ & Safety · 安全](FAQ-and-Safety)
 
 **Windows tweaks · 調校**
