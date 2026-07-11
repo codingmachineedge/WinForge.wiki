@@ -33,6 +33,7 @@
 - [🌐 Network & Tunnels](Module-Network-and-Tunnels)
 - [⚡ Productivity](Module-Productivity)
 - [✨ AI Agents](Module-AI-Agents)
+- [☁️ AWS Manager · AWS 管理中心](AWS-Manager)
 - [💻 Developer · Terminal · WSL · Browser](Module-Developer-and-Terminal)
 - [🗄️ Config & Backup](Module-Config-and-Backup)
 - [📨 Communications & Home Assistant](Module-Communications-and-Home)

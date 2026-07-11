@@ -292,6 +292,7 @@ General networking, IE/WinINET, and Edge-specific helpers:
 ## Cross-references · 相關頁面
 
 - [[Module-AI-Agents]] — the **claude / codex / opencode** CLIs surfaced here have a dedicated agents module.
+- [[AWS-Manager]] — the Console-style AWS account workspace, native S3 manager, resource discovery, and optional advanced AWS CLI workbench.
 - [[Module-Git-and-GitHub]] — Git, `gh`, SSH-key and config tooling in depth.
 - [[Home]] — the full module and catalog index.
 

@@ -60,6 +60,7 @@ Every module is a real, working tool registered in `ModuleRegistry`. They are gr
 ### Source control & developer · 版本控制與開發
 
 - **Git & GitHub · Git 與 GitHub** — multi-repository list, stage/commit/branch/sync, chunked uploader, a free-form `git`/`gh` runner, and a 500+ operation library spanning the git CLI and everything `gh` / `gh api` exposes.
+- **[AWS Manager · AWS 管理中心](AWS-Manager)** — AWS Console-style account and Region workspace with unified resource discovery, a native S3 manager, service catalog, operations launchpads, and an optional advanced CLI workbench.
 - **AI Agents · AI 代理** — install and launch coding agents (Claude Code, Codex, OpenCode and friends) from the terminal, with API-key setup.
 - **Environment Variables · 環境變數** — view and edit user/system `PATH` and env vars.
 - **WSL & VM Launcher · WSL 與 VM 啟動器** — launch Linux distros, Windows Sandbox and Hyper-V VMs; export/import.
