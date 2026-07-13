@@ -1,12 +1,16 @@
 # Package Manager · 套件管理
 
-A UniGetUI-style hub that puts **11 manager adapters** behind one front-end: winget, Scoop, Chocolatey, pip, npm, .NET tools, PowerShell Gallery, PowerShell 7, Cargo, Bun, and vcpkg. Discover, update, uninstall, bundle, schedule, configure sources, and inspect the shared operation queue without leaving WinForge. Each result row retains its owning engine, while install/update/uninstall paths share cancellation, retry, duplicate suppression, history, notifications, and saved global/per-package options.
+**Managed production reference · 受控正式版參考.** The shipping .NET workspace puts **11 manager adapters** behind one front-end: winget, Scoop, Chocolatey, pip, npm, .NET tools, PowerShell Gallery, PowerShell 7, Cargo, Bun, and vcpkg. Discover, update, uninstall, bundle, schedule, configure sources, and inspect the shared operation queue without leaving WinForge. Each result row retains its owning engine, while install/update/uninstall paths share cancellation, retry, duplicate suppression, history, notifications, and saved global/per-package options.
 
-> 一個 UniGetUI 式總管，將 11 個 manager adapters 統一喺一個介面：winget、Scoop、Chocolatey、pip、npm、.NET tools、PowerShell Gallery、PowerShell 7、Cargo、Bun 同 vcpkg。搜尋、更新、解除安裝、bundle、排程、來源同共用操作佇列全部喺 app 內完成。
+> **受控正式版參考。** 發佈中 .NET 工作區將 11 個 manager adapter 統一喺一個介面：winget、Scoop、Chocolatey、pip、npm、.NET tools、PowerShell Gallery、PowerShell 7、Cargo、Bun 同 vcpkg。搜尋、更新、解除安裝、bundle、排程、來源同共用操作佇列全部喺 app 內完成。
 
-> **Native rewrite status · 原生重寫狀態：** this full managed workspace remains the behavioral oracle. The C++ shell can route to Package Manager and its Discover/Updates/Installed fragments, but its native controls and services are still pending and count as **no parity pass**. The complete pinned `ThirdParty/UniGetUI` source tree is provenance/reference only; it is not compiled, launched, or counted as a port. See [[Native-Cpp-Rewrite]].
+> **Native rewrite status · 原生重寫狀態：** the C++20/C++/WinRT port is honestly **in progress**, not a full clone or parity cutover. All nine views and 11 filters render. Discover, Updates, and Installed provide read-only result queries; Sources is a read-only command probe that withholds all raw configuration and diagnostics until manager-specific secret redaction is proven. Every mutation plus Bundles, Ignored, Setup bootstrap, Settings, and the real Operations coordinator remains gated. Debug and Release tests pass **160/160**; the elevated process-owned UI smoke passes **31/31**, including exact `package-discover`, `package-updates`, and `package-installed` selection. Normal-integrity external-query evidence and fresh native visual capture remain blocked for the exact reasons in [[Native-Cpp-Rewrite]].
 
-![Package Manager — multi-engine package hub with manager filters and view tabs](shots/packages.png)
+> **原生重寫狀態：** C++20／C++/WinRT 移植會如實標示為**進行中**，唔係完整複製或者對等切換。全部九個檢視同 11 個篩選都會顯示；Discover、Updates 同 Installed 提供只讀結果查詢，Sources 就係只讀指令探測，逐管理器機密遮罩未證實之前會隱藏全部原始設定同診斷。所有修改操作、Bundles、Ignored、Setup bootstrap、Settings 同真正 Operations 協調器仍然鎖住。Debug 同 Release 測試都係 **160/160**，提權、自有 process UI smoke 係 **31/31**，包括準確揀返三條 `package-*` deep link。正常 integrity 外部查詢證據同最新原生視覺擷取仍然因 [[Native-Cpp-Rewrite]] 記錄嘅確實原因受阻。
+
+![Managed production Package Manager reference — multi-engine package hub](shots/packages.png)
+
+> **Screenshot provenance · 截圖來源：** this image shows the managed production UI, not current native C++ visual evidence. Fresh native capture is `capture-blocked`: `CopyFromScreen` is unavailable and `PrintWindow` returns a blank/near-uniform WinUI client frame that the driver rejects. No stale, blank, synthetic, or managed image is substituted as a native screenshot. · 呢張圖顯示受控正式版介面，唔係目前原生 C++ 視覺證據。最新原生擷取係 `capture-blocked`：`CopyFromScreen` 用唔到，而 `PrintWindow` 回傳空白／接近單色 WinUI client frame，driver 會拒絕；唔會用舊圖、空白圖、合成圖或者受控版圖頂替原生截圖。
 
 ---
 

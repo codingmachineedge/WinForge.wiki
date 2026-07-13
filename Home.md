@@ -71,7 +71,7 @@ Every module is a real, working tool registered in `ModuleRegistry`. They are gr
 
 ### Packages, apps & startup · 套件、應用程式與啟動
 
-- **Package Manager · 套件管理** — one UniGetUI-style front-end over **8** engines (winget, Scoop, Chocolatey, pip, npm, .NET tools, PowerShell Gallery, Cargo) with Discover / Updates / Installed / **Bundles** / Setup.
+- **Package Manager · 套件管理** — the shipping managed workspace covers **11** Windows engines and nine workflows. Its C++ migration is in progress with three read-only result views plus a source-command probe; mutations and five full workflow views remain gated. See [[Module-Package-Manager]].
 - **App Uninstaller · 應用程式解除安裝** — remove apps and programs (incl. winget).
 - **Startup Apps · 開機程式** — manage logon/autostart entries.
 - **Font Manager · 字型管理** — install, preview and uninstall TTF/OTF typefaces.
