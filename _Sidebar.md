@@ -26,6 +26,7 @@
 **Modules · 模組**
 - [🐙 Git & GitHub](Module-Git-and-GitHub)
 - [📦 Package Manager](Module-Package-Manager)
+- [🔢 Check Digit Validator · 檢查碼](Module-Check-Digit-Validator)
 - [📊 Monitor · Services · Tasks · Events](Module-System-Monitor-and-Services)
 - [🗂️ Registry · Devices · Flags · Doctors](Module-Registry-and-Devices)
 - [💾 Storage & Files](Module-Storage-and-Files)

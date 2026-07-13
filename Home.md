@@ -132,6 +132,10 @@ Every module is a real, working tool registered in `ModuleRegistry`. They are gr
 - **Fastboot / Flasher · Fastboot／刷機** — bootloader unlock, flash `boot.img`/factory images, sideload OTA.
 - **Android Emulator · Android 模擬器** — manage AVDs via `avdmanager`/`sdkmanager`, launch, wipe, cold boot.
 
+### Encoding, IDs & Codes · 編碼、識別碼與條碼
+
+- **Check Digit Validator · 檢查碼驗證器** — the live native slice validates Luhn/card brands, ISBN-10/13, EAN-13, UPC-A, and registry-gated IBAN with dedicated native, managed-oracle, and UI Automation evidence. It remains in progress solely because fresh visual capture is blocked. See [[Module-Check-Digit-Validator]].
+
 ### Clipboard, comms & extras · 剪貼簿、通訊與其他
 
 - **Clipboard · 剪貼簿** — history of text/image/file, Win+V, QR-code and plain-text paste.
