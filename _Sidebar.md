@@ -8,6 +8,7 @@
 - [🏠 Home · 主頁](Home)
 - [⬇️ Installation & Build](Installation-and-Build)
 - [🧱 Architecture · 架構](Architecture)
+- [🧬 Native C++ Rewrite · 原生重寫](Native-Cpp-Rewrite)
 - [🈯 Bilingual Design · 雙語](Bilingual-Design)
 - [🧭 Navigation & Search](Navigation-and-Search)
 - [📸 Screenshot Workflow · 截圖](Screenshot-Workflow)

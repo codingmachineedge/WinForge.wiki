@@ -1,6 +1,6 @@
 # Installation & Build · 安裝與編譯
 
-WinForge is a self-contained **WinUI 3** desktop app for Windows 11 (it also runs on Windows 10 1809+). You can grab a ready-made build from the GitHub Releases page, or clone the repo and build it yourself with the .NET SDK or Visual Studio 2022. Every push to `main` triggers a CI pipeline that publishes a fresh release with both a portable zip and an Inno Setup installer.
+WinForge ships as a self-contained **WinUI 3 / .NET 11** desktop app for Windows 11 (it also runs on Windows 10 1809+). A genuine C++20/C++/WinRT rewrite is being built beside it; the managed app remains the release oracle until the parity ledger is complete. App-affecting pushes to `main` trigger the managed release pipeline, while documentation/design/native-foundation-only changes are intentionally excluded.
 
 粵語 — WinForge 係一個自包含嘅 **WinUI 3** 桌面程式，主打 Windows 11（Windows 10 1809 或以上都用得）。你可以喺 GitHub Releases 直接攞現成版本，或者自己 clone 落嚟用 .NET SDK 或 Visual Studio 2022 編譯。每次 push 上 `main` 都會自動觸發 CI，發佈一個新版本，連帶免安裝 zip 同 Inno Setup 安裝程式。
 
@@ -77,6 +77,20 @@ dotnet run --project WinForge.csproj -c Release -p:Platform=x64
 
 `-p:Platform=x64` matters — the project defines `x86;x64;ARM64`, and the publish profile / runtime identifier are derived from `$(Platform)`. Building for x64 keeps you aligned with the official releases.
 
+### Native C++ rewrite foundation · 原生 C++ 重寫基礎
+
+The native solution is separate from the shipping managed solution. It requires MSVC with x64 C++ UWP tools and Windows SDK 10.0.26100.0 or newer. The repository driver restores the C++ `packages.config`, discovers the installed toolset, builds, launches a deep link, and owns only its process:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .agents\skills\run-winforge\driver.ps1 `
+  -Native -Publish -Page dashboard -NoCapture
+tests\native\WinForge.Core.Tests\bin\x64\Debug\WinForge.Core.Tests.exe
+powershell -ExecutionPolicy Bypass -File eng\native\Test-NativeCatalogParity.ps1
+powershell -ExecutionPolicy Bypass -File eng\native\Invoke-NativeShellSmoke.ps1
+```
+
+The current shell is a foundation only: it resolves 346 fixed routes plus five dynamic families, but unported features deliberately show a pending page. See [[Native-Cpp-Rewrite]] before interpreting a successful launch as feature parity.
+
 > **The solution · 方案** — `WinForge.sln` contains **two** projects: **`WinForge`** (the app) and **`WinForgeLauncher`** (under `launcher/`), a tiny non-WinUI supervisor that relaunches `WinForge.exe` if it fail-fasts at startup. The launcher is a **self-contained, single-file, AnyCPU** exe (TFM `net11.0-windows`), so `dotnet build WinForge.sln -p:Platform=x64` pairs an AnyCPU launcher with the x64 app. `dotnet build WinForge.sln` — **or plain `dotnet build` from the repo root, which now resolves the solution** — builds **both** projects; use **`dotnet build WinForge.csproj`** to build just the app. `WinForge.sln` 包住兩個專案：app 同埋啟動器。See [[Architecture]] and [[FAQ-and-Safety]].
 
 > **Note · 注意** — The project pulls in `Microsoft.Windows.SDK.BuildTools.WinApp`, which hooks `dotnet run` so a packaged-style WinUI app launches correctly (it registers a debug identity and starts the app with package identity). This is why `dotnet run` works directly rather than needing a manual launch of the built exe.
@@ -108,7 +122,7 @@ The output lands under `bin\x64\Release\net11.0-windows10.0.26100.0\win-x64\publ
 
 ## The release pipeline · 發佈流程 (GitHub Actions)
 
-The workflow `.github/workflows/release.yml` (**Build & Release · 建置同發佈**) runs on every push to `main` and on manual `workflow_dispatch`. It runs on `windows-latest` with `contents: write` permission. Steps, in order:
+The workflow `.github/workflows/release.yml` (**Build & Release · 建置同發佈**) runs on app-affecting pushes to `main` and on manual `workflow_dispatch`; docs, Pages data, and native-only foundation paths are ignored so they do not cut a managed release. It runs on `windows-latest` with `contents: write` permission. Steps, in order:
 
 | # | Step · 步驟 | What it does · 做乜 |
 |---|---|---|
@@ -239,7 +253,8 @@ So at login WinForge launches straight into the tray, ready in the background, w
 
 ## Where to go next · 跟住睇邊度
 
-- [[Architecture]] — how the data-driven `TweakDefinition` → `TweakCard` → catalog pipeline is wired.
+- [[Architecture]] — how the managed `TweakDefinition` → `ControlRowList` → catalog pipeline is wired.
+- [[Native-Cpp-Rewrite]] — native scope, evidence, screenshot blocker, and cutover gates.
 - [[Navigation-and-Search]] — modules, the category menu, master search, and the `--page` deep links.
 - [[FAQ-and-Safety]] — what needs admin, what needs a restart, and how to undo things.
 

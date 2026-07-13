@@ -1,8 +1,10 @@
 # Package Manager · 套件管理
 
-A UniGetUI-style hub that puts **winget, Scoop, Chocolatey, pip, npm, .NET tools, PowerShell Gallery and Cargo** (plus vcpkg) behind one front-end. Discover, update, uninstall and bundle packages across every engine without leaving WinForge — there are no redirects, the module wraps and drives the *real* CLIs on your machine. Each result row knows which engine produced it, so a single search fans out across all the managers you have installed and merges the results.
+A UniGetUI-style hub that puts **11 manager adapters** behind one front-end: winget, Scoop, Chocolatey, pip, npm, .NET tools, PowerShell Gallery, PowerShell 7, Cargo, Bun, and vcpkg. Discover, update, uninstall, bundle, schedule, configure sources, and inspect the shared operation queue without leaving WinForge. Each result row retains its owning engine, while install/update/uninstall paths share cancellation, retry, duplicate suppression, history, notifications, and saved global/per-package options.
 
-> 一個 UniGetUI 式總管，將 winget、Scoop、Chocolatey、pip、npm、.NET 工具、PowerShell Gallery 同 Cargo 統一喺一個介面入面。搜尋、更新、解除安裝同打包，全部喺 app 內完成，背後真係叫緊各個引擎嘅 CLI。
+> 一個 UniGetUI 式總管，將 11 個 manager adapters 統一喺一個介面：winget、Scoop、Chocolatey、pip、npm、.NET tools、PowerShell Gallery、PowerShell 7、Cargo、Bun 同 vcpkg。搜尋、更新、解除安裝、bundle、排程、來源同共用操作佇列全部喺 app 內完成。
+
+> **Native rewrite status · 原生重寫狀態：** this full managed workspace remains the behavioral oracle. The C++ shell can route to Package Manager and its Discover/Updates/Installed fragments, but its native controls and services are still pending and count as **no parity pass**. The complete pinned `ThirdParty/UniGetUI` source tree is provenance/reference only; it is not compiled, launched, or counted as a port. See [[Native-Cpp-Rewrite]].
 
 ![Package Manager — multi-engine package hub with manager filters and view tabs](shots/packages.png)
 
@@ -25,9 +27,9 @@ Core capabilities:
 
 ---
 
-## The eight (plus one) package managers · 八個（加一個）套件管理器
+## The eleven package managers · 十一個套件管理器
 
-All engines are registered in `PackageManagerRegistry.All`. Each has a stable **key**, bilingual display names, and a backing CLI. The page documents the eight headline managers; **vcpkg** (C/C++ libraries) is also wired into the registry and behaves identically.
+All 11 engines are registered in `PackageManagerRegistry.All`. Each has a stable **key**, bilingual display names, and a backing CLI or package-registry protocol.
 
 | Key | English · 粵語 | Backing CLI | Availability probe |
 |-----|---------------|-------------|--------------------|
@@ -38,7 +40,9 @@ All engines are registered in `PackageManagerRegistry.All`. Each has a stable **
 | `npm` | npm (Node global) · npm（Node 全域） | `npm` | `npm --version` |
 | `dotnet` | .NET Tools · .NET 工具 | `dotnet` | `dotnet --version` |
 | `psgallery` | PowerShell Gallery · PowerShell 資源庫 | `powershell` | `$PSVersionTable.PSVersion` |
+| `pwsh7` | PowerShell 7 · PowerShell 7 套件 | `pwsh` | `pwsh --version` |
 | `cargo` | Cargo (Rust) · Cargo（Rust） | `cargo` | `cargo --version` |
+| `bun` | Bun | `bun` | `bun --version` |
 | `vcpkg` | vcpkg | `vcpkg` | `vcpkg version` |
 
 On load, the module probes each engine with a cheap `--version` call (`CheckAvailability`). Engines that respond are marked **Available · 可用**; the rest are shown as **(not found) · （搵唔到）** in the filter row, their checkbox disabled and de-selected so they never participate in cross-manager operations.
@@ -56,7 +60,9 @@ The wrappers shell out to the genuine package-manager binaries. The table below 
 | **npm** | `npm search … --json` | `npm ls -g --depth=0 --json` | `npm outdated -g --json` | `npm install -g …` | `npm uninstall -g …` | `npm install -g …@latest` |
 | **.NET tools** | `dotnet tool search …` | `dotnet tool list -g` | *(no built-in — empty)* | `dotnet tool install -g …` | `dotnet tool uninstall -g …` | `dotnet tool update -g …` |
 | **PowerShell Gallery** | `Find-Module -Name *…*` | `Get-InstalledModule` | *(no cheap built-in — empty)* | `Install-Module … -Force -Scope CurrentUser` | `Uninstall-Module …` | `Update-Module …` |
+| **PowerShell 7 / PSResource** | `Find-PSResource -Name *…*` | `Get-InstalledPSResource` | compares installed resources with `Find-PSResource` | `Install-PSResource … -TrustRepository -Scope CurrentUser` | `Uninstall-PSResource …` | `Update-PSResource … -TrustRepository` |
 | **Cargo** | `cargo search …` | `cargo install --list` | *(no built-in — empty)* | `cargo install …` | `cargo uninstall …` | `cargo install … --force` |
+| **Bun** | npm registry search API | `bun pm ls` in Bun's global manifest | `bun outdated` in the global manifest | `bun add -g …` | `bun remove -g …` | `bun add -g …@latest` |
 | **vcpkg** | `vcpkg search …` | `vcpkg list` | *(empty)* | `vcpkg install …` | `vcpkg remove …` | `vcpkg upgrade … --no-dry-run` |
 
 Notes on engine quirks faithfully handled in code:
@@ -73,7 +79,7 @@ Notes on engine quirks faithfully handled in code:
 
 ## Views · 檢視
 
-A single `ViewCombo` dropdown switches between seven views. Each view repurposes the two action buttons (`PrimaryActionBtn` / `SecondaryActionBtn`) and the search box.
+A single `ViewCombo` dropdown switches between nine views. Each view repurposes the two action buttons (`PrimaryActionBtn` / `SecondaryActionBtn`) and the search box.
 
 | # | View · 中文 | Search box | Primary button | Secondary button |
 |---|------------|-----------|----------------|------------------|
@@ -84,6 +90,8 @@ A single `ViewCombo` dropdown switches between seven views. Each view repurposes
 | 4 | **Sources · 來源** | disabled | Refresh · 重新整理 | — |
 | 5 | **Ignored · 已忽略** | disabled | Refresh · 重新整理 | — |
 | 6 | **Setup · 設定引擎** | disabled | Install all deps · 安裝全部相依 | — |
+| 7 | **Settings · 設定** | disabled | Save/apply package settings · 儲存／套用套件設定 | — |
+| 8 | **Operations · 操作佇列** | disabled | Refresh/inspect shared queue and history · 重新整理／檢查共用佇列同歷史 | Cancel/retry where applicable · 可用時取消／重試 |
 
 ### Discover · 搜尋安裝
 
@@ -254,9 +262,9 @@ Each control on the live page is numbered on the screenshot below and explained 
 | 6 | Checkbox (manager filter) | Toggles whether **Chocolatey** is included. | "Chocolatey · Chocolatey" — the Chocolatey package manager; same name both sides. |
 | 7 | Checkbox (manager filter) | Toggles whether **pip** (Python packages) is included. | "pip (Python) · pip（Python）" — pip, Python's package installer; 括號標明係 Python。 |
 | 8 | Checkbox (manager filter, disabled) | The **npm** filter, shown greyed-out because Node/npm is not detected on this machine; it stays disabled until npm is installed (you can bootstrap it from the Setup view). | "npm (Node global) · npm（Node 全域）  (not found)" — npm global packages; (not found) / （搵唔到）means the engine isn't installed. |
-| 9 | Dropdown | The **view selector**. Switches the page between seven modes: Discover (search & install), Updates, Installed, Bundles (export/import package lists), Sources (buckets/feeds per manager), Ignored (hidden updates) and Setup (install/bootstrap engines & common deps). Changing it reloads the list and re-labels button #11. | Icon-only / empty name; it is the "Discover · 搜尋安裝 / Updates · 可更新 / Installed · 已安裝 / Bundles · 套件清單 / Sources · 來源 / Ignored · 已忽略 / Setup · 設定引擎" picker. |
+| 9 | Dropdown | The **view selector**. Switches the page between nine modes: Discover, Updates, Installed, Bundles, Sources, Ignored, Setup, Settings, and Operations (shared queue/history). Changing it reloads the list and re-labels button #11. | Icon-only / empty name; the dynamic picker carries the bilingual names for all nine views. |
 | 10 | Search box | The **package search box** (active in the Discover view). Type a query and press Enter to search the selected managers; it's disabled in the other views. Needs at least 2 characters. | Placeholder "Search packages (e.g. vscode, vlc, obs)… · 搜尋套件（例如 vscode、vlc、obs）…" — search for packages, with example names. |
 | 11 | Button | The **primary action button**, whose label and job change with the view at #9: Discover → *Search* (run the query); Updates → *Refresh*; Installed → *Refresh*; Bundles → *Export…*; Sources/Ignored → *Refresh*; Setup → *Install all deps*. | Shown here as "Search · 搜尋" in Discover mode; the text rewrites itself per view (重新整理 / 匯出… / 安裝全部相依 etc.). |
 
-**How to use it · 點用** — First tick the package managers you want to use in the filter row (#4–#8); engines that aren't installed appear greyed-out like npm here. Pick a mode from the view dropdown (#9) — start with **Discover**, type a package name into the search box (#10) and press Enter or click **Search** (#11) to see matching packages from every selected manager, each row offering Details, Options… and Install. Switch the dropdown to **Updates** to refresh and batch "Update all", **Installed** to uninstall, **Bundles** to export/import a JSON list of your apps, or **Setup** to bootstrap a missing engine in one click.
+**How to use it · 點用** — First select the available package managers you want in the dynamically generated filter row; unavailable engines are disabled. Pick a mode from the view dropdown (#9) — start with **Discover**, type a package name into the search box (#10), and press Enter or click **Search** (#11). Use **Updates** for batch upgrades, **Installed** for removal, **Bundles** for portable package sets, **Setup** for missing engines, **Settings** for scheduler/notification/option defaults, and **Operations** for cancellation, retry, and history.
 

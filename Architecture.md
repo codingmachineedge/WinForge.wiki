@@ -1,8 +1,8 @@
 # Architecture · 架構
 
-WinForge is **data-driven** from top to bottom: almost everything you see in the app is a `TweakDefinition` (a small, self-contained record carrying its own read/write behaviour and bilingual text), rendered by one reusable `TweakCard`. The UI is a thin layer over a catalog of real Windows operations — registry coordinates, `powercfg`/`ipconfig`/`sfc` commands, PowerShell snippets — so adding a tweak usually means adding *data*, not UI code.
+The shipping WinForge oracle is **data-driven**: catalog surfaces are `TweakDefinition` records carrying read/write behavior and bilingual text, rendered as real control rows by `ControlRowList`. `TweakCard` has been fully removed. A genuine C++20/C++/WinRT rewrite now lives beside that oracle; see [[Native-Cpp-Rewrite]] for its evidence-gated cutover contract.
 
-WinForge 由上到下都係「資料驅動」：你喺介面見到嘅嘢，幾乎全部都係一個 `TweakDefinition`（自己帶住讀／寫行為同雙語文字嘅細記錄），由同一張可重用嘅 `TweakCard` 畫出嚟。UI 只係薄薄一層，真正改 Windows 嘅邏輯收喺 Services 同 Catalog 入面。
+發佈中 WinForge oracle 係資料驅動：目錄介面由帶住讀／寫行為同雙語文字嘅 `TweakDefinition` 組成，再由 `ControlRowList` 畫成真正 control rows。`TweakCard` 已經完全移除。真正 C++20／C++/WinRT 重寫會同 oracle 並存；按證據切換合約請睇 [[Native-Cpp-Rewrite]]。
 
 ![Architecture](images/architecture.svg)
 
@@ -19,8 +19,9 @@ WinForge is a single **WinUI 3** (Windows App SDK) desktop application written i
 | **Models** | `Models/` | Plain data types: bilingual text, the tweak record, categories, results. No Windows API calls. |
 | **Services** | `Services/` | All the "does something real" code: registry, shell/PowerShell, elevation, localisation, system info, plus ~80 feature services that back the modules. |
 | **Catalog** | `Catalog/` | The declarative data: 22 categories and 21 per-category tweak files, aggregated by `TweakCatalog`. |
-| **Controls** | `Controls/` | Reusable UI, chiefly `TweakCard` — the one renderer for every tweak. |
-| **Pages** | `Pages/` | The shell pages: Dashboard, Category, Search results, and ~50 full module pages. |
+| **Controls** | `Controls/` | Reusable real-control UI, chiefly `ControlRowList` for catalog-driven definitions. |
+| **Pages** | `Pages/` | Dashboard, category/search/settings pages, and 318 registered module routes. |
+| **Native core/app** | `src/WinForge.Core`, `src/WinForge.App` | Standard-C++ routing/localization plus the C++/WinRT WinUI shell under migration. |
 | **Shell** | `App.xaml.cs`, `MainWindow.xaml.cs` | App entry point, command-line parsing, the `NavigationView`, tray, hotkeys. |
 | **Launcher** | `launcher/` | `WinForgeLauncher` — a separate, non-WinUI supervisor exe that relaunches `WinForge.exe` if it fail-fasts at startup. It is the second project in `WinForge.sln`. |
 
@@ -163,8 +164,8 @@ Per-category files such as `AppearanceTweaks.cs`, `PrivacyTweaks.cs`, `NetworkTw
 
 ## Controls · 控制項
 
-### `TweakCard` — the one renderer · 唯一渲染器
-`Controls/TweakCard.xaml.cs` is the single control that renders **every** tweak, regardless of kind. Given a `TweakDefinition` via `SetTweak(...)`, it:
+### `ControlRowList` — real control-row renderer · 真正控制列渲染器
+`Controls/ControlRowList` renders catalog `TweakDefinition`s through `SetTweaks(...)` / `Clear()` using real WinUI controls and one persistent `InfoBar`. It:
 
 1. **Renders bilingual text** — title and description show *both* `Primary` and `Secondary`, and re-render live when `Loc.LanguageChanged` fires.
 2. **Builds the right control surface** from `Kind`:
@@ -177,7 +178,7 @@ Per-category files such as `AppearanceTweaks.cs`, `PrivacyTweaks.cs`, `NetworkTw
 5. **Handles errors gracefully** — if a write throws, the toggle/combo is reverted to its real current value and the error is shown; if the cause is missing elevation, a **Relaunch as admin** button appears.
 6. **Renders action output** — for `TabularOutput` actions it parses the CSV (an RFC-4180 parser that handles quoted fields, embedded commas/newlines, and drops trailing CLIXML noise) and draws a native header+grid; otherwise a monospace scrollable pane. Either way the raw text is kept for **Copy · 複製** and **Save… · 儲存…** (the latter via a Win32 COM save dialog that works even when elevated).
 
-Because `TweakCard` is the only renderer, the look, the badges, the confirmation flow, the result bar and the bilingual behaviour are consistent across all 160+ tweaks for free.
+Because `ControlRowList` owns the catalog rendering contract, the look, badges, confirmation flow, result bar, entrance transition, and bilingual behavior stay consistent without reviving the removed card control.
 
 ---
 
@@ -186,10 +187,10 @@ Because `TweakCard` is the only renderer, the look, the badges, the confirmation
 `Pages/` holds the shell pages hosted inside `MainWindow`'s `NavFrame`:
 
 - **`DashboardPage`** — the landing page (tiles that drive the navigator).
-- **`CategoryPage`** — given an `AppCategory`, it pulls `TweakCatalog.ByCategory(...)`, wraps each in a `TweakCard`, and stacks them. It also has an in-category filter box that re-queries on `SearchHaystack`, plus a bilingual header from the category's `Name`/`Blurb`.
+- **`CategoryPage`** — given an `AppCategory`, it pulls `TweakCatalog.ByCategory(...)` and passes the definitions to `ControlRowList`. It also has an in-category filter box that re-queries on `SearchHaystack`, plus a bilingual header from the category's `Name`/`Blurb`.
 - **`SearchResultsPage`** — renders the global search across modules and tweaks.
 - **`SettingsPage`**, **`AboutPage`** — app settings and about.
-- **~50 module pages** — `GitHubModule`, `AiAgentsModule`, `RegistryEditor`, `SystemMonitorModule`, `PackageManagerModule`, `AndroidAdbModule`, `CloudflareModule`, and so on. These are richer than a list of cards and call their feature services directly.
+- **318 registered module routes** — `GitHubModule`, `AiAgentsModule`, `RegistryEditor`, `SystemMonitorModule`, `PackageManagerModule`, `AndroidAdbModule`, `CloudflareModule`, and many more. Bespoke pages call their feature services directly.
 
 `CategoryPage` is the clearest illustration of the data-driven model: it contains essentially no per-tweak logic — it just turns catalog entries into cards.
 
@@ -218,9 +219,9 @@ Here is the full journey of a single registry toggle — say, "Show file extensi
 
 3. **Navigation.** The user clicks **File Explorer · 檔案總管** in the nav pane. `MainWindow.NavView_SelectionChanged` matches the category id and does `NavFrame.Navigate(typeof(CategoryPage), cat)`.
 
-4. **Rendering.** `CategoryPage` calls `TweakCatalog.ByCategory(Explorer)`, and for each tweak creates a `TweakCard` and calls `SetTweak(...)`.
+4. **Rendering.** `CategoryPage` calls `TweakCatalog.ByCategory(Explorer)` and passes the result to `ControlRowList.SetTweaks(...)`.
 
-5. **Building the surface.** The card sees `Kind == Toggle`, builds a `ToggleSwitch`, and sets its initial state by invoking `GetIsOn()` → `RegistryHelper.ValueEquals(HKCU, …\Advanced, "HideFileExt", 0)`. It renders the bilingual title/description and shows a **restart badge** (because `Restart == Explorer`).
+5. **Building the surface.** The control row sees `Kind == Toggle`, builds a `ToggleSwitch`, and sets its initial state by invoking `GetIsOn()` → `RegistryHelper.ValueEquals(HKCU, …\Advanced, "HideFileExt", 0)`. It renders the bilingual title/description and shows a **restart badge** (because `Restart == Explorer`).
 
 6. **The user toggles it.** `Toggle_Toggled` calls `SetIsOn(true)`, which runs `RegistryHelper.SetValue(HKCU, …, "HideFileExt", 0, DWord)` against the **64-bit** registry view — a real, persistent system change.
 
@@ -263,7 +264,7 @@ Background plumbing set up in the `MainWindow` constructor — the clipboard mon
 
 ## Why this design · 點解咁設計
 
-- **One renderer, 160+ tweaks.** Because every tweak is a `TweakDefinition` drawn by `TweakCard`, badges, confirmation, results, error recovery and bilingual rendering are consistent everywhere and written once.
+- **One control-row contract.** Because every catalog tweak is a `TweakDefinition` drawn by `ControlRowList`, badges, confirmation, results, error recovery, and bilingual rendering are consistent everywhere and written once.
 - **Data, not code.** New tweaks are usually one factory call carrying a real registry path or command plus bilingual text. Behaviour is reused from the `Tweak` factory and core services.
 - **Real changes, safely.** Every toggle/action genuinely writes the registry, runs a command, or changes power/network state — but admin and destructive operations are flagged, badged, confirmed, and degrade gracefully when elevation is missing.
 - **Bilingual by construction.** `LocalizedText` makes it impossible to add a one-language string in the normal flow; both languages travel together from catalog to screen.

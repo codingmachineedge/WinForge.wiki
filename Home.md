@@ -2,9 +2,11 @@
 
 # WinForge · 視窗鑄造
 
-WinForge is a fully bilingual (English + 粵語) **WinUI 3** desktop "control centre" for Windows 11: roughly **50 in-app modules** plus **160+ real Windows tweaks across 22 categories**, all shown in English and Cantonese at once. It is *data-driven* — every toggle, choice and action maps to a real registry coordinate, power plan, network reset, privacy switch or shell/PowerShell command, so the system genuinely changes. Nothing in WinForge is a mock-up: each card is a documented Windows setting or a real command, wrapped in a clean, searchable UI.
+WinForge is a fully bilingual (English + 粵語) **WinUI 3** desktop control centre for Windows 11 with **319 registered in-app entries** and **1,214 total features** across 22 tweak categories and rich task modules. The shipping .NET 11 application remains the complete behavioral oracle while a genuine C++20/C++/WinRT rewrite proceeds beside it under an evidence ledger.
 
-**粵語 —** WinForge 係一個全程雙語（英文 + 粵語）嘅 **WinUI 3** Windows 11 桌面控制中心：大約 **50 個應用程式內模組**，加埋 **22 個分類、160+ 項真實 Windows 調校**，全部同時用英文同粵語顯示。佢係**資料驅動**嘅 — 每個開關、選項同動作都對應真實嘅登錄檔位置、電源計劃、網絡重設、私隱設定或者 shell／PowerShell 指令，真係改到你部機。冇一樣係假嘅。
+**粵語 —** WinForge 係一個全程雙語（英文 + 粵語）嘅 **WinUI 3** Windows 11 桌面控制中心，有 **319 個已登記 app 內入口**同 **1,214 項總功能**，涵蓋 22 個調校分類同豐富 task modules。發佈中 .NET 11 app 仍然係完整功能行為基準；真正 C++20／C++/WinRT 重寫會喺旁邊按證據清單逐項進行。
+
+> **Native migration status · 原生遷移狀態：** the C++ shell foundation builds and launches, but full feature parity is **0/346 fixed routes + 0/5 dynamic families** today. See [[Native-Cpp-Rewrite]]; pending routes are not presented as working ports. · C++ shell 基礎已經可以建置同啟動，但目前完整功能對等仍然係 **0/346 固定路線 + 0/5 動態組**。詳情見 [[Native-Cpp-Rewrite]]；pending 路線唔會扮成已完成移植。
 
 ![Dashboard](shots/dashboard.png)
 
@@ -12,10 +14,10 @@ WinForge is a fully bilingual (English + 粵語) **WinUI 3** desktop "control ce
 
 ## What is WinForge · 乜嘢係 WinForge
 
-WinForge began life as a Windows 11 tweaker and grew into a full **convenience suite**: a single WinUI 3 window that aggregates dozens of self-contained tools ("modules") alongside a catalog of 160+ named tweaks. The whole app is bilingual *by design* — both languages appear on every card at once, and the Settings page lets you choose which language *leads*. A master search spans both the tweak catalog and every module page, so anything in the suite is one search away. Everything runs **in-app** — there are no redirects to external editors or web pages.
+WinForge began life as a Windows 11 tweaker and grew into a full **convenience suite**: one shell now indexes 319 registered entries and 1,214 features. The whole app is bilingual *by design* — English, Cantonese, and bilingual modes are built into the UI. A master search spans the tweak catalog and every module page, so anything in the suite is one search away.
 
 - **Real, reversible system changes** — registry, power plans, Winsock/TCP-IP reset, privacy/telemetry, cleanup, security
-- **Two layers in one app** — a structured **tweak catalog** (22 categories) and a deep set of **task modules** (~50)
+- **Two layers in one app** — a structured **tweak catalog** (22 categories) and 318 registered **task modules** plus Dashboard
 - **Bilingual everywhere** — English **and** 粵語 on every card, title and description
 - **Searchable** — a master search that indexes tweaks *and* module pages by keyword (EN + 粵語)
 - **Honest badges** — admin / restart / sign-out indicators where an action needs elevation or a reboot
@@ -28,15 +30,15 @@ WinForge began life as a Windows 11 tweaker and grew into a full **convenience s
 
 | Metric · 指標 | Value · 數值 |
 |---|---|
-| **In-app modules · 應用程式內模組** | ~50 task modules (Git, Media, Registry, Doctors, Packages, ADB, AI Agents…) |
-| **Windows tweaks · Windows 調校** | 160+ named `TweakDefinition`s |
+| **In-app entries · 應用程式內入口** | 319 (Dashboard + 318 registered modules) |
+| **Total features · 總功能** | 1,214, including 895 catalog-driven tweak features |
 | **Tweak categories · 調校分類** | 22 categories (registry, power, privacy, cleanup, security, debloat, Winaero…) |
 | **Languages · 語言** | English + 粵語 (Cantonese), shown together on every card |
-| **UI framework · 介面框架** | **WinUI 3** / Windows App SDK on .NET 8+ |
+| **UI framework · 介面框架** | Shipping **WinUI 3 / .NET 11** oracle + in-progress native **C++20/C++/WinRT** shell |
 | **Platform · 平台** | Windows 11 (also runs on Windows 10 1809+) |
-| **Contributor · 貢獻者** | Claude (sole author) |
+| **Migration contract · 遷移合約** | 346 fixed routes + five dynamic families; parity evidence is tracked separately |
 
-**How it's built · 點樣砌起** — WinForge is **data-driven**. Each tweak is a `TweakDefinition` that carries its own behaviour (a registry coordinate, a choice set, or a shell/PowerShell command) plus bilingual text. A thin, reusable `TweakCard` renders any tweak, and the [`Catalog`](https://github.com/codingmachineedge/WinForge) aggregates everything by category. Modules are registered in [`Services/ModuleRegistry.cs`](https://github.com/codingmachineedge/WinForge/blob/main/Services/ModuleRegistry.cs) so the search can index them. See [[Architecture]] for the full picture.
+**How it's built · 點樣砌起** — The shipping oracle remains data-driven: `TweakDefinition`s carry behavior and bilingual text, while `ControlRowList` maps them to real WinUI controls with one persistent result `InfoBar`. `TweakCard` has been fully removed. The native rewrite uses `src/WinForge.Core` for standard-C++ logic, `src/WinForge.App` for C++/WinRT UI, and a generated bilingual route catalog. See [[Architecture]] and [[Native-Cpp-Rewrite]].
 
 ---
 
@@ -45,10 +47,11 @@ WinForge began life as a Windows 11 tweaker and grew into a full **convenience s
 New to WinForge? Read these first.
 
 - **[[Installation-and-Build]]** — clone, restore, `dotnet build`/`dotnet run`, or open in Visual Studio 2022. · 安裝同編譯。
-- **[[Architecture]]** — the `TweakDefinition` → `TweakCard` → `Catalog` data-driven model, services and module registry. · 架構。
+- **[[Architecture]]** — the `TweakDefinition` → `ControlRowList` → `Catalog` data-driven model, services, native foundation, and module registry. · 架構。
+- **[[Native-Cpp-Rewrite]]** — current C++ scope, evidence, blockers, and cutover gates. · 原生 C++ 範圍、證據、阻礙同切換閘門。
 - **[[Navigation-and-Search]]** — the navigation pane, categories vs modules, and the master search over tweaks **and** pages. · 導覽同搜尋。
 - **[[Bilingual-Design]]** — how `LocalizedText` powers simultaneous English + 粵語 and the "leading language" setting. · 雙語設計。
-- **[[Windows-Tweaks-Overview]]** — the 22 tweak categories and how 160+ tweaks are organised. · 調校概覽。
+- **[[Windows-Tweaks-Overview]]** — the 22 tweak categories and how 895 catalog-driven features are organised. · 調校概覽。
 - **[[FAQ-and-Safety]]** — admin elevation, reversibility, what needs a restart, and the no-UAC launcher. · 常見問題同安全。
 
 ---
