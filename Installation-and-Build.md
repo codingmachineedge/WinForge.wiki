@@ -89,7 +89,7 @@ powershell -ExecutionPolicy Bypass -File eng\native\Test-NativeCatalogParity.ps1
 powershell -ExecutionPolicy Bypass -File eng\native\Invoke-NativeShellSmoke.ps1
 ```
 
-The current shell is a foundation only: it resolves 346 fixed routes plus five dynamic families, but unported features deliberately show a pending page. See [[Native-Cpp-Rewrite]] before interpreting a successful launch as feature parity.
+The current shell is a foundation only: it resolves 346 fixed routes plus five dynamic families, but unported features deliberately show a pending page. The Package Manager batch is `in-progress`; Debug and Release tests pass 160/160 and the elevated process-owned shell passes 31/31, while normal-integrity external queries and fresh visual capture remain blocked. See [[Native-Cpp-Rewrite]] before interpreting a successful launch as feature parity.
 
 > **The solution · 方案** — `WinForge.sln` contains **two** projects: **`WinForge`** (the app) and **`WinForgeLauncher`** (under `launcher/`), a tiny non-WinUI supervisor that relaunches `WinForge.exe` if it fail-fasts at startup. The launcher is a **self-contained, single-file, AnyCPU** exe (TFM `net11.0-windows`), so `dotnet build WinForge.sln -p:Platform=x64` pairs an AnyCPU launcher with the x64 app. `dotnet build WinForge.sln` — **or plain `dotnet build` from the repo root, which now resolves the solution** — builds **both** projects; use **`dotnet build WinForge.csproj`** to build just the app. `WinForge.sln` 包住兩個專案：app 同埋啟動器。See [[Architecture]] and [[FAQ-and-Safety]].
 
