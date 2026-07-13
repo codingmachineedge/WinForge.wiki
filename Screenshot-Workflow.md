@@ -107,3 +107,11 @@ API key、token、session cookie、保險庫項目名、SSH profile、真實憑�
 > Full flag reference: the tool's
 > [README](https://github.com/codingmachineedge/WinForge/blob/main/tools/WinForgeShot/README.md).
 > 完整旗標說明見工具 README。
+
+---
+
+## Current native capture blocker · 目前原生擷取阻礙
+
+The latest native Check Digit (`checkdigit`) capture was attempted with the repository driver after the page and tests were finalized. The driver reported: `CopyFromScreen is unavailable and the PrintWindow fallback produced a blank or near-uniform WinUI client frame; graphics capture is unavailable in this desktop session.` It rejected the frame and retained no PNG. UI Automation's 46/46 result proves interaction and accessibility behavior, not pixels, so no old managed image, blank frame, or synthetic replacement is labelled as native visual evidence.
+
+最新原生檢查碼（`checkdigit`）截圖係頁面同測試完成後用 repo driver 嘗試擷取。driver 回報：`CopyFromScreen is unavailable and the PrintWindow fallback produced a blank or near-uniform WinUI client frame; graphics capture is unavailable in this desktop session.` 佢拒絕咗個 frame，亦冇保留 PNG。UI Automation 46/46 只證明互動同無障礙行為，唔係像素證據，所以唔會將舊受控版圖片、空白 frame 或合成替代品標示做原生視覺證據。

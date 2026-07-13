@@ -25,8 +25,9 @@ The earlier 323-route smoke closeout covered a legacy subset. It omitted the 22 
 ## Foundation evidence · 基礎證據
 
 - Debug and Release x64 native builds: **0 errors** · Debug 同 Release x64 原生建置：**0 errors**
-- Native Debug and Release regressions: **160 / 160** in each configuration, including singular/plural Package Manager alias-to-view routing · 原生 Debug 同 Release 回歸：每個 configuration 都係 **160 / 160**，包括單數／複數套件管理 alias 對應準確檢視
-- Elevated process-owned UI Automation shell smoke: **31 / 31**, including exact `package-discover`, `package-updates`, and `package-installed` selection · 提權、自有 process UI Automation shell 冒煙：**31 / 31**，包括三條 `package-*` deep link 準確揀返檢視
+- Native Debug and Release regressions: **208 / 208** in each configuration, including **48 focused Check Digit cases** while every earlier Package Manager and shell regression remains green · 原生 Debug 同 Release 回歸：每個 configuration 都係 **208 / 208**，包括 **48 個檢查碼專項案例**，而之前全部套件管理同 shell 回歸保持綠燈
+- Managed Check Digit standards mirror: **24 / 24** · 受控檢查碼標準鏡像：**24 / 24**
+- Elevated process-owned UI Automation shell smoke: **46 / 46**, including all six Check Digit schemes, accessibility cleanup, language-state retention, and exact Package Manager alias selection · 提權、自有 process UI Automation shell 冒煙：**46 / 46**，包括六個檢查碼格式、無障礙清理、轉語言保留狀態，同套件管理 alias 準確揀返檢視
 - Catalog/ledger verifier: exact ids, aliases, counts, collision precedence, and UTF-8 bilingual labels pass · 目錄／清單驗證：精確 id、alias、數量、撞名優先次序同 UTF-8 雙語標籤全部通過
 - Release PE audit: zero COM descriptor and no `coreclr`, `hostfxr`, or `mscoree` import · Release PE 審查：COM descriptor 係零，而且冇 `coreclr`、`hostfxr` 或 `mscoree` import
 
@@ -42,13 +43,23 @@ Package Manager is now an honest **in-progress** native C++ port. All nine views
 
 The complete 1,002-file Devolutions/UniGetUI `main` snapshot is pinned to commit `21116375c8299d1db38a3c3b4c2eb7e18bc97c4e` (2026-07-10, MIT). It is excluded from build and runtime inputs and remains exact provenance/behavior inventory only—not an embedded runtime, copied identity, or parity claim. · 完整 1,002 檔 Devolutions/UniGetUI `main` snapshot 固定到 commit `21116375c8299d1db38a3c3b4c2eb7e18bc97c4e`（2026-07-10，MIT），已排除喺建置同 runtime 輸入之外，只係精確來源／行為清單，唔係內嵌 runtime、複製身份或者對等聲稱。
 
-Normal-integrity live external-query evidence remains **blocked**: even an interactive scheduled task configured with `RunLevel=Limited` received an elevated token, and the verifier stopped at `candidate smoke token is still elevated` before executing a package query. The elevated 31/31 result is not substituted for this missing evidence. · 正常 integrity 即時外部查詢證據仍然**受阻**：即使互動式排程工作設為 `RunLevel=Limited`，仍然收到提權 token，verifier 喺執行套件查詢之前以 `candidate smoke token is still elevated` 停止；提權 31/31 結果唔會頂替欠缺嘅證據。
+Normal-integrity live external-query evidence remains **blocked**: even an interactive scheduled task configured with `RunLevel=Limited` received an elevated token, and the verifier stopped at `candidate smoke token is still elevated` before executing a package query. The elevated 46/46 UI result is not substituted for this missing evidence. · 正常 integrity 即時外部查詢證據仍然**受阻**：即使互動式排程工作設為 `RunLevel=Limited`，仍然收到提權 token，verifier 喺執行套件查詢之前以 `candidate smoke token is still elevated` 停止；提權 46/46 UI 結果唔會頂替欠缺嘅證據。
+
+## Check Digit Validator status · 檢查碼驗證器狀態
+
+Check Digit Validator is the next real native utility slice. `checkdigit`, `luhn`, and `module.checkdigit` open a live standard-C++/C++/WinRT implementation of Luhn and card-brand detection, ISBN-10/13, EAN-13, UPC-A, and bounded incremental MOD97-10 IBAN validation. It distinguishes malformed input from a well-formed invalid identifier, reports the expected check value, preserves state across language changes, and exposes localized accessible names plus a polite live-region contract.
+
+檢查碼驗證器係下一批真正原生 utility。`checkdigit`、`luhn` 同 `module.checkdigit` 會開即時標準 C++／C++/WinRT 實作，支援 Luhn 同卡種識別、ISBN-10／13、EAN-13、UPC-A，同有界增量 MOD97-10 IBAN 驗證。佢會分開格式錯誤同格式正確但無效嘅識別碼、列出應有檢查值、轉語言時保留狀態，亦提供本地化無障礙名稱同 polite live-region 合約。
+
+The standards gate accepts only ASCII identifier characters, requires ISBN-13 prefix `978` or `979`, applies the official Discover `60110000–60119999` and `64400000–65899999` ranges for 16–19-digit PANs, and validates IBAN against all **89 exact SWIFT Release 102 registry rows** before checksum evaluation. The independent registry fixture is compared exactly with both the native and managed tables. Functional evidence passes, but the ledger remains **in progress** solely because current-session visual capture is blocked. See [[Module-Check-Digit-Validator]] for the standards links and test matrix.
+
+標準閘門只接受 ASCII 識別碼字元、ISBN-13 必須用 `978` 或 `979` 開頭、Discover 只會按官方 `60110000–60119999` 同 `64400000–65899999` range 標示 16–19 位 PAN，IBAN 就會先對照 **SWIFT Release 102 全部 89 行精確 registry**，之後先驗 checksum。獨立 registry fixture 會同原生及受控表格逐行精確比較。功能證據已通過，但今次 session 視覺擷取受阻，所以 ledger 仍然如實標示**進行中**。標準連結同測試矩陣見 [[Module-Check-Digit-Validator]]。
 
 ## Screenshot disposition · 截圖處置
 
-Fresh native Dashboard, All Apps, About, and Package Manager (`module.packages#updates`) capture attempts are `capture-blocked`. `CopyFromScreen` is unavailable in this desktop session and `PrintWindow(PW_RENDERFULLCONTENT)` returns a blank/near-uniform WinUI client frame. The repository driver rejects that frame and retains no PNG. UI Automation proves launch/behavior only, not visual appearance; no stale, synthetic, or managed screenshot was substituted.
+Fresh native Dashboard, All Apps, About, Package Manager (`module.packages#updates`), and Check Digit (`checkdigit`) capture attempts are `capture-blocked`. The exact current blocker is: `CopyFromScreen is unavailable and the PrintWindow fallback produced a blank or near-uniform WinUI client frame; graphics capture is unavailable in this desktop session.` The repository driver rejects that frame and retains no PNG. UI Automation proves launch/behavior only, not visual appearance; no stale, synthetic, or managed screenshot was substituted.
 
-最新原生 Dashboard、所有 app、About 同套件管理（`module.packages#updates`）擷取係 `capture-blocked`。呢個 desktop session 用唔到 `CopyFromScreen`，而 `PrintWindow(PW_RENDERFULLCONTENT)` 只回傳空白／接近單色 WinUI client frame。repo driver 會拒絕呢種圖，而且唔保留 PNG。UI Automation 只證明 launch／behavior，唔係視覺證據；冇用舊、合成或受控版截圖頂替。
+最新原生 Dashboard、所有 app、About、套件管理（`module.packages#updates`）同檢查碼（`checkdigit`）擷取係 `capture-blocked`。今次確實阻礙係：`CopyFromScreen is unavailable and the PrintWindow fallback produced a blank or near-uniform WinUI client frame; graphics capture is unavailable in this desktop session.` repo driver 會拒絕呢種圖，而且唔保留 PNG。UI Automation 只證明 launch／behavior，唔係視覺證據；冇用舊、合成或受控版截圖頂替。
 
 ## Build and verify · 建置同驗證
 
@@ -66,6 +77,6 @@ Cutover requires every route, control, service, companion, external launcher, up
 
 - [Canonical migration record](https://github.com/codingmachineedge/WinForge/blob/main/docs/Native-Cpp-Rewrite.md)
 - [Machine-readable parity ledger](https://github.com/codingmachineedge/WinForge/blob/main/docs/cpp-port-parity.json)
-- [[Architecture]] · [[Installation-and-Build]] · [[Module-Package-Manager]]
+- [[Architecture]] · [[Installation-and-Build]] · [[Module-Package-Manager]] · [[Module-Check-Digit-Validator]]
 
 _Part of [[Home]] · WinForge wiki._
