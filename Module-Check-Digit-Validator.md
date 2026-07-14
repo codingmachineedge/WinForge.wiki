@@ -36,15 +36,15 @@ Both implementations are compared exactly against the repository's independent *
 
 | Evidence · 證據 | Result · 結果 |
 |---|---:|
-| Native Debug aggregate · 原生 Debug 總檢查 | **208 / 208** |
-| Native Release aggregate · 原生 Release 總檢查 | **208 / 208** |
+| Native Debug aggregate · 原生 Debug 總檢查 | **233 / 233** |
+| Native Release aggregate · 原生 Release 總檢查 | **233 / 233** |
 | Focused native Check Digit cases · 原生檢查碼專項 | **48 / 48** |
 | Managed standards mirror · 受控標準鏡像 | **24 / 24** |
-| Process-owned UI Automation · 自有 process UI Automation | **46 / 46** |
+| Process-owned UI Automation · 自有 process UI Automation | **59 / 59** |
 
-The focused suite covers every scheme, malformed and checksum-invalid inputs, official Discover boundaries, Unicode-confusable rejection, and the exact SWIFT fixture. UI Automation covers every alias and scheme, visible states, stale-detail cleanup, localized accessible names, live-region behavior, and language-state retention. All pre-existing Package Manager and shell checks remain green.
+The focused suite covers every scheme, malformed and checksum-invalid inputs, official Discover boundaries, Unicode-confusable rejection, and the exact SWIFT fixture. UI Automation covers every alias and scheme, visible states, stale-detail cleanup, localized accessible names, live-region behavior, and language-state retention. The aggregate grew after the native Text to Binary slice added its own controls; those checks include explicit Copy and selected-base retention, while all pre-existing Package Manager and shell checks remain green.
 
-專項套件涵蓋全部格式、格式錯誤同 checksum 無效輸入、官方 Discover 邊界、拒絕 Unicode 混淆字元，同精確 SWIFT fixture。UI Automation 涵蓋每個 alias 同格式、畫面狀態、清除舊 detail、本地化無障礙名稱、live-region 行為，同轉語言保留狀態。之前全部套件管理同 shell 檢查保持綠燈。
+專項套件涵蓋全部格式、格式錯誤同 checksum 無效輸入、官方 Discover 邊界、拒絕 Unicode 混淆字元，同精確 SWIFT fixture。UI Automation 涵蓋每個 alias 同格式、畫面狀態、清除舊 detail、本地化無障礙名稱、live-region 行為，同轉語言保留狀態。總數喺原生文字轉二進位 slice 加入自己嘅 controls 後增加；嗰批檢查包括明確 Copy 同已揀進位保留，而之前全部套件管理同 shell 檢查保持綠燈。
 
 ```powershell
 dotnet run --project tests\CheckDigitCore.Tests\CheckDigitCore.Tests.csproj -c Release

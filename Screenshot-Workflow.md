@@ -9,14 +9,15 @@
 Every image in this wiki — the page screenshots in `shots/` and the numbered **Guided
 tour** images (`shots/*-tour.png`) — is captured and post-processed by a single tool:
 [`tools/WinForgeShot`](https://github.com/codingmachineedge/WinForge/tree/main/tools/WinForgeShot)
-(`winforge-shot`). It drives WinForge through **UI Automation**, captures the window with
-`PrintWindow` (correct pixels even when another window overlaps it), and then — in the
+(`winforge-shot`). It drives WinForge through **UI Automation** and uses `PrintWindow`
+when the desktop compositor supplies a valid client frame; a blank or near-uniform frame is
+rejected rather than presented as evidence. It then — in the
 **same run** — can **crop, highlight, number steps, add text, and redact personal info**.
 No second image editor is involved, so any tour can be regenerated from one command.
 
 呢個 wiki 入面每張圖 — `shots/` 嘅頁面截圖同有編號嘅**逐步導覽**圖（`shots/*-tour.png`）—
-都係用同一個工具 `winforge-shot` 擷取同後製。佢用 **UI Automation** 驅動 WinForge、用
-`PrintWindow` 擷取（被遮都影到正確像素），再喺**同一次執行**裡面**裁切、加強調框、加步驟編號、
+都係用同一個工具 `winforge-shot` 擷取同後製。佢用 **UI Automation** 驅動 WinForge，並喺 desktop compositor
+提供有效 client frame 時用 `PrintWindow` 擷取；空白或者接近單色 frame 會被拒絕，唔會當成證據。之後喺**同一次執行**裡面**裁切、加強調框、加步驟編號、
 加文字、同遮蔽個人資料**。唔使第二個編輯器，所以任何導覽圖都可以由一條指令重新整出嚟。
 
 ---
@@ -112,6 +113,6 @@ API key、token、session cookie、保險庫項目名、SSH profile、真實憑�
 
 ## Current native capture blocker · 目前原生擷取阻礙
 
-The latest native Check Digit (`checkdigit`) capture was attempted with the repository driver after the page and tests were finalized. The driver reported: `CopyFromScreen is unavailable and the PrintWindow fallback produced a blank or near-uniform WinUI client frame; graphics capture is unavailable in this desktop session.` It rejected the frame and retained no PNG. UI Automation's 46/46 result proves interaction and accessibility behavior, not pixels, so no old managed image, blank frame, or synthetic replacement is labelled as native visual evidence.
+The latest native Text to Binary (`binarytext`) capture was retried with the repository driver after the audit fixes and tests were finalized. The driver reported: `CopyFromScreen is unavailable and the PrintWindow fallback produced a blank or near-uniform WinUI client frame; graphics capture is unavailable in this desktop session.` It rejected the frame and retained no PNG. The 59/59 UI Automation result proves interaction and accessibility behavior—including explicit Copy and selected-base retention—not pixels, so no old managed image, blank frame, or synthetic replacement is labelled as native visual evidence. The same capture-blocked disposition remains for Check Digit.
 
-最新原生檢查碼（`checkdigit`）截圖係頁面同測試完成後用 repo driver 嘗試擷取。driver 回報：`CopyFromScreen is unavailable and the PrintWindow fallback produced a blank or near-uniform WinUI client frame; graphics capture is unavailable in this desktop session.` 佢拒絕咗個 frame，亦冇保留 PNG。UI Automation 46/46 只證明互動同無障礙行為，唔係像素證據，所以唔會將舊受控版圖片、空白 frame 或合成替代品標示做原生視覺證據。
+最新原生文字轉二進位（`binarytext`）截圖係 audit 修正同測試完成後用 repo driver 重新嘗試擷取。driver 回報：`CopyFromScreen is unavailable and the PrintWindow fallback produced a blank or near-uniform WinUI client frame; graphics capture is unavailable in this desktop session.` 佢拒絕咗個 frame，亦冇保留 PNG。UI Automation 59/59 只證明互動同無障礙行為（包括明確 Copy 同已揀進位保留），唔係像素證據，所以唔會將舊受控版圖片、空白 frame 或合成替代品標示做原生視覺證據。檢查碼仍然係同樣嘅 capture-blocked 處置。
