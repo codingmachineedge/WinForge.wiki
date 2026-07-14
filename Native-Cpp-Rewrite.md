@@ -25,9 +25,9 @@ The earlier 323-route smoke closeout covered a legacy subset. It omitted the 22 
 ## Foundation evidence · 基礎證據
 
 - Debug and Release x64 native builds: **0 errors** · Debug 同 Release x64 原生建置：**0 errors**
-- Native Debug and Release regressions: **208 / 208** in each configuration, including **48 focused Check Digit cases** while every earlier Package Manager and shell regression remains green · 原生 Debug 同 Release 回歸：每個 configuration 都係 **208 / 208**，包括 **48 個檢查碼專項案例**，而之前全部套件管理同 shell 回歸保持綠燈
+- Native Debug and Release regressions: **233 / 233** in each configuration (191 core route/package-manager checks plus 42 parser checks), including **48 focused Check Digit** and **25 focused Text to Binary** cases while every earlier Package Manager and shell regression remains green. Linked managed-reference regressions pass Check Digit **24 / 24** and Text to Binary **18 / 18**; they are reference tests, not automated native-vs-managed process comparisons. · 原生 Debug 同 Release 回歸：每個 configuration 都係 **233 / 233**（191 個 core route／package-manager 檢查加 42 個 parser 檢查），包括 **48 個檢查碼** 同 **25 個文字轉二進位**專項案例，而之前全部套件管理同 shell 回歸保持綠燈。連結嘅受控參考回歸通過檢查碼 **24 / 24** 同文字轉二進位 **18 / 18**；佢哋係參考測試，唔係自動原生對受控 process 比較。
 - Managed Check Digit standards mirror: **24 / 24** · 受控檢查碼標準鏡像：**24 / 24**
-- Elevated process-owned UI Automation shell smoke: **46 / 46**, including all six Check Digit schemes, accessibility cleanup, language-state retention, and exact Package Manager alias selection · 提權、自有 process UI Automation shell 冒煙：**46 / 46**，包括六個檢查碼格式、無障礙清理、轉語言保留狀態，同套件管理 alias 準確揀返檢視
+- Elevated process-owned UI Automation shell smoke: **59 / 59**, including all six Check Digit schemes, accessibility cleanup, language-state retention, exact Package Manager alias selection, and Text to Binary Encode/Decode/Move/Copy, malformed-output clearing, selected-base retention, and all aliases. · 提權、自有 process UI Automation shell 冒煙：**59 / 59**，包括六個檢查碼格式、無障礙清理、轉語言保留狀態、套件管理 alias 準確揀返檢視，同文字轉二進位 Encode／Decode／Move／Copy、無效輸出清空、已揀進位保留同全部 alias。
 - Catalog/ledger verifier: exact ids, aliases, counts, collision precedence, and UTF-8 bilingual labels pass · 目錄／清單驗證：精確 id、alias、數量、撞名優先次序同 UTF-8 雙語標籤全部通過
 - Release PE audit: zero COM descriptor and no `coreclr`, `hostfxr`, or `mscoree` import · Release PE 審查：COM descriptor 係零，而且冇 `coreclr`、`hostfxr` 或 `mscoree` import
 
@@ -43,7 +43,7 @@ Package Manager is now an honest **in-progress** native C++ port. All nine views
 
 The complete 1,002-file Devolutions/UniGetUI `main` snapshot is pinned to commit `21116375c8299d1db38a3c3b4c2eb7e18bc97c4e` (2026-07-10, MIT). It is excluded from build and runtime inputs and remains exact provenance/behavior inventory only—not an embedded runtime, copied identity, or parity claim. · 完整 1,002 檔 Devolutions/UniGetUI `main` snapshot 固定到 commit `21116375c8299d1db38a3c3b4c2eb7e18bc97c4e`（2026-07-10，MIT），已排除喺建置同 runtime 輸入之外，只係精確來源／行為清單，唔係內嵌 runtime、複製身份或者對等聲稱。
 
-Normal-integrity live external-query evidence remains **blocked**: even an interactive scheduled task configured with `RunLevel=Limited` received an elevated token, and the verifier stopped at `candidate smoke token is still elevated` before executing a package query. The elevated 46/46 UI result is not substituted for this missing evidence. · 正常 integrity 即時外部查詢證據仍然**受阻**：即使互動式排程工作設為 `RunLevel=Limited`，仍然收到提權 token，verifier 喺執行套件查詢之前以 `candidate smoke token is still elevated` 停止；提權 46/46 UI 結果唔會頂替欠缺嘅證據。
+Normal-integrity live external-query evidence remains **blocked**: even an interactive scheduled task configured with `RunLevel=Limited` received an elevated token, and the verifier stopped at `candidate smoke token is still elevated` before executing a package query. The elevated 59/59 UI result is not substituted for this missing evidence. · 正常 integrity 即時外部查詢證據仍然**受阻**：即使互動式排程工作設為 `RunLevel=Limited`，仍然收到提權 token，verifier 喺執行套件查詢之前以 `candidate smoke token is still elevated` 停止；提權 59/59 UI 結果唔會頂替欠缺嘅證據。
 
 ## Check Digit Validator status · 檢查碼驗證器狀態
 
@@ -55,11 +55,17 @@ The standards gate accepts only ASCII identifier characters, requires ISBN-13 pr
 
 標準閘門只接受 ASCII 識別碼字元、ISBN-13 必須用 `978` 或 `979` 開頭、Discover 只會按官方 `60110000–60119999` 同 `64400000–65899999` range 標示 16–19 位 PAN，IBAN 就會先對照 **SWIFT Release 102 全部 89 行精確 registry**，之後先驗 checksum。獨立 registry fixture 會同原生及受控表格逐行精確比較。功能證據已通過，但今次 session 視覺擷取受阻，所以 ledger 仍然如實標示**進行中**。標準連結同測試矩陣見 [[Module-Check-Digit-Validator]]。
 
+## Text to Binary status · 文字轉二進位狀態
+
+Text to Binary is a second real native utility slice. `binarytext`, `textbinary`, and `module.binarytext` run a standard-C++ UTF-8 byte-code converter for padded binary, decimal, octal, and uppercase two-digit hexadecimal values. It accepts the managed separators, matching prefixes, and managed Unicode trimming around a code; malformed/range-invalid codes fail atomically. Malformed UTF-8 continuation-prefix and invalid-scalar boundaries, truncated/overlong/surrogate/out-of-range sequences, and unpaired UTF-16 replacement behavior are covered by focused regressions. The C++/WinRT page retains selected base, input, and output through English/Cantonese/Bilingual rerender; it exposes localized accessibility names, a polite caution-styled failure status, and explicit Copy-only clipboard access. See [[Module-Text-to-Binary]].
+
+文字轉二進位係第二批真正原生 utility。`binarytext`、`textbinary` 同 `module.binarytext` 會執行標準 C++ UTF-8 位元組碼轉換器，支援補足二進位、十進位、八進位同大楷兩位十六進位。佢接受受控版分隔、配對 prefix 同數字碼前後 Unicode 修剪；格式錯誤／超範圍碼會原子式失敗。無效 UTF-8 continuation-prefix／無效 scalar 邊界、截斷／overlong／surrogate／超範圍 sequence，同未配對 UTF-16 替代行為都有專項回歸。C++/WinRT 頁轉英文／粵語／雙語後會保留已揀進位、輸入同輸出；有本地化無障礙名稱、失敗時有 caution 樣式嘅 polite status，同只限明確 Copy 嘅剪貼簿存取。詳情見 [[Module-Text-to-Binary]]。
+
 ## Screenshot disposition · 截圖處置
 
-Fresh native Dashboard, All Apps, About, Package Manager (`module.packages#updates`), and Check Digit (`checkdigit`) capture attempts are `capture-blocked`. The exact current blocker is: `CopyFromScreen is unavailable and the PrintWindow fallback produced a blank or near-uniform WinUI client frame; graphics capture is unavailable in this desktop session.` The repository driver rejects that frame and retains no PNG. UI Automation proves launch/behavior only, not visual appearance; no stale, synthetic, or managed screenshot was substituted.
+Fresh native Dashboard, All Apps, About, Package Manager (`module.packages#updates`), Check Digit (`checkdigit`), and Text to Binary (`binarytext`) capture attempts are `capture-blocked`. The exact current blocker is: `CopyFromScreen is unavailable and the PrintWindow fallback produced a blank or near-uniform WinUI client frame; graphics capture is unavailable in this desktop session.` The repository driver rejects that frame and retains no PNG. UI Automation proves launch/behavior only, not visual appearance; no stale, synthetic, or managed screenshot was substituted.
 
-最新原生 Dashboard、所有 app、About、套件管理（`module.packages#updates`）同檢查碼（`checkdigit`）擷取係 `capture-blocked`。今次確實阻礙係：`CopyFromScreen is unavailable and the PrintWindow fallback produced a blank or near-uniform WinUI client frame; graphics capture is unavailable in this desktop session.` repo driver 會拒絕呢種圖，而且唔保留 PNG。UI Automation 只證明 launch／behavior，唔係視覺證據；冇用舊、合成或受控版截圖頂替。
+最新原生 Dashboard、所有 app、About、套件管理（`module.packages#updates`）、檢查碼（`checkdigit`）同文字轉二進位（`binarytext`）擷取係 `capture-blocked`。今次確實阻礙係：`CopyFromScreen is unavailable and the PrintWindow fallback produced a blank or near-uniform WinUI client frame; graphics capture is unavailable in this desktop session.` repo driver 會拒絕呢種圖，而且唔保留 PNG。UI Automation 只證明 launch／behavior，唔係視覺證據；冇用舊、合成或受控版截圖頂替。
 
 ## Build and verify · 建置同驗證
 
@@ -77,6 +83,6 @@ Cutover requires every route, control, service, companion, external launcher, up
 
 - [Canonical migration record](https://github.com/codingmachineedge/WinForge/blob/main/docs/Native-Cpp-Rewrite.md)
 - [Machine-readable parity ledger](https://github.com/codingmachineedge/WinForge/blob/main/docs/cpp-port-parity.json)
-- [[Architecture]] · [[Installation-and-Build]] · [[Module-Package-Manager]] · [[Module-Check-Digit-Validator]]
+- [[Architecture]] · [[Installation-and-Build]] · [[Module-Package-Manager]] · [[Module-Check-Digit-Validator]] · [[Module-Text-to-Binary]]
 
 _Part of [[Home]] · WinForge wiki._

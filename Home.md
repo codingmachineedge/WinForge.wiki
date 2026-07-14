@@ -135,6 +135,7 @@ Every module is a real, working tool registered in `ModuleRegistry`. They are gr
 ### Encoding, IDs & Codes · 編碼、識別碼與條碼
 
 - **Check Digit Validator · 檢查碼驗證器** — the live native slice validates Luhn/card brands, ISBN-10/13, EAN-13, UPC-A, and registry-gated IBAN with dedicated native, managed-oracle, and UI Automation evidence. It remains in progress solely because fresh visual capture is blocked. See [[Module-Check-Digit-Validator]].
+- **Text to Binary · 文字轉二進位** — the live native C++ UTF-8 byte-code converter supports binary, decimal, octal, and hexadecimal encode/decode, explicit Copy, localized accessibility, and audited malformed-input behavior. It remains in progress solely because fresh visual capture is blocked. See [[Module-Text-to-Binary]].
 
 ### Clipboard, comms & extras · 剪貼簿、通訊與其他
 

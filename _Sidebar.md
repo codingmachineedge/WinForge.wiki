@@ -27,6 +27,7 @@
 - [🐙 Git & GitHub](Module-Git-and-GitHub)
 - [📦 Package Manager](Module-Package-Manager)
 - [🔢 Check Digit Validator · 檢查碼](Module-Check-Digit-Validator)
+- [🔤 Text to Binary · 文字轉二進位](Module-Text-to-Binary)
 - [📊 Monitor · Services · Tasks · Events](Module-System-Monitor-and-Services)
 - [🗂️ Registry · Devices · Flags · Doctors](Module-Registry-and-Devices)
 - [💾 Storage & Files](Module-Storage-and-Files)
