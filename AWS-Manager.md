@@ -1,31 +1,34 @@
 # AWS Manager · AWS 管理中心
 
-![AWS Manager — current Console-style workspace](shots/aws.png)
+![AWS Manager — current native S3 + EC2 workspace](shots/aws.png)
 
-**EN —** AWS Manager is WinForge's AWS Console-style account workspace. The primary experience is organized around identities, Regions, resources, services, and operations—not around constructing command strings. It combines an in-process AWS SDK for .NET v4 management layer with a native S3 workspace, cross-service resource discovery, a searchable service catalog, and an optional advanced AWS CLI workbench.
+**EN —** AWS Manager is WinForge's AWS Console-style account workspace. The primary experience is organized around identities, Regions, resources, services, and operations—not around constructing command strings. It combines an in-process AWS SDK for .NET v4 management layer with native S3 and EC2 workspaces, cross-service resource discovery, a searchable service catalog, and an optional advanced AWS CLI workbench.
 
-**粵語 —** AWS 管理中心係 WinForge 入面嘅 AWS Console 式帳戶工作區。主要介面會圍繞身份、Region、資源、服務同營運工作，而唔係叫你逐條砌指令。佢將 AWS SDK for .NET v4 管理層、原生 S3 工作區、跨服務資源探索、可搜尋服務目錄，同選用嘅進階 AWS CLI 工作台整合埋一齊。
+**粵語 —** AWS 管理中心係 WinForge 入面嘅 AWS Console 式帳戶工作區。主要介面會圍繞身份、Region、資源、服務同營運工作，而唔係叫你逐條砌指令。佢將 AWS SDK for .NET v4 管理層、原生 S3 同 EC2 工作區、跨服務資源探索、可搜尋服務目錄，同選用嘅進階 AWS CLI 工作台整合埋一齊。
 
 Open in-app: `WinForge.exe --page aws`
 
+Direct workspaces: `WinForge.exe --page s3` · `WinForge.exe --page ec2`
+
 ## Unified shell · 統一管理介面
 
-The profile and Region selectors remain visible across the manager, together with global search and **Who am I** identity verification. The left navigation separates the work into six destinations:
+The profile and Region selectors remain visible across the manager, together with global search and **Who am I** identity verification. The left navigation separates the work into seven destinations:
 
-Profile 同 Region 選擇器會喺成個管理中心保持可見，亦有全域搜尋同 **我係邊個**身份驗證。左邊導覽將工作分成六個位置：
+Profile 同 Region 選擇器會喺成個管理中心保持可見，亦有全域搜尋同 **我係邊個**身份驗證。左邊導覽將工作分成七個位置：
 
 | Destination · 位置 | Purpose · 用途 |
 |---|---|
 | **Console home · Console 首頁** | Current identity, selected Region, account summary, resource search, and core services · 目前身份、所選 Region、帳戶摘要、資源搜尋同核心服務 |
 | **All resources · 所有資源** | Search and inspect cross-service inventory, copy an ARN, or open the owning service · 搜尋同檢視跨服務資源清單、複製 ARN，或者開啟資源所屬服務 |
 | **S3 storage · S3 儲存** | Purpose-built bucket, object, transfer, permissions, and management controls · 專為儲存桶、物件、傳輸、權限同管理設定而設嘅控制項 |
+| **EC2 instances · EC2 執行個體** | Region-scoped inventory, instance details, filtering, pagination, and guarded lifecycle actions · 按 Region 劃分嘅清單、執行個體詳情、篩選、分頁同受保護生命週期操作 |
 | **All services · 所有服務** | Search or filter the service catalog by category and capability · 按分類同功能搜尋或者篩選服務目錄 |
 | **Operations · 營運管理** | Entry points for deployment, monitoring, security, cost, health, and quota work · 部署、監控、安全、成本、健康同 quota 工作入口 |
 | **CLI workbench · CLI 工作台** | Optional exact command-level access, kept away from the primary resource workflow · 選用嘅精確指令級入口，同主要資源流程分開 |
 
-Changing profile or Region rebuilds the managed AWS session. Permission or service failures are reported in the relevant workspace so one unavailable API does not need to disable the entire manager.
+Changing profile or Region cancels outstanding account-scoped reads and transfers, clears S3, EC2, resource, and identity state synchronously, and starts a new context generation before rebuilding the managed AWS session. Results from an older generation cannot repopulate the new context. Profile and Region selectors are also locked while a managed mutation is in flight. Permission or service failures are reported in the relevant workspace so one unavailable API does not need to disable the entire manager.
 
-切換 profile 或 Region 會重建受管理 AWS session。權限或者服務錯誤會喺相關工作區顯示，所以一個 API 用唔到，唔需要拖冧成個管理中心。
+切換 profile 或 Region 時，WinForge 會取消未完成嘅帳戶範圍讀取同傳輸，即時清除 S3、EC2、資源同身份狀態，並喺重建受管理 AWS session 之前開新 context generation。舊 generation 嘅結果唔可以再填返入新情境；受管理變更進行期間，profile 同 Region 選擇器亦會鎖定。權限或者服務錯誤會喺相關工作區顯示，所以一個 API 用唔到，唔需要拖冧成個管理中心。
 
 ## Service coverage · 服務覆蓋
 
@@ -33,9 +36,9 @@ WinForge ships curated bilingual metadata for **149 AWS CLI services** across 15
 
 WinForge 內置 **149 個 AWS CLI 服務**嘅雙語精選 metadata，分成 15 個 Console 式分類。運行時，目錄會再同已安裝 AWS CLI 回報嘅服務 ID 合併。因此就算係較新或者較少用、WinForge 暫時未有專門 metadata 嘅 CLI 服務，一樣可以搜尋得到。
 
-The UI labels only S3 as a **Native manager**. Other service cards are explicitly labelled as resource workspaces or resource inventory plus CLI coverage; they do **not** imply that all 149 services already have bespoke screens. Additional service-specific controls remain an ongoing roadmap item.
+The UI labels S3 and EC2 as **Native managers**. Other service cards are explicitly labelled as resource workspaces or resource inventory plus CLI coverage; they do **not** imply that all 149 services already have bespoke screens. Additional service-specific controls remain an ongoing roadmap item.
 
-介面只會將 S3 標示為 **原生管理器**。其他服務卡會明確標示為資源工作區，或者資源清單加 CLI 覆蓋，**唔會暗示** 149 個服務已經全部有獨立專用畫面。更多服務專用控制項仍然係持續開發路線圖一部分。
+介面會將 S3 同 EC2 標示為 **原生管理器**。其他服務卡會明確標示為資源工作區，或者資源清單加 CLI 覆蓋，**唔會暗示** 149 個服務已經全部有獨立專用畫面。更多服務專用控制項仍然係持續開發路線圖一部分。
 
 ## Cross-service resource discovery · 跨服務資源探索
 
@@ -73,7 +76,7 @@ S3 is managed directly in-process through AWS SDK for .NET v4; it does not const
 S3 會直接經 AWS SDK for .NET v4 喺程式內管理，唔會組合或者解析 CLI 指令。三欄工作區包括：
 
 - List, filter, create, and delete buckets; list objects and navigate prefix-based folders. · 列出、篩選、建立同刪除儲存桶；列出物件同瀏覽以 prefix 表達嘅資料夾。
-- Upload and download objects with transfer progress and cancellation, plus guarded overwrite handling. · 上傳同下載物件，有傳輸進度同取消功能，亦會保護覆寫操作。
+- Upload and download objects with transfer progress and cancellation. Uploads use an atomic S3 no-overwrite precondition by default; if the key already exists, a second exact-key confirmation is required before an explicit overwrite retry. · 上傳同下載物件，有傳輸進度同取消功能。上傳預設使用 S3 原子式禁止覆寫條件；如果 key 已存在，要再次輸入完整 key 確認，先會明確重試覆寫。
 - Inspect or change bucket versioning and default encryption, including SSE-S3, SSE-KMS, DSSE-KMS, S3 Bucket Keys, and the bucket-level block on new SSE-C uploads. · 檢視或者更改儲存桶版本控制同預設加密，包括 SSE-S3、SSE-KMS、DSSE-KMS、S3 Bucket Key，同儲存桶級新 SSE-C 上載封鎖。
 - Manage all four independent Block Public Access flags, bucket policy JSON, tags, lifecycle rules, and CORS rules. Editors remain disabled when their corresponding AWS read fails, and only explicitly changed sections are written back. · 管理四項獨立 Block Public Access 旗標、儲存桶政策 JSON、標籤、生命週期規則同 CORS 規則。對應 AWS 讀取失敗時編輯器會保持停用，而且只會寫回明確修改過嘅部分。
 - Choose Object Lock only when creating a bucket; AWS does not treat it as an ordinary after-creation toggle. · 只可以喺建立儲存桶時選擇 Object Lock；AWS 唔會將佢當成建立後可以隨時切換嘅普通開關。
@@ -81,6 +84,20 @@ S3 會直接經 AWS SDK for .NET v4 喺程式內管理，唔會組合或者解�
 MFA Delete is deliberately not changed by the session API because it needs an MFA device serial and a fresh one-time code. Version-aware object browsing, access points, replication, Storage Lens, Batch Operations, and every S3 account-level feature are not yet native controls; use the advanced CLI workbench where exact access is required.
 
 Session API 會刻意唔更改 MFA Delete，因為呢項操作需要 MFA 裝置 serial 同最新一次性密碼。版本感知物件瀏覽、access point、replication、Storage Lens、Batch Operations，同所有 S3 帳戶級功能暫時未有原生控制項；需要精確操作時可以用進階 CLI 工作台。
+
+## Native Amazon EC2 manager · 原生 Amazon EC2 管理器
+
+The EC2 workspace uses AWS SDK for .NET v4 directly and is scoped to the selected Region. It provides paginated instance inventory, state filtering, and local filtering by name, instance ID, type, private or public IP, Availability Zone, and tag. Selecting an instance shows its AMI, network placement, addresses, platform and architecture, lifecycle and tenancy, monitoring state, IAM instance profile, key pair, security groups, launch time, and tags.
+
+EC2 工作區會直接使用 AWS SDK for .NET v4，並按所選 Region 劃分。佢提供分頁執行個體清單、狀態篩選，亦可以按名稱、執行個體 ID、類型、私人或公開 IP、Availability Zone 同標籤喺本機篩選。揀選執行個體後，會顯示 AMI、網絡位置、位址、平台同架構、生命週期同 tenancy、監察狀態、IAM instance profile、key pair、保安群組、啟動時間同標籤。
+
+- **Start** is available only from a stopped state and warns that compute and attached-service charges may resume. · **啟動**只會喺已停止狀態提供，並提醒運算同已連接服務可能重新開始收費。
+- **Stop** and **Reboot** are available only from a running state and require an interruption review. · **停止**同**重新啟動**只會喺運行中狀態提供，並要先覆核服務中斷風險。
+- **Terminate** is fail-closed for unknown or final states and requires typing the exact instance ID. The confirmation warns that termination protection may reject the request and that volumes can be deleted according to `DeleteOnTermination`. · **終止**遇到未知或最終狀態會預設拒絕，亦要輸入完整執行個體 ID。確認畫面會提醒終止保護可能拒絕要求，而磁碟區亦可能按 `DeleteOnTermination` 一併刪除。
+
+The UI submits only one selected instance action at a time. AWS IAM, instance state, termination protection, and service-side validation remain authoritative; an accepted request reports the transition returned by EC2 and does not claim the workload is already healthy.
+
+介面每次只會提交一個已揀選執行個體操作。AWS IAM、執行個體狀態、終止保護同服務端驗證仍然係最終準則；EC2 接受要求後，WinForge 只會顯示服務回傳嘅狀態轉換，唔會聲稱工作負載已經健康。
 
 ## Credentials and profiles · 憑證同設定檔
 
@@ -114,6 +131,7 @@ The generated command form is a compatibility aid, not a substitute for every se
 ## Safety boundary · 安全界線
 
 - The selected account identity and Region are visible before resource work; verify them before applying changes. · 開始資源操作之前會顯示所選帳戶身份同 Region；套用變更之前請先核對。
+- Account or Region switches clear account-scoped views and cancel stale work before a new identity is applied; selectors remain locked during managed mutations. · 切換帳戶或 Region 時，會喺套用新身份之前清除帳戶範圍畫面並取消過期工作；受管理變更期間選擇器會保持鎖定。
 - IAM remains authoritative. Access denied, throttling, unavailable services, and missing configuration are returned as localized, credential-safe errors. · IAM 仍然係最終權限準則。Access denied、throttling、服務用唔到同設定缺失，會用本地化而且唔洩漏憑證嘅錯誤顯示。
 - Destructive native actions are guarded in the UI, but a raw CLI command can perform anything the selected identity is allowed to do. Review it before pressing **Run**. · 原生破壞性操作會喺 UI 加保護，但原始 CLI 指令可以執行所選身份獲准做嘅任何事；撳 **執行**之前請先覆核。
 - Temporary JSON used by advanced CLI forms and Lambda invocation is deleted when the command completes or the module closes; stale WinForge AWS temporary files are cleaned on a later start. · 進階 CLI 表單同 Lambda 呼叫使用嘅暫存 JSON 會喺指令完成或者模組關閉時刪除；遺留嘅 WinForge AWS 暫存檔會喺之後啟動時清理。
@@ -126,9 +144,9 @@ The manager is intentionally broader than the former command-browser page, but f
 
 管理中心刻意比舊指令瀏覽器廣闊得多，但完整 AWS Console 對等係持續開發計劃，唔係一個畫面就完成。現時界線包括：
 
-- S3 is the current rich native manager; most other service cards use shared resource discovery while dedicated controls are added service by service. · S3 係目前嘅豐富原生管理器；其他大部分服務卡會用共用資源探索，專用控制項會逐項服務加入。
+- S3 and EC2 are the current native managers; most other service cards use shared resource discovery while dedicated controls are added service by service. · S3 同 EC2 係目前嘅原生管理器；其他大部分服務卡會用共用資源探索，專用控制項會逐項服務加入。
 - The Operations cards are navigation launchpads; full live dashboards for monitoring, security, cost, health, and quotas remain under development. · 營運卡目前係導覽入口；監控、安全、成本、健康同 quota 嘅完整即時儀表板仍在開發。
-- Resource Explorer and S3 object lists expose continuation through **Load more**. Cross-Region fan-out, multi-account and AWS Organizations aggregation, version/delete-marker browsing, saved resource views, and bulk operations require further UI work. · Resource Explorer 同 S3 物件清單可以用 **載入更多**繼續分頁。跨 Region fan-out、多帳戶同 AWS Organizations 彙總、版本／delete-marker 瀏覽、已儲存資源 view 同批量操作仍需要更多 UI 工作。
+- Resource Explorer, S3 object, and EC2 instance lists expose continuation through **Load more**. Cross-Region fan-out, multi-account and AWS Organizations aggregation, version/delete-marker browsing, saved resource views, and bulk operations require further UI work. · Resource Explorer、S3 物件同 EC2 執行個體清單可以用 **載入更多**繼續分頁。跨 Region fan-out、多帳戶同 AWS Organizations 彙總、版本／delete-marker 瀏覽、已儲存資源 view 同批量操作仍需要更多 UI 工作。
 - Cloud Control coverage depends on registered handlers and cannot replace service-specific APIs for every feature. · Cloud Control 覆蓋取決於已登記 handler，唔可以為每項功能取代服務專用 API。
 - The CLI workbench provides the moving long tail of commands, but rich controls will continue to replace command construction where a structured workflow makes sense. · CLI 工作台會覆蓋不斷變動嘅長尾指令；只要結構化流程合理，豐富控制項會繼續逐步取代砌指令。
 
