@@ -2,11 +2,11 @@
 
 # WinForge · 視窗鑄造
 
-WinForge is a fully bilingual (English + 粵語) **WinUI 3** desktop control centre for Windows 11 with **319 registered in-app entries** and **1,214 total features** across 22 tweak categories and rich task modules. The shipping .NET 11 application remains the complete behavioral oracle while a genuine C++20/C++/WinRT rewrite proceeds beside it under an evidence ledger.
+WinForge is the canonical, fully bilingual (English + 粵語) **.NET 11 / WinUI 3** desktop control centre for Windows 11, with **319 registered in-app entries** and **1,214 total features** across 22 tweak categories and rich task modules.
 
-**粵語 —** WinForge 係一個全程雙語（英文 + 粵語）嘅 **WinUI 3** Windows 11 桌面控制中心，有 **319 個已登記 app 內入口**同 **1,214 項總功能**，涵蓋 22 個調校分類同豐富 task modules。發佈中 .NET 11 app 仍然係完整功能行為基準；真正 C++20／C++/WinRT 重寫會喺旁邊按證據清單逐項進行。
+**粵語 —** WinForge 係正式、全程雙語（英文 + 粵語）嘅 **.NET 11 / WinUI 3** Windows 11 桌面控制中心，有 **319 個已登記 app 內入口**同 **1,214 項總功能**，涵蓋 22 個調校分類同豐富 task modules。
 
-> **Native migration status · 原生遷移狀態：** the C++ shell foundation builds and launches, but full feature parity is **0/346 fixed routes + 0/5 dynamic families** today. See [[Native-Cpp-Rewrite]]; pending routes are not presented as working ports. · C++ shell 基礎已經可以建置同啟動，但目前完整功能對等仍然係 **0/346 固定路線 + 0/5 動態組**。詳情見 [[Native-Cpp-Rewrite]]；pending 路線唔會扮成已完成移植。
+> **Repository split · Repo 已分拆：** the experimental C++20/C++/WinRT rewrite is maintained independently at [codingmachineedge/WinForge-Native](https://github.com/codingmachineedge/WinForge-Native). It does not replace this .NET application; native source, build instructions, parity evidence, and releases belong in that repository. See [[Native-Cpp-Rewrite]]. · 實驗性 C++20／C++/WinRT 重寫已獨立搬去 [WinForge-Native](https://github.com/codingmachineedge/WinForge-Native)，唔會取代呢個 .NET app；原生 source、建置指引、對等證據同 release 都以新 repo 為準。
 
 ![Dashboard](shots/dashboard.png)
 
@@ -34,11 +34,11 @@ WinForge began life as a Windows 11 tweaker and grew into a full **convenience s
 | **Total features · 總功能** | 1,214, including 895 catalog-driven tweak features |
 | **Tweak categories · 調校分類** | 22 categories (registry, power, privacy, cleanup, security, debloat, Winaero…) |
 | **Languages · 語言** | English + 粵語 (Cantonese), shown together on every card |
-| **UI framework · 介面框架** | Shipping **WinUI 3 / .NET 11** oracle + in-progress native **C++20/C++/WinRT** shell |
+| **UI framework · 介面框架** | Canonical **WinUI 3 / .NET 11** application |
 | **Platform · 平台** | Windows 11 (also runs on Windows 10 1809+) |
-| **Migration contract · 遷移合約** | 346 fixed routes + five dynamic families; parity evidence is tracked separately |
+| **Release channel · 發佈頻道** | Stable `main` releases plus prerelease builds from non-main branches |
 
-**How it's built · 點樣砌起** — The shipping oracle remains data-driven: `TweakDefinition`s carry behavior and bilingual text, while `ControlRowList` maps them to real WinUI controls with one persistent result `InfoBar`. `TweakCard` has been fully removed. The native rewrite uses `src/WinForge.Core` for standard-C++ logic, `src/WinForge.App` for C++/WinRT UI, and a generated bilingual route catalog. See [[Architecture]] and [[Native-Cpp-Rewrite]].
+**How it's built · 點樣砌起** — The canonical app is data-driven: `TweakDefinition`s carry behavior and bilingual text, while `ControlRowList` maps them to real WinUI controls with one persistent result `InfoBar`. `TweakCard` has been fully removed. See [[Architecture]].
 
 ---
 
@@ -47,8 +47,8 @@ WinForge began life as a Windows 11 tweaker and grew into a full **convenience s
 New to WinForge? Read these first.
 
 - **[[Installation-and-Build]]** — clone, restore, `dotnet build`/`dotnet run`, or open in Visual Studio 2022. · 安裝同編譯。
-- **[[Architecture]]** — the `TweakDefinition` → `ControlRowList` → `Catalog` data-driven model, services, native foundation, and module registry. · 架構。
-- **[[Native-Cpp-Rewrite]]** — current C++ scope, evidence, blockers, and cutover gates. · 原生 C++ 範圍、證據、阻礙同切換閘門。
+- **[[Architecture]]** — the `TweakDefinition` → `ControlRowList` → `Catalog` data-driven model, services, and module registry. · 架構。
+- **[[Native-Cpp-Rewrite]]** — relocation notice for the independent C++/WinRT experiment. · 獨立 C++/WinRT 實驗嘅搬遷通知。
 - **[[Navigation-and-Search]]** — the navigation pane, categories vs modules, and the master search over tweaks **and** pages. · 導覽同搜尋。
 - **[[Bilingual-Design]]** — how `LocalizedText` powers simultaneous English + 粵語 and the "leading language" setting. · 雙語設計。
 - **[[Windows-Tweaks-Overview]]** — the 22 tweak categories and how 895 catalog-driven features are organised. · 調校概覽。
@@ -71,7 +71,7 @@ Every module is a real, working tool registered in `ModuleRegistry`. They are gr
 
 ### Packages, apps & startup · 套件、應用程式與啟動
 
-- **Package Manager · 套件管理** — the shipping managed workspace covers **11** Windows engines and nine workflows. Its C++ migration is in progress with three read-only result views plus a source-command probe; mutations and five full workflow views remain gated. See [[Module-Package-Manager]].
+- **Package Manager · 套件管理** — the canonical .NET workspace covers **11** Windows engines and nine complete workflows. See [[Module-Package-Manager]].
 - **App Uninstaller · 應用程式解除安裝** — remove apps and programs (incl. winget).
 - **Startup Apps · 開機程式** — manage logon/autostart entries.
 - **Font Manager · 字型管理** — install, preview and uninstall TTF/OTF typefaces.
@@ -134,8 +134,8 @@ Every module is a real, working tool registered in `ModuleRegistry`. They are gr
 
 ### Encoding, IDs & Codes · 編碼、識別碼與條碼
 
-- **Check Digit Validator · 檢查碼驗證器** — the live native slice validates Luhn/card brands, ISBN-10/13, EAN-13, UPC-A, and registry-gated IBAN with dedicated native, managed-oracle, and UI Automation evidence. It remains in progress solely because fresh visual capture is blocked. See [[Module-Check-Digit-Validator]].
-- **Text to Binary · 文字轉二進位** — the live native C++ UTF-8 byte-code converter supports binary, decimal, octal, and hexadecimal encode/decode, explicit Copy, localized accessibility, and audited malformed-input behavior. It remains in progress solely because fresh visual capture is blocked. See [[Module-Text-to-Binary]].
+- **Check Digit Validator · 檢查碼驗證器** — the managed module validates Luhn/card brands, ISBN-10/13, EAN-13, UPC-A, and registry-gated IBAN. See the [canonical feature reference](https://github.com/codingmachineedge/WinForge/blob/main/docs/wiki/features/encoding-ids-codes/checkdigit.md).
+- **Text to Binary · 文字轉二進位** — the managed converter supports binary, decimal, octal, and hexadecimal encode/decode. See the [canonical feature reference](https://github.com/codingmachineedge/WinForge/blob/main/docs/wiki/features/markup-docs-symbols/binarytext.md).
 
 ### Clipboard, comms & extras · 剪貼簿、通訊與其他
 

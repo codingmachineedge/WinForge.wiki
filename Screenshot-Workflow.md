@@ -111,8 +111,8 @@ API key、token、session cookie、保險庫項目名、SSH profile、真實憑�
 
 ---
 
-## Current native capture blocker · 目前原生擷取阻礙
+## Independent native screenshots · 獨立原生截圖
 
-The latest native Text to Binary (`binarytext`) capture was retried with the repository driver after the audit fixes and tests were finalized. The driver reported: `CopyFromScreen is unavailable and the PrintWindow fallback produced a blank or near-uniform WinUI client frame; graphics capture is unavailable in this desktop session.` It rejected the frame and retained no PNG. The 59/59 UI Automation result proves interaction and accessibility behavior—including explicit Copy and selected-base retention—not pixels, so no old managed image, blank frame, or synthetic replacement is labelled as native visual evidence. The same capture-blocked disposition remains for Check Digit.
+This workflow documents screenshots for the canonical .NET application. C++/WinRT screenshot tooling, evidence, and blockers moved with the experimental rewrite to [codingmachineedge/WinForge-Native](https://github.com/codingmachineedge/WinForge-Native); do not use a managed screenshot as native evidence.
 
-最新原生文字轉二進位（`binarytext`）截圖係 audit 修正同測試完成後用 repo driver 重新嘗試擷取。driver 回報：`CopyFromScreen is unavailable and the PrintWindow fallback produced a blank or near-uniform WinUI client frame; graphics capture is unavailable in this desktop session.` 佢拒絕咗個 frame，亦冇保留 PNG。UI Automation 59/59 只證明互動同無障礙行為（包括明確 Copy 同已揀進位保留），唔係像素證據，所以唔會將舊受控版圖片、空白 frame 或合成替代品標示做原生視覺證據。檢查碼仍然係同樣嘅 capture-blocked 處置。
+呢份流程記錄正式 .NET app 嘅截圖。C++/WinRT 截圖工具、證據同阻礙已經跟實驗性重寫搬去 [codingmachineedge/WinForge-Native](https://github.com/codingmachineedge/WinForge-Native)；唔可以攞受控版截圖當原生證據。

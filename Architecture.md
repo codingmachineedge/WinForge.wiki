@@ -1,8 +1,8 @@
 # Architecture · 架構
 
-The shipping WinForge oracle is **data-driven**: catalog surfaces are `TweakDefinition` records carrying read/write behavior and bilingual text, rendered as real control rows by `ControlRowList`. `TweakCard` has been fully removed. A genuine C++20/C++/WinRT rewrite now lives beside that oracle; see [[Native-Cpp-Rewrite]] for its evidence-gated cutover contract.
+The canonical **.NET 11 / WinUI 3** WinForge application is **data-driven**: catalog surfaces are `TweakDefinition` records carrying read/write behavior and bilingual text, rendered as real control rows by `ControlRowList`. `TweakCard` has been fully removed. The experimental C++/WinRT rewrite is maintained independently; see [[Native-Cpp-Rewrite]] for its new home.
 
-發佈中 WinForge oracle 係資料驅動：目錄介面由帶住讀／寫行為同雙語文字嘅 `TweakDefinition` 組成，再由 `ControlRowList` 畫成真正 control rows。`TweakCard` 已經完全移除。真正 C++20／C++/WinRT 重寫會同 oracle 並存；按證據切換合約請睇 [[Native-Cpp-Rewrite]]。
+正式 **.NET 11 / WinUI 3** WinForge app 係資料驅動：目錄介面由帶住讀／寫行為同雙語文字嘅 `TweakDefinition` 組成，再由 `ControlRowList` 畫成真正 control rows。`TweakCard` 已經完全移除。實驗性 C++/WinRT 重寫由獨立 repo 維護；新位置請睇 [[Native-Cpp-Rewrite]]。
 
 ![Architecture](images/architecture.svg)
 
@@ -21,7 +21,6 @@ WinForge is a single **WinUI 3** (Windows App SDK) desktop application written i
 | **Catalog** | `Catalog/` | The declarative data: 22 categories and 21 per-category tweak files, aggregated by `TweakCatalog`. |
 | **Controls** | `Controls/` | Reusable real-control UI, chiefly `ControlRowList` for catalog-driven definitions. |
 | **Pages** | `Pages/` | Dashboard, category/search/settings pages, and 318 registered module routes. |
-| **Native core/app** | `src/WinForge.Core`, `src/WinForge.App` | Standard-C++ routing/localization plus the C++/WinRT WinUI shell under migration. |
 | **Shell** | `App.xaml.cs`, `MainWindow.xaml.cs` | App entry point, command-line parsing, the `NavigationView`, tray, hotkeys. |
 | **Launcher** | `launcher/` | `WinForgeLauncher` — a separate, non-WinUI supervisor exe that relaunches `WinForge.exe` if it fail-fasts at startup. It is the second project in `WinForge.sln`. |
 

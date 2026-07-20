@@ -1,8 +1,8 @@
 # Installation & Build · 安裝與編譯
 
-WinForge ships as a self-contained **WinUI 3 / .NET 11** desktop app for Windows 11 (it also runs on Windows 10 1809+). A genuine C++20/C++/WinRT rewrite is being built beside it; the managed app remains the release oracle until the parity ledger is complete. App-affecting pushes to `main` trigger the managed release pipeline, while documentation/design/native-foundation-only changes are intentionally excluded.
+WinForge is the canonical self-contained **.NET 11 / WinUI 3** desktop app for Windows 11 (it also runs on Windows 10 1809+). Every push and manual workflow dispatch runs the managed test-and-release pipeline; successful `main` runs publish stable Latest releases, while successful non-main runs publish prereleases.
 
-粵語 — WinForge 係一個自包含嘅 **WinUI 3** 桌面程式，主打 Windows 11（Windows 10 1809 或以上都用得）。你可以喺 GitHub Releases 直接攞現成版本，或者自己 clone 落嚟用 .NET SDK 或 Visual Studio 2022 編譯。每次 push 上 `main` 都會自動觸發 CI，發佈一個新版本，連帶免安裝 zip 同 Inno Setup 安裝程式。
+粵語 — WinForge 係正式、自包含嘅 **.NET 11 / WinUI 3** 桌面程式，主打 Windows 11（Windows 10 1809 或以上都用得）。你可以喺 GitHub Releases 直接攞現成版本，或者自己 clone 落嚟編譯。每次 push 同手動 dispatch 都會先跑測試；成功後只發佈一個 `v1.1.x` release。`main` 係穩定 Latest，其他 branch 係 prerelease，兩者都有安裝程式同免安裝 zip。
 
 > **Safety · 安全** — WinForge writes **real** Windows settings (registry, power, network, privacy, cleanup). Most modules run fine as a standard user, but a number of tweaks need **administrator rights** and some need a **restart / sign-out** to take effect. The build steps below are safe; the *running* of certain tweaks is where elevation matters. See [[FAQ-and-Safety]].
 
@@ -25,14 +25,16 @@ WinForge ships as a self-contained **WinUI 3 / .NET 11** desktop app for Windows
 
 ## Option A — Download a release · 下載發佈版本
 
-The fastest path. Every push to `main` produces a tagged GitHub Release with two assets:
+The fastest path. Every successful release workflow run produces one uniquely tagged GitHub Release with two installable assets. Releases from `main` are stable and become **Latest**; releases from non-main branches are marked **prerelease**.
+
+最快方法係直接下載 release。每次 workflow 全部測試成功後只會建立一個獨立 tag 嘅 GitHub Release；`main` 係穩定 **Latest**，其他 branch 會標示做 **prerelease**。
 
 | Asset · 檔案 | What it is · 係乜 |
 |---|---|
 | **`WinForge-Setup.exe`** | The Inno Setup **installer** · 安裝程式 (Start-menu + optional desktop shortcut, proper uninstaller). |
 | **`WinForge-portable-x64-<ver>.zip`** | The **portable** build · 免安裝可攜版 — unzip anywhere and run `WinForge.exe`. |
 
-Releases are versioned `v1.0.<run_number>` (the CI run number), e.g. `v1.0.137`.
+Releases are versioned `v1.1.<run_number>` (the GitHub Actions run number), e.g. `v1.1.137`.
 
 ### Install with the setup wizard · 用安裝精靈
 
@@ -46,7 +48,7 @@ The installer is built `lzma2/max` + solid compression, `x64compatible` only, an
 
 ```powershell
 # Unzip and run — no install, no admin needed for the app itself
-Expand-Archive .\WinForge-portable-x64-1.0.137.zip -DestinationPath "$HOME\WinForge"
+Expand-Archive .\WinForge-portable-x64-1.1.137.zip -DestinationPath "$HOME\WinForge"
 & "$HOME\WinForge\WinForge.exe"
 ```
 
@@ -77,21 +79,11 @@ dotnet run --project WinForge.csproj -c Release -p:Platform=x64
 
 `-p:Platform=x64` matters — the project defines `x86;x64;ARM64`, and the publish profile / runtime identifier are derived from `$(Platform)`. Building for x64 keeps you aligned with the official releases.
 
-### Native C++ rewrite foundation · 原生 C++ 重寫基礎
+### Independent C++/WinRT experiment · 獨立 C++/WinRT 實驗
 
-The native solution is separate from the shipping managed solution. It requires MSVC with x64 C++ UWP tools and Windows SDK 10.0.26100.0 or newer. The repository driver restores the C++ `packages.config`, discovers the installed toolset, builds, launches a deep link, and owns only its process:
+The experimental native rewrite no longer builds from this repository. Its source, dependency setup, build commands, parity ledger, tests, screenshots, and releases are maintained in [codingmachineedge/WinForge-Native](https://github.com/codingmachineedge/WinForge-Native). See [[Native-Cpp-Rewrite]] for the relocation links; the instructions on this page apply only to the canonical .NET application.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .agents\skills\run-winforge\driver.ps1 `
-  -Native -Publish -Page dashboard -NoCapture
-tests\native\WinForge.Core.Tests\bin\x64\Debug\WinForge.Core.Tests.exe
-powershell -ExecutionPolicy Bypass -File eng\native\Test-NativeCatalogParity.ps1
-powershell -ExecutionPolicy Bypass -File eng\native\Invoke-NativeShellSmoke.ps1
-```
-
-The current shell is a foundation only: it resolves 346 fixed routes plus five dynamic families, but unported features deliberately show a pending page. Package Manager, Check Digit Validator, and Text to Binary are `in-progress`; aggregate Debug and Release tests pass 233/233 and the elevated process-owned UI shell passes 59/59. Check Digit's focused native cases pass 48/48 and its linked managed-reference regression passes 24/24; Text to Binary's focused native cases pass 25/25 and its linked managed-reference regression passes 18/18. Normal-integrity Package Manager external queries and fresh native visual capture remain blocked. See [[Native-Cpp-Rewrite]] before interpreting a successful launch as feature parity.
-
-目前 shell 只係基礎：佢會解析 346 條固定路線同五組動態路線，但未移植功能會如實顯示 pending 頁。套件管理、檢查碼驗證器同文字轉二進位仍然係 `in-progress`；Debug 同 Release 原生總測試各自 233/233，提權、自有 process UI shell 59/59。檢查碼原生專項 48/48，連結嘅受控參考回歸 24/24；文字轉二進位原生專項 25/25，連結嘅受控參考回歸 18/18。套件管理正常 integrity 外部查詢同最新原生視覺擷取仍然受阻。成功啟動唔等於功能對等，解讀之前請先睇 [[Native-Cpp-Rewrite]]。
+實驗性原生重寫已經唔再由呢個 repo 建置。source、相依設定、build 指令、對等清單、測試、截圖同 releases 全部由 [codingmachineedge/WinForge-Native](https://github.com/codingmachineedge/WinForge-Native) 維護。搬遷連結請睇 [[Native-Cpp-Rewrite]]；本頁其他指引只適用於正式 .NET app。
 
 > **The solution · 方案** — `WinForge.sln` contains **two** projects: **`WinForge`** (the app) and **`WinForgeLauncher`** (under `launcher/`), a tiny non-WinUI supervisor that relaunches `WinForge.exe` if it fail-fasts at startup. The launcher is a **self-contained, single-file, AnyCPU** exe (TFM `net11.0-windows`), so `dotnet build WinForge.sln -p:Platform=x64` pairs an AnyCPU launcher with the x64 app. `dotnet build WinForge.sln` — **or plain `dotnet build` from the repo root, which now resolves the solution** — builds **both** projects; use **`dotnet build WinForge.csproj`** to build just the app. `WinForge.sln` 包住兩個專案：app 同埋啟動器。See [[Architecture]] and [[FAQ-and-Safety]].
 
@@ -124,20 +116,22 @@ The output lands under `bin\x64\Release\net11.0-windows10.0.26100.0\win-x64\publ
 
 ## The release pipeline · 發佈流程 (GitHub Actions)
 
-The workflow `.github/workflows/release.yml` (**Build & Release · 建置同發佈**) runs on app-affecting pushes to `main` and on manual `workflow_dispatch`; docs, Pages data, and native-only foundation paths are ignored so they do not cut a managed release. It runs on `windows-latest` with `contents: write` permission. Steps, in order:
+The workflow `.github/workflows/release.yml` (**Build & Release · 建置同發佈**) runs on **every push** and on manual `workflow_dispatch`. It tests before publishing and creates exactly one unique `v1.1.<run_number>` release only after every gate succeeds. A `main` run creates a stable release and marks it **Latest**; a non-main run creates a **prerelease**. It runs on `windows-latest` with `contents: write` permission. Steps, in order:
+
+呢個 workflow 會喺**每次 push** 同手動 `workflow_dispatch` 執行，所有測試閘門通過之後先建立唯一 `v1.1.<run_number>` release。`main` run 係穩定版並成為 **Latest**；非 `main` run 係 **prerelease**。測試失敗唔會建立 release。
 
 | # | Step · 步驟 | What it does · 做乜 |
 |---|---|---|
 | 1 | **Checkout** | `actions/checkout@v4`. |
-| 2 | **Set up .NET 11** | `actions/setup-dotnet@v4` with `11.0.x`. |
-| 3 | **Restore** | `dotnet restore`. |
-| 4 | **Publish self-contained x64** | The `dotnet publish` command above — Release, `win-x64`, self-contained, **trimming OFF**, **ReadyToRun OFF** (both are WinUI 3 + CsWinRT startup-fail-fast risk surfaces). |
-| 5 | **Locate publish folder** | Finds the `publish` dir under `bin` and verifies `WinForge.exe` exists. |
-| 6 | **Portable zip** | `Compress-Archive` the publish output into `WinForge-portable-x64-1.0.<run_number>.zip`. |
-| 7 | **Build Inno Setup installer** | `choco install innosetup`, then `ISCC.exe` compiles `installer\WinForge.iss` with `/DMyAppVersion=` and `/DMyPublishDir=` → `WinForge-Setup.exe`. |
-| 8 | **Create GitHub Release** | `gh release create v1.0.<run_number>` uploading both `WinForge-Setup.exe` and the portable zip, with bilingual auto-generated notes. |
+| 2 | **Set up .NET 8 + .NET 11 preview** | Installs the SDKs needed by the managed app and its test harnesses. |
+| 3 | **Restore and test** | Restores the solution, enforces the XAML safety contract, and runs all managed test projects before any artifact is published. A failed gate creates no release. |
+| 4 | **Build managed executables** | Builds the canonical app together with `WinForgeLauncher` and `WinForgeUpdater`. |
+| 5 | **Publish self-contained x64** | Publishes Release `win-x64`, self-contained, with **trimming OFF** and **ReadyToRun OFF** (both are WinUI 3 + CsWinRT startup-fail-fast risk surfaces). |
+| 6 | **Portable zip** | Packages the publish output as `WinForge-portable-x64-1.1.<run_number>.zip`. |
+| 7 | **Build Inno Setup installer** | Compiles `installer\WinForge.iss` with the run-specific version and publish path, producing `WinForge-Setup.exe`. |
+| 8 | **Create and verify one release** | Publishes `v1.1.<run_number>` with `WinForge-Setup.exe` plus the portable zip, assigns the stable/prerelease channel from the source branch, and verifies the tag, channel, assets, and Latest state. |
 
-Concurrency is grouped per ref with `cancel-in-progress: false`, so releases queue rather than cancel each other. Each successful run produces a **brand-new release** — there is no manual tagging.
+Concurrency is grouped per ref with `cancel-in-progress: false`, so releases queue rather than cancel each other. Each successful run produces a **brand-new, non-draft release**—there is no manual tag reuse. Failed tests produce no release.
 
 ---
 
@@ -156,7 +150,7 @@ Concurrency is grouped per ref with `cancel-in-progress: false`, so releases que
 To build it locally (after a publish):
 
 ```powershell
-$ver = "1.0.0-local"
+$ver = "1.1.0-local"
 $pub = "bin\x64\Release\net11.0-windows10.0.26100.0\win-x64\publish"
 & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DMyAppVersion=$ver" "/DMyPublishDir=$pub" "installer\WinForge.iss"
 # Output: installer\out\WinForge-Setup.exe
@@ -256,7 +250,7 @@ So at login WinForge launches straight into the tray, ready in the background, w
 ## Where to go next · 跟住睇邊度
 
 - [[Architecture]] — how the managed `TweakDefinition` → `ControlRowList` → catalog pipeline is wired.
-- [[Native-Cpp-Rewrite]] — native scope, evidence, screenshot blocker, and cutover gates.
+- [[Native-Cpp-Rewrite]] — relocation links for the independent C++/WinRT experiment.
 - [[Navigation-and-Search]] — modules, the category menu, master search, and the `--page` deep links.
 - [[FAQ-and-Safety]] — what needs admin, what needs a restart, and how to undo things.
 
